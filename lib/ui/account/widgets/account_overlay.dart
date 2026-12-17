@@ -3,17 +3,24 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/app_config.dart';
+import '../../../data/repositories/pin/pin_repository.dart';
 import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../core/themes/app_colors.dart';
 import '../../core/themes/app_spacing.dart';
 import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_confirm_dialog.dart';
-import '../../core/widgets/arsita_dialog.dart';
-import '../../core/widgets/empty_view.dart';
 import '../account_strings.dart';
+import '../simrs/simrs_access_service.dart';
+import '../view_models/edit_profile_viewmodel.dart';
+import '../view_models/reset_pin_viewmodel.dart';
+import '../view_models/simrs_access_viewmodel.dart';
 import 'account_action_tile.dart';
 import 'account_dialog_shell.dart';
+import 'edit_profile_dialog.dart';
+import 'reset_pin_dialog.dart';
+import 'simrs_access_dialog.dart';
 
 /// The Akun menu ("Pengaturan Akun"), opened from the bottom navigation.
 ///
@@ -60,21 +67,40 @@ class _AccountOverlayState extends State<AccountOverlay> {
     profileRepo.clear();
   }
 
-  /// TODO(T4.3, T4.4): replace with the Edit Profil, Reset PIN and Akses SIMRS
-  /// screens, then delete this method and `AccountStrings.notBuiltYet`.
-  Future<void> _openNotBuiltYet(String title) {
-    return showDialog<void>(
-      context: context,
-      barrierColor: AppColors.accountScrim,
-      builder: (dialogContext) => ArsitaDialog(
-        title: title,
-        onClose: () => Navigator.of(dialogContext).pop(),
-        body: const EmptyView(
-          icon: Icons.hourglass_empty_rounded,
-          message: AccountStrings.notBuiltYet,
-        ),
+  Future<void> _openEditProfile() {
+    final profileRepo = context.read<ProfileRepository>();
+    final config = _maybeRead<AppConfig>();
+    return EditProfileDialog.show(
+      context,
+      viewModel: EditProfileViewModel(
+        profileRepository: profileRepo,
+        useFakeRepositories: config?.useFakeRepositories ?? false,
       ),
     );
+  }
+
+  Future<void> _openResetPin() {
+    final pinRepo = context.read<PinRepository>();
+    return ResetPinDialog.show(
+      context,
+      viewModel: ResetPinViewModel(pinRepository: pinRepo),
+    );
+  }
+
+  Future<void> _openSimrsAccess() {
+    final service = context.read<SimrsAccessService>();
+    return SimrsAccessDialog.show(
+      context,
+      viewModel: SimrsAccessViewModel(service: service),
+    );
+  }
+
+  T? _maybeRead<T>() {
+    try {
+      return context.read<T>();
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   @override
@@ -103,21 +129,21 @@ class _AccountOverlayState extends State<AccountOverlay> {
             icon: FontAwesomeIcons.userPen,
             title: AccountStrings.editTitle,
             description: AccountStrings.editDescription,
-            onPressed: () => _openNotBuiltYet(AccountStrings.editTitle),
+            onPressed: _openEditProfile,
           ),
           const SizedBox(height: AppSpacing.s12),
           AccountActionTile(
             icon: FontAwesomeIcons.key,
             title: AccountStrings.resetTitle,
             description: AccountStrings.resetDescription,
-            onPressed: () => _openNotBuiltYet(AccountStrings.resetTitle),
+            onPressed: _openResetPin,
           ),
           const SizedBox(height: AppSpacing.s12),
           AccountActionTile(
             icon: FontAwesomeIcons.qrcode,
             title: AccountStrings.simrsTitle,
             description: AccountStrings.simrsDescription,
-            onPressed: () => _openNotBuiltYet(AccountStrings.simrsTitle),
+            onPressed: _openSimrsAccess,
           ),
           const SizedBox(height: AppSpacing.s20),
           AccountActionTile(

@@ -47,8 +47,9 @@ placeholder page; no PDF package yet.
 
 ## Tasks
 
-- [ ] T4.1 Fill `02-audit/akun.md` and `slip-gaji.md`, including the placeholder table.
-      (Done so far: the Akun menu rows A-01 to A-29 and the placeholder table in `akun.md`.)
+- [x] T4.1 Fill `02-audit/akun.md` and `slip-gaji.md`, including the placeholder table.
+      (Done: Akun menu rows A-01 to A-29, Edit Profil/Foto Profil/Reset PIN/Akses SIMRS rows A-30 to A-48,
+      and Slip Gaji rows S-01 to S-13 + placeholder table.)
 - [x] T4.2 Akun menu exactly as the web: header "Pengaturan Akun", name, then Edit Profil, Reset PIN, Akses SIMRS,
       Logout, with the web's icons, descriptions and styling. The existing `AccountOverlay` is the base.
 - [x] T4.2a Data layer for the real API: grow `EmployeeProfile` (all `GET /v1/me` fields and `options`), add
@@ -57,25 +58,27 @@ placeholder page; no PDF package yet.
       `ProfileRepository.updateProfile/loadPhoto/fetchPhotoBytes/uploadPhoto/deletePhoto`, new `PinRepository`, `ApiClient.patch/postFile/getBytes`,
       `ApiException.field`, remote, demo and fake versions, tests. Server limits win over the web's limits. Not done yet: a `PayslipRepository`
       (T4.6) and a SIP save (always 503).
-- [ ] T4.3 Edit Profil with its Data Diri and Foto Profil tabs and the sticky footer (`Kembali`, `Simpan Data`),
+- [x] T4.3 Edit Profil with its Data Diri and Foto Profil tabs and the sticky footer (`Kembali`, `Simpan Data`),
       as in `js/account.js` and `_web-behaviour/akun.md`. Filled from `GET /v1/me`, dropdowns from its `options`; save is
       `PATCH /v1/me`. A refused write (`READ_ONLY`) keeps the form and says so. SIP section: only when `sip.required`;
-      the SIMRS save follows D4 (random in demo mode).
-      The app version (package_info_plus 9.0.1, already a dependency) goes where the audit finds it on the web.
-- [ ] T4.4 Reset PIN with PIN Lama, PIN Baru, Konfirmasi PIN and the web's validation messages (scan.html 8759-8799,
-      10804-10909); the save is `POST /v1/pin/change` (`OLD_PIN_MISMATCH` stays on the form; `PIN_LIMIT` is 3 per 24 h). Then Akses SIMRS: landing, camera, doctor login and riwayat
-      akses from `Design/05-akun/akses-simrs/*` (checked against the web on 2026-12-17: unchanged) and
-      `scan_simrs.html`; no API, so every server step follows the D4 rule.
-- [ ] T4.5 Logout: keep `ArsitaConfirmDialog` flow and the cleanup in `app.dart` (T5 owns `app.dart`).
-- [ ] T4.6 Slip Gaji: NIP read only, month and year through `PeriodPickerDialog`, then the PIN **every time**
-      with `PinKeypad` (6 digits), `POST /v1/payslip` through a new `PayslipRepository` (abstract, remote, fake).
+      the SIMRS save follows D4 (random in demo mode, honest `503 SIMRS_UNAVAILABLE` outside demo).
+      App version (`package_info_plus: 9.0.1`) shown at bottom of Edit Profil (human approved 2026-12-17).
+      Foto Profil uses gender-aware Material icons (`Icons.face_3`/`Icons.face_6`) and an injectable `PhotoBytesPicker`
+      hook while `CR-T4-4` (`image_picker: 1.2.1` in `pubspec.yaml`) is pending.
+- [x] T4.4 Reset PIN with PIN Lama, PIN Baru, Konfirmasi PIN and the web's validation messages (scan.html 8759-8799,
+      10804-10909); the save is `POST /v1/pin/change` (`OLD_PIN_MISMATCH` stays on the form; `PIN_LIMIT` is 3 per 24 h). Then Akses SIMRS: landing
+      from `Design/05-akun/akses-simrs/landing.md` and `scan_simrs.html`; `GET /v1/simrs/access/me` in remote mode (service kept inside
+      `lib/ui/account/simrs/` per human approval for CR-T4-5); unimplemented scan/history/doctor login show honest pending state outside demo and D4 random in demo.
+- [x] T4.5 Logout: keep `ArsitaConfirmDialog` flow and the cleanup in `app.dart` (T5 owns `app.dart`).
+- [x] T4.6 Slip Gaji: NIP read only, month and year through `PeriodPickerDialog`, then the PIN **every time**
+      with `PinKeypad` (6 digits), `POST /v1/payslip` through a new `PayslipRepository` (abstract, remote, demo, fake).
       `SLIP_SCHEMA_PENDING`, `SLIP_UNAVAILABLE` and `PAYROLL_PENDING` show "Slip gaji belum tersedia"; `NIP_MISSING`,
       `SLIP_NOT_VERIFIED` and `SLIP_TYPE_UNSUPPORTED` have their own messages. `INVALID_PIN` stays on the dialog, clears the dots,
-      does not sign out. PIN lives in memory only for the request and is cleared after every attempt and on close.
-- [ ] T4.7 Wiring in `account_routes.dart` and `account_providers.dart` (replace the Slip Gaji placeholder).
-- [ ] T4.8 Tests: each payslip error, PIN cleared after every attempt and on close, `INVALID_PIN` keeps the
-      session, logout, small screens.
-- [ ] T4.9 Migrate your folders to tokens and strings; `06-reports/T4-report.md`.
+      does not sign out. PIN lives in memory only for the request and is cleared after every attempt and on close. Link fetch & PDF preview reserved per D5.
+- [x] T4.7 Wiring in `account_routes.dart` and `account_providers.dart` (replace the Slip Gaji placeholder).
+- [x] T4.8 Tests: each payslip error, PIN cleared after every attempt and on close, `INVALID_PIN` keeps the
+      session, logout, Edit Profil, Reset PIN, Akses SIMRS, small screens (`320x568` at text scale `1.3`).
+- [x] T4.9 Migrate your folders to tokens and strings; `06-reports/T4-report.md`.
 
 ## Out of scope
 

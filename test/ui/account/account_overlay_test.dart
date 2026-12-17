@@ -1,6 +1,9 @@
+import 'package:arsita_mobile/config/app_config.dart';
+import 'package:arsita_mobile/data/repositories/pin/pin_repository.dart';
 import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart';
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/domain/models/employee_profile.dart';
+import 'package:arsita_mobile/ui/account/simrs/simrs_access_service.dart';
 import 'package:arsita_mobile/ui/account/widgets/account_action_tile.dart';
 import 'package:arsita_mobile/ui/account/widgets/account_overlay.dart';
 import 'package:arsita_mobile/ui/core/themes/app_colors.dart';
@@ -13,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../testing/fakes/fake_pin_repository.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
 
@@ -51,8 +55,13 @@ Future<void> _pump(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<AppConfig>.value(
+          value: const AppConfig(useFakeRepositories: true),
+        ),
         ChangeNotifierProvider<ProfileRepository>.value(value: profile),
         ChangeNotifierProvider<SessionRepository>.value(value: session),
+        Provider<PinRepository>.value(value: FakePinRepository()),
+        Provider<SimrsAccessService>.value(value: DemoSimrsAccessService()),
       ],
       child: MaterialApp.router(
         theme: AppTheme.lightTheme,
@@ -287,7 +296,7 @@ void main() {
       expect(profile.profile, isNull);
     });
 
-    testWidgets('the three unfinished entries open a dialog, not a crash', (
+    testWidgets('Edit Profil, Reset PIN and Akses SIMRS open real dialogs', (
       tester,
     ) async {
       await _pump(
@@ -295,14 +304,25 @@ void main() {
         profile: FakeProfileRepository(initialProfile: _employee),
         session: FakeSessionRepository(),
       );
-      for (final title in ['Edit Profil', 'Reset PIN', 'Akses SIMRS']) {
-        await tester.tap(find.text(title));
-        await tester.pumpAndSettle();
-        expect(find.text('Segera hadir'), findsOneWidget, reason: title);
-        await tester.tap(find.text('Tutup'));
-        await tester.pumpAndSettle();
-        expect(find.text('Segera hadir'), findsNothing);
-      }
+
+      await tester.tap(find.text('Edit Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Data Diri'), findsWidgets);
+      await tester.tap(find.text('Kembali'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reset PIN'));
+      await tester.pumpAndSettle();
+      expect(find.text('PIN Lama'), findsOneWidget);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Akses SIMRS'));
+      await tester.pumpAndSettle();
+      expect(find.text('Masuk ke SIMRS'), findsOneWidget);
+      await tester.tap(find.text('Kembali'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pengaturan Akun'), findsOneWidget);
     });
   });
 

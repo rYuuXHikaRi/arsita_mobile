@@ -4,6 +4,7 @@ import 'package:arsita_mobile/config/dependencies.dart';
 import 'package:arsita_mobile/data/repositories/attendance/attendance_repository.dart';
 import 'package:arsita_mobile/data/repositories/integrity/integrity_repository.dart';
 import 'package:arsita_mobile/data/repositories/location/location_repository.dart';
+import 'package:arsita_mobile/data/repositories/payslip/payslip_repository.dart';
 import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart';
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/domain/models/device_signals.dart';
@@ -27,6 +28,7 @@ import '../../../testing/fakes/fake_attendance_repository.dart';
 import '../../../testing/fakes/fake_location_repository.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
+import '../../../testing/fakes/payslip_fake_repository.dart';
 
 Widget _buildShellApp({
   required IntegrityRepository integrityRepo,
@@ -53,6 +55,7 @@ Widget _buildShellApp({
       ChangeNotifierProvider<ProfileRepository>(
         create: (_) => FakeProfileRepository(),
       ),
+      Provider<PayslipRepository>(create: (_) => FakePayslipRepository()),
       Provider<AttendanceRepository>(create: (_) => FakeAttendanceRepository()),
       ChangeNotifierProvider<IntegrityRepository>.value(value: integrityRepo),
       Provider<LocationRepository>(create: (_) => FakeLocationRepository()),
@@ -120,7 +123,11 @@ void main() {
         ('Jadwal', 'Jadwal Kerja', 'Segera hadir'),
         ('Akun', 'Pengaturan Akun', 'Logout'),
         ('Pengajuan', 'Pengajuan', 'Segera hadir'),
-        ('Slip Gaji', 'Slip Gaji', 'Segera hadir'),
+        (
+          'Slip Gaji',
+          'Slip Gaji',
+          'Pilih periode slip gaji yang ingin diunduh',
+        ),
       ];
 
       for (final (navLabel, dialogTitle, bodyText) in items) {

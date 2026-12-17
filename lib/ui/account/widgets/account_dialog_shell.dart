@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../core/themes/app_colors.dart';
 import '../../core/themes/app_radii.dart';
@@ -36,6 +37,8 @@ class AccountDialogShell extends StatelessWidget {
     required this.onClose,
     required this.body,
     this.footer,
+    this.scrollController,
+    this.onScrollToTop,
     this.maxWidth = AppSizes.accountDialogMaxWidth,
   });
 
@@ -46,6 +49,10 @@ class AccountDialogShell extends StatelessWidget {
 
   /// Pinned below the scrolling body, with the web's footer padding.
   final Widget? footer;
+  final ScrollController? scrollController;
+
+  /// Shows the scroll-to-top button in the header (`js/account.js:190-196`).
+  final VoidCallback? onScrollToTop;
   final double maxWidth;
 
   @override
@@ -88,21 +95,31 @@ class AccountDialogShell extends StatelessWidget {
                         _Header(
                           title: title,
                           description: description,
+                          onScrollToTop: onScrollToTop,
                           onClose: onClose,
                         ),
                         Flexible(
                           child: SingleChildScrollView(
+                            controller: scrollController,
                             padding: const EdgeInsets.all(AppSpacing.s18),
                             child: body,
                           ),
                         ),
                         if (footer != null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.s18,
-                              vertical: AppSpacing.s14,
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              color: AppColors.white,
+                              border: Border(
+                                top: BorderSide(color: AppColors.softBorder),
+                              ),
                             ),
-                            child: footer,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.s18,
+                                vertical: AppSpacing.s14,
+                              ),
+                              child: footer,
+                            ),
                           ),
                       ],
                     ),
@@ -121,11 +138,13 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.title,
     required this.description,
+    required this.onScrollToTop,
     required this.onClose,
   });
 
   final String title;
   final String description;
+  final VoidCallback? onScrollToTop;
   final VoidCallback onClose;
 
   @override
@@ -167,38 +186,67 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.s12),
-          Semantics(
-            button: true,
-            label: AccountStrings.closeDialog(title),
-            onTap: onClose,
-            child: ExcludeSemantics(
-              child: Material(
-                color: AppColors.accountCloseFill,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.r12),
-                  side: const BorderSide(color: AppColors.accountCloseBorder),
-                ),
-                child: InkWell(
-                  onTap: onClose,
-                  borderRadius: BorderRadius.circular(AppRadii.r12),
-                  child: SizedBox(
-                    width: AppSizes.minTouchTarget,
-                    height: AppSizes.minTouchTarget,
-                    child: Center(
-                      child: Text(
-                        '×',
-                        style: AppText.accountCloseGlyph.copyWith(
-                          color: AppColors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+          if (onScrollToTop != null) ...[
+            const SizedBox(width: AppSpacing.s8),
+            _HeaderButton(
+              label: AccountStrings.scrollToTop,
+              onPressed: onScrollToTop!,
+              child: const FaIcon(
+                FontAwesomeIcons.arrowUp,
+                size: AppSizes.navIcon,
+                color: AppColors.white,
               ),
+            ),
+          ],
+          const SizedBox(width: AppSpacing.s8),
+          _HeaderButton(
+            label: AccountStrings.closeDialog(title),
+            onPressed: onClose,
+            child: Text(
+              '×',
+              style: AppText.accountCloseGlyph.copyWith(color: AppColors.white),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    required this.label,
+    required this.onPressed,
+    required this.child,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: Material(
+          color: AppColors.accountCloseFill,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.r12),
+            side: const BorderSide(color: AppColors.accountCloseBorder),
+          ),
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(AppRadii.r12),
+            child: SizedBox(
+              width: AppSizes.minTouchTarget,
+              height: AppSizes.minTouchTarget,
+              child: Center(child: child),
+            ),
+          ),
+        ),
       ),
     );
   }
