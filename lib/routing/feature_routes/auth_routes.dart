@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../ui/core/widgets/loading_view.dart';
+import '../../ui/login/login_strings.dart';
 import '../../ui/login/view_models/login_viewmodel.dart';
 import '../../ui/login/widgets/login_screen.dart';
 import '../route_helpers.dart';
@@ -16,7 +17,9 @@ List<RouteBase> authRoutes() => [
   GoRoute(
     path: Routes.restoring,
     builder: (context, state) => const Scaffold(
-      body: SafeArea(child: LoadingView(message: 'Memeriksa sesi...')),
+      body: SafeArea(
+        child: LoadingView(message: LoginStrings.restoringSession),
+      ),
     ),
   ),
   GoRoute(

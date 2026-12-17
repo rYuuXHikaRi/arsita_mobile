@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/arsita_dialog.dart';
 import '../core/widgets/empty_view.dart';
+import 'shell_strings.dart';
 
 /// Temporary "Segera hadir" overlay dialog for navigation targets before their phase.
 class PlaceholderOverlayScreen extends StatelessWidget {
@@ -23,7 +24,7 @@ class PlaceholderOverlayScreen extends StatelessWidget {
       onClose: () => context.pop(),
       body: const EmptyView(
         icon: Icons.hourglass_empty_rounded,
-        message: 'Segera hadir',
+        message: ShellStrings.placeholderMessage,
       ),
     );
   }

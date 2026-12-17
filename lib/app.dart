@@ -16,6 +16,7 @@ import 'routing/router.dart';
 import 'ui/core/themes/app_theme.dart';
 import 'ui/core/widgets/demo_banner.dart';
 import 'ui/core/widgets/error_view.dart';
+import 'ui/login/login_strings.dart';
 
 /// Root widget configuring Material 3 light theme, Indonesian localization, and routing.
 class ArsitaApp extends StatefulWidget {
@@ -125,7 +126,7 @@ class _ArsitaAppState extends State<ArsitaApp> {
 
     if (!config.hasValidServerUrl) {
       return MaterialApp(
-        title: 'ARSITA',
+        title: LoginStrings.appTitle,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         localizationsDelegates: const [
@@ -139,8 +140,7 @@ class _ArsitaAppState extends State<ArsitaApp> {
           body: SafeArea(
             child: ErrorView(
               message:
-                  config.configErrorMessage ??
-                  'Konfigurasi server tidak valid.',
+                  config.configErrorMessage ?? LoginStrings.invalidServerConfig,
             ),
           ),
         ),
@@ -148,7 +148,7 @@ class _ArsitaAppState extends State<ArsitaApp> {
     }
 
     return MaterialApp.router(
-      title: 'ARSITA',
+      title: LoginStrings.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,

@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../data/services/api/api_exception.dart';
 import '../../../utils/result.dart';
+import '../../core/strings/error_messages.dart';
+import '../login_strings.dart';
 
 /// ViewModel driving [LoginScreen] (6-digit PIN entry, error states, and PIN lockout countdown).
 class LoginViewModel extends ChangeNotifier {
@@ -104,8 +106,8 @@ class LoginViewModel extends ChangeNotifier {
         if (error is ApiException) {
           _applyApiError(error);
         } else {
-          _errorTitle = 'Login Gagal';
-          _errorMessage = 'Gagal terhubung ke server. Silakan coba lagi.';
+          _errorTitle = LoginStrings.errorTitleDefault;
+          _errorMessage = ErrorMessages.generic;
         }
     }
     notifyListeners();
@@ -114,24 +116,29 @@ class LoginViewModel extends ChangeNotifier {
   void _applyApiError(ApiException error) {
     switch (error.code) {
       case ApiErrorCode.invalidPin:
-        _errorTitle = 'Login Gagal';
-        _errorMessage = error.message;
+        _errorTitle = LoginStrings.errorTitleDefault;
+        _errorMessage = ErrorMessages.forException(error);
       case ApiErrorCode.pinLimit:
-        final seconds = error.retryAfterSeconds ?? 60;
+        final seconds =
+            (error.retryAfterSeconds != null && error.retryAfterSeconds! > 0)
+            ? error.retryAfterSeconds!
+            : 60;
         _startLockoutTimer(seconds);
-        _errorTitle = 'Terlalu Banyak Percobaan';
-        _errorMessage = error.message;
+        _errorTitle = LoginStrings.errorTitlePinLimit;
+        _errorMessage = ErrorMessages.forCode(
+          ApiErrorCode.pinLimit,
+          retryAfterSeconds: _lockoutSecondsRemaining,
+        );
       case ApiErrorCode.deviceMismatch:
-        _errorTitle = 'Perangkat Tidak Cocok';
-        _errorMessage =
-            '${error.message} Akun ini terikat pada perangkat lain. Silakan hubungi SDM.';
+        _errorTitle = LoginStrings.errorTitleDeviceMismatch;
+        _errorMessage = ErrorMessages.forException(error);
         _boundDeviceId = _sessionRepository.deviceId;
       case ApiErrorCode.sessionExpired:
-        _errorTitle = 'Sesi Berakhir';
-        _errorMessage = error.message;
+        _errorTitle = LoginStrings.errorTitleSessionExpired;
+        _errorMessage = ErrorMessages.forException(error);
       default:
-        _errorTitle = 'Login Gagal';
-        _errorMessage = error.message;
+        _errorTitle = LoginStrings.errorTitleDefault;
+        _errorMessage = ErrorMessages.forException(error);
     }
   }
 
@@ -147,9 +154,15 @@ class LoginViewModel extends ChangeNotifier {
       }
       if (_lockoutSecondsRemaining <= 1) {
         _lockoutSecondsRemaining = 0;
+        _errorTitle = null;
+        _errorMessage = null;
         timer.cancel();
       } else {
         _lockoutSecondsRemaining--;
+        _errorMessage = ErrorMessages.forCode(
+          ApiErrorCode.pinLimit,
+          retryAfterSeconds: _lockoutSecondsRemaining,
+        );
       }
       notifyListeners();
     });

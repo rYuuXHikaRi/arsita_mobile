@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_radii.dart';
+import '../../core/themes/app_sizes.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/arsita_toast.dart';
 import '../../core/widgets/pin_keypad.dart';
+import '../login_strings.dart';
 import '../view_models/login_viewmodel.dart';
 
-/// 6-digit PIN sign-in screen matching `.agents/Design/01-login/pin-login.md`.
+/// 6-digit PIN sign-in screen matching `../Web/client_web/index.html`.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.viewModel});
 
@@ -31,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _toastShownForSuccess = true;
       showArsitaToast(
         context,
-        message: 'Login Berhasil — Selamat datang',
+        message: LoginStrings.loginSuccessToast,
         kind: ArsitaToastKind.success,
       );
     } else if (!widget.viewModel.loginSuccess) {
@@ -61,33 +66,41 @@ class _LoginScreenState extends State<LoginScreen> {
             errorBuilder: (_, _, _) =>
                 const ColoredBox(color: AppColors.softFill),
           ),
-          ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
+          // TODO(kit-request CR-T5-1): switch to AppColors.loginScrim.
+          ColoredBox(color: AppColors.scrim.withValues(alpha: 0.35)),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 16,
+                  horizontal: AppSpacing.s14,
+                  vertical: AppSpacing.s16,
                 ),
+                // TODO(kit-request CR-T5-1): switch to AppSizes.loginCardMaxWidth.
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 366),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // TODO(kit-request CR-T5-1): switch to AppSizes.loginLogo.
                       Image.asset(
                         'assets/images/logo-arsita.png',
-                        width: 88,
-                        height: 88,
-                        errorBuilder: (_, _, _) => const SizedBox(height: 88),
+                        width: 100,
+                        height: 100,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.local_hospital_outlined,
+                          size: AppSizes.stateIcon,
+                          color: AppColors.white,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s12),
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        // TODO(kit-request CR-T5-1): switch to AppSpacing.s22, AppColors.loginCardBg/Border, AppRadii.r30.
+                        padding: const EdgeInsets.all(AppSpacing.s20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.88),
-                          borderRadius: BorderRadius.circular(30),
+                          color: AppColors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(AppRadii.r24),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: AppColors.white.withValues(alpha: 0.6),
                           ),
                           boxShadow: ext.dialogShadow,
                         ),
@@ -100,81 +113,78 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 22,
-                                    vertical: 8,
+                                    horizontal: AppSpacing.s20,
+                                    vertical: AppSpacing.s4,
                                   ),
                                   decoration: BoxDecoration(
                                     gradient: AppColors.loginBadgeGradient,
-                                    borderRadius: BorderRadius.circular(999),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadii.pill,
+                                    ),
                                   ),
-                                  child: const Text(
-                                    'ARSITA',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w700,
+                                  child: Text(
+                                    LoginStrings.appBadge,
+                                    // TODO(kit-request CR-T5-1): switch to AppText.loginBadge.
+                                    style: AppText.titleLarge.copyWith(
+                                      color: AppColors.white,
                                       letterSpacing: 2.5,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Absensi Pegawai RSUP Dr. Sitanala',
+                                const SizedBox(height: AppSpacing.s6),
+                                Text(
+                                  LoginStrings.subtitle,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: AppText.bodyLarge.copyWith(
                                     color: AppColors.loginSubtitle,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                                const Text(
-                                  'Masukkan PIN',
-                                  style: TextStyle(
+                                const SizedBox(height: AppSpacing.s10),
+                                Text(
+                                  LoginStrings.prompt,
+                                  // TODO(kit-request CR-T5-1): switch to AppText.loginPrompt.
+                                  style: AppText.greeting.copyWith(
                                     color: AppColors.loginPrompt,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: AppSpacing.s10),
                                 PinDots(
                                   length: LoginViewModel.pinLength,
                                   filled: vm.pin.length,
                                 ),
                                 if (vm.isSubmitting) ...[
-                                  const SizedBox(height: 12),
-                                  const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: 22,
-                                        height: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.5,
-                                          color: AppColors.loginLoader,
-                                        ),
-                                      ),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Memproses...',
-                                        style: TextStyle(
-                                          color: AppColors.loginPrompt,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(height: AppSpacing.s12),
+                                  // TODO(kit-request CR-T5-1): switch to AppSizes.loginLoader.
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 30,
+                                      height: 30,
+                                    ),
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 4,
+                                      color: AppColors.loginLoader,
+                                      backgroundColor: AppColors.spinnerTrack,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.s6),
+                                  Text(
+                                    LoginStrings.processing,
+                                    style: AppText.bodyLarge.copyWith(
+                                      color: AppColors.loginLoader,
+                                    ),
                                   ),
                                 ],
                                 if (vm.errorMessage != null) ...[
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: AppSpacing.s12),
                                   _LoginErrorCard(
-                                    title: vm.errorTitle ?? 'Login Gagal',
+                                    title:
+                                        vm.errorTitle ??
+                                        LoginStrings.errorTitleDefault,
                                     message: vm.errorMessage!,
                                     boundDeviceId: vm.boundDeviceId,
-                                    lockoutSeconds: vm.lockoutSecondsRemaining,
                                   ),
                                 ],
-                                const SizedBox(height: 16),
+                                const SizedBox(height: AppSpacing.s14),
                                 PinKeypad(
                                   disabled: vm.isKeypadDisabled,
                                   onDigit: vm.appendDigit,
@@ -203,62 +213,45 @@ class _LoginErrorCard extends StatelessWidget {
     required this.title,
     required this.message,
     this.boundDeviceId,
-    required this.lockoutSeconds,
   });
 
   final String title;
   final String message;
   final String? boundDeviceId;
-  final int lockoutSeconds;
 
   @override
   Widget build(BuildContext context) {
     return ArsitaCard(
       backgroundColor: Theme.of(context).colorScheme.errorContainer,
       borderColor: AppColors.destructiveStart,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: AppText.label.copyWith(
               color: AppColors.destructiveStart,
               fontWeight: FontWeight.w900,
-              fontSize: 13,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.s4),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: AppText.statusLabel.copyWith(
               color: AppColors.bodyDark,
-              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
-          if (lockoutSeconds > 0) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Coba lagi dalam $lockoutSeconds detik.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.destructiveStart,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
           if (boundDeviceId != null && boundDeviceId!.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.s6),
             SelectableText(
-              'ID Perangkat: $boundDeviceId',
+              LoginStrings.boundDeviceId(boundDeviceId!),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: AppText.statusLabel.copyWith(
                 color: AppColors.primaryDark,
-                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

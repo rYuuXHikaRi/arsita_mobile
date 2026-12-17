@@ -25,8 +25,8 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 - last checkpoint: -
 
 ## S4: T5 Login and shell, then T3 Pengajuan
-- state: not started
-- task: -
+- state: done
+- task: T5.8 Report written; awaiting human Gate G3 review
 - blocked on: -
 - heavy run: no
 - last checkpoint: -

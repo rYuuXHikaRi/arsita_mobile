@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsFlag;
+
 import 'package:arsita_mobile/app.dart';
 import 'package:arsita_mobile/config/app_foreground_notifier.dart';
 import 'package:arsita_mobile/config/dependencies.dart';
@@ -13,10 +15,12 @@ import 'package:arsita_mobile/domain/use_cases/check_location_use_case.dart';
 import 'package:arsita_mobile/domain/use_cases/verify_integrity_use_case.dart';
 import 'package:arsita_mobile/routing/router.dart';
 import 'package:arsita_mobile/routing/routes.dart';
+import 'package:arsita_mobile/ui/core/themes/app_theme.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_confirm_dialog.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_dialog.dart';
 import 'package:arsita_mobile/ui/home/widgets/home_screen.dart';
 import 'package:arsita_mobile/ui/location_gate/widgets/location_blocked_screen.dart';
+import 'package:arsita_mobile/ui/shell/arsita_shell.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +104,91 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'header ticks WIB clock from fake ServerClock without rebuilding child',
+      (tester) async {
+        var elapsed = Duration.zero;
+        final clock = ServerClock(monotonicClock: () => elapsed);
+        clock.syncFromHttpDateHeader('Mon, 14 Dec 2026 01:12:00 GMT');
+        var childBuilds = 0;
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<ServerClock>.value(
+            value: clock,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: ArsitaShell(
+                userName: '👤  dr. Contoh Pegawai ',
+                child: Builder(
+                  builder: (context) {
+                    childBuilds++;
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('dr. Contoh Pegawai'), findsOneWidget);
+        expect(find.text('Senin, 14 Desember 2026 | 08.12.00'), findsOneWidget);
+        expect(find.text('WIB'), findsOneWidget);
+        expect(childBuilds, 1);
+
+        elapsed = const Duration(seconds: 2);
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Senin, 14 Desember 2026 | 08.12.02'), findsOneWidget);
+        expect(childBuilds, 1);
+      },
+    );
+
+    testWidgets('header falls back to User when userName is empty', (
+      tester,
+    ) async {
+      final clock = ServerClock();
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<ServerClock>.value(
+          value: clock,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const ArsitaShell(
+              userName: '👤   ',
+              child: SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('User'), findsOneWidget);
+    });
+
+    testWidgets('bottom nav items expose button semantics in web order', (
+      tester,
+    ) async {
+      final clock = ServerClock();
+      final integrityRepo = IntegrityRepository(
+        initialStatus: IntegrityStatus.allowed,
+      );
+
+      await tester.pumpWidget(
+        _buildShellApp(integrityRepo: integrityRepo, clock: clock),
+      );
+      await tester.pumpAndSettle();
+
+      const labels = ['Riwayat', 'Jadwal', 'Akun', 'Pengajuan', 'Slip Gaji'];
+      final positions = <double>[];
+      for (final label in labels) {
+        final node = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+        positions.add(tester.getCenter(find.bySemanticsLabel(label)).dx);
+      }
+      for (var i = 1; i < positions.length; i++) {
+        expect(positions[i], greaterThan(positions[i - 1]));
+      }
+    });
 
     testWidgets('each bottom nav item opens and closes its overlay', (
       tester,

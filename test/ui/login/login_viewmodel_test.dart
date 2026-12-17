@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/data/services/api/api_exception.dart';
+import 'package:arsita_mobile/ui/core/strings/error_messages.dart';
 import 'package:arsita_mobile/ui/login/view_models/login_viewmodel.dart';
 import 'package:arsita_mobile/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,28 +55,32 @@ void main() {
       },
     );
 
-    test('clears dots on INVALID_PIN and shows server message', () async {
-      final repo = FakeSessionRepository(initialStatus: SessionStatus.signedOut)
-        ..nextLoginResult = const Result.error(
-          ApiException(
-            code: ApiErrorCode.invalidPin,
-            message: 'PIN salah. Jika lupa PIN, hubungi SDM',
-          ),
-        );
-      final vm = LoginViewModel(sessionRepository: repo);
-      addTearDown(vm.dispose);
+    test(
+      'clears dots on INVALID_PIN and maps message via ErrorMessages',
+      () async {
+        final repo =
+            FakeSessionRepository(initialStatus: SessionStatus.signedOut)
+              ..nextLoginResult = const Result.error(
+                ApiException(
+                  code: ApiErrorCode.invalidPin,
+                  message: 'raw server message',
+                ),
+              );
+        final vm = LoginViewModel(sessionRepository: repo);
+        addTearDown(vm.dispose);
 
-      for (final d in ['1', '1', '1', '1', '1', '1']) {
-        vm.appendDigit(d);
-      }
-      await Future<void>.delayed(Duration.zero);
+        for (final d in ['1', '1', '1', '1', '1', '1']) {
+          vm.appendDigit(d);
+        }
+        await Future<void>.delayed(Duration.zero);
 
-      expect(vm.pin, isEmpty);
-      expect(vm.errorMessage, 'PIN salah. Jika lupa PIN, hubungi SDM');
-    });
+        expect(vm.pin, isEmpty);
+        expect(vm.errorMessage, ErrorMessages.forCode(ApiErrorCode.invalidPin));
+      },
+    );
 
     test(
-      'disables keypad on PIN_LIMIT and exposes device ID on DEVICE_MISMATCH',
+      'disables keypad on PIN_LIMIT with countdown and clears when timer ends',
       () async {
         final repo =
             FakeSessionRepository(
@@ -85,8 +90,8 @@ void main() {
               ..nextLoginResult = const Result.error(
                 ApiException(
                   code: ApiErrorCode.pinLimit,
-                  message: 'Terlalu banyak percobaan',
-                  retryAfterSeconds: 30,
+                  message: 'raw rate limit',
+                  retryAfterSeconds: 2,
                 ),
               );
         final vm = LoginViewModel(sessionRepository: repo);
@@ -98,8 +103,51 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(vm.isKeypadDisabled, isTrue);
-        expect(vm.lockoutSecondsRemaining, 30);
+        expect(vm.lockoutSecondsRemaining, 2);
+        expect(
+          vm.errorMessage,
+          ErrorMessages.forCode(ApiErrorCode.pinLimit, retryAfterSeconds: 2),
+        );
+
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        expect(vm.lockoutSecondsRemaining, 1);
+        expect(
+          vm.errorMessage,
+          ErrorMessages.forCode(ApiErrorCode.pinLimit, retryAfterSeconds: 1),
+        );
+
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        expect(vm.lockoutSecondsRemaining, 0);
+        expect(vm.isKeypadDisabled, isFalse);
+        expect(vm.errorMessage, isNull);
       },
     );
+
+    test('exposes device ID and guidance on DEVICE_MISMATCH', () async {
+      final repo =
+          FakeSessionRepository(
+              initialStatus: SessionStatus.signedOut,
+              initialDeviceId: 'DEV-BOUND-99',
+            )
+            ..nextLoginResult = const Result.error(
+              ApiException(
+                code: ApiErrorCode.deviceMismatch,
+                message: 'raw mismatch',
+              ),
+            );
+      final vm = LoginViewModel(sessionRepository: repo);
+      addTearDown(vm.dispose);
+
+      for (final d in ['1', '2', '3', '4', '5', '6']) {
+        vm.appendDigit(d);
+      }
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.boundDeviceId, 'DEV-BOUND-99');
+      expect(
+        vm.errorMessage,
+        ErrorMessages.forCode(ApiErrorCode.deviceMismatch),
+      );
+    });
   });
 }
