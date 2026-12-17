@@ -12,7 +12,7 @@ Until an item is answered, the app uses the "Meanwhile" behaviour. **Do not inve
 | Reset PIN | change PIN | "Hubungi SDM" dialog |
 | Akses SIMRS (doctors) | all of it | Hidden |
 | Slip gaji | 501 until payroll is defined | Month and PIN entry, then "belum tersedia" |
-| National holidays | holiday list | Not shown. The app does not call third-party holiday APIs |
+| National holidays | holiday list per year (for example `GET /v1/holidays?year=`), maintained by SDM from the yearly SKB 3 Menteri | Bundled list copied from the web (2025–2027), no third-party calls. Nothing is shown for years it does not cover |
 
 ## Questions
 

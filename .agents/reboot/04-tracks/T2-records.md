@@ -43,9 +43,13 @@ If the grid cannot express a web cell state, file a change request; do not build
       picker. Stale responses for another month are ignored. Loading, error with retry, empty month.
 - [ ] T2.5 Jadwal screen: month bar, legend, grid, shift per day, day detail, approved leave laid over the
       schedule. Legend must not list a state that is never drawn (`ui-design.md`).
-- [ ] T2.6 Holidays per D2 (default yes): a `HolidayRepository` reading a bundled asset with the web's data
-      structure. The asset file is added by the human or F0 after G1, **not invented by an agent**. If the asset
-      is missing, skip holidays and say so in the report.
+- [ ] T2.6 Holidays per D2 (confirmed: hybrid). Abstract `HolidayRepository` with a bundled-asset implementation
+      (`assets/data/holidays-id.json`, copied from the web by F0 after G1; an agent never types holiday data). The
+      repository interface takes a year and returns rows, so a remote implementation can be added when the Rust API
+      has `GET /v1/holidays` (see `api-requirements.md`); do not call an endpoint that is not in the contract.
+      Years without rows return an empty list and the UI shows nothing for them. HUT Sitanala (web 9533–9625)
+      uses one config value for the founding date in a config file, never a literal in a widget. Include a test
+      for a year outside the file.
 - [ ] T2.7 Wiring: replace the placeholder routes in `records_routes.dart` and register providers (remote and
       demo) in `records_providers.dart`.
 - [ ] T2.8 Migrate your folders to tokens and strings (zero violations). Small-screen tests for both screens.

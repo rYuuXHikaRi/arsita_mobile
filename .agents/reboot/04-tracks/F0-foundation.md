@@ -49,7 +49,8 @@ See `05-registry/ownership.md`, section F0.
 
 ### D. Kit components (each: file, doc comment, widget test, small-screen test, semantics, registry row)
 - [ ] F0.8 Extend `ArsitaDialog` for what the web popups need (verify against `scan.html` popups: full-screen
-      variant for the camera or payslip preview, sticky footer, header without subtitle). Keep its current API
+      variant (`fullScreen`) for the payslip preview, a plain card mode without the brown header (Riwayat, Jadwal,
+      Manual, Slip Gaji use it), semantics for the dialog. The sticky footer already exists: R1 found it). Keep its current API
       source-compatible.
 - [ ] F0.9 Move `buildArsitaOverlayPage` from `router.dart` into the kit as `ArsitaOverlayPage` helper.
 - [ ] F0.10 New: `ArsitaTextField`, `ArsitaDateField`, `MonthCalendarGrid<T>`, `CalendarMonthBar`,
@@ -66,6 +67,9 @@ See `05-registry/ownership.md`, section F0.
       demo implementation + tests. Fields exactly as `api-contract.md`. Only the contract's fields.
 - [ ] F0.13 `AttendanceRepository`: additive methods for a month of history (follow `has_more`, `per_page=100`)
       and `summary(from, to)`. Existing methods and their tests unchanged.
+- [ ] F0.14a Promote `package_info_plus: 9.0.1` (already in `pubspec.lock`) to a direct pinned dependency (D9) and copy
+      `../Web/client_web/data/holidays-id.json` unchanged to `assets/data/holidays-id.json` and register it in
+      `pubspec.yaml` (D2, hybrid). Note both in `.agents/docs/compatibility.md`.
 - [ ] F0.14 Check `ProfileRepository` covers: name, NIP, division, active, device id. Add only what is missing.
 - [ ] F0.15 Fakes and fixtures in `testing/` for the above. Fixtures contain invented data only.
 

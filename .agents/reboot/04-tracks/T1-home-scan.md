@@ -41,8 +41,13 @@ Owns: section T1 in `05-registry/ownership.md`. Does not touch the shell header 
 - [ ] T1.5 Camera screen parity: top card, frame corners and laser, "Kembali", feedback card timing
       (sending, success 1.15 s, failure 1.7 s), reduced-motion respect. Keep `SimulatedQrCaptureService` only
       for demo mode.
-- [ ] T1.6 Sounds per D3: use haptic and the system sound. Do not add an audio package. Write the finding in
-      the report so the human can decide on D3.
+- [ ] T1.6 Feedback sound per D3 (confirmed): no audio package. Success and error must sound different.
+      `SystemSoundType.alert` is ignored on Android, so add a small native tone player in `MainActivity.kt`
+      (Android `ToneGenerator`, a different tone for success and error) behind the existing `MethodChannel`, with a
+      Dart service in `lib/data/services/` and a fake for tests. Add different haptic patterns too. Check the
+      `ToneGenerator` tone constants against the Android API 21 documentation before using them (cite it in the
+      report). Respect the silent and vibrate ringer modes. If it cannot be made audibly different on a real
+      phone, report it and ask the human.
 - [ ] T1.7 Migrate `lib/ui/home`, `scan`, `location_*` to tokens and strings. Drive their violation
       counts to zero. The guard lets counts fall without editing `tool/token_baseline.txt` (F0's file); report
       the final `tool/check_tokens.sh` output for your folders, and the integrator regenerates the baseline.

@@ -73,13 +73,14 @@ Nobody starts a later step before its gate is passed. Agents never pass a gate t
 
 | # | Decision | Default |
 | --- | --- | --- |
-| D1 | Keep Flutter 3.32.8 and Android 5.0 (API 21) | Keep |
-| D2 | National holidays: web reads a **bundled local file** `client_web/data/holidays-id.json` (no network). Bundle the same data as an app asset? | Yes, bundled asset, no third-party calls. Needs your OK because earlier plans said "not shown" |
-| D3 | Success/error sound from `client_web/sounds/*.mp3` | Haptic and system sound only; an audio package needs approval |
+| D1 | Keep Flutter 3.32.8 and Android 5.0 (API 21) | **Confirmed: keep.** Android 5 is unverified until a real phone or API 21 emulator is used (R2 only had Android 13) |
+| D2 | National holidays and HUT Sitanala | **Confirmed: hybrid.** A `HolidayRepository` reads the bundled `holidays-id.json` (copied from `client_web/data/`, 2025–2027) now and can switch to a Rust-API endpoint later (requested in `api-requirements.md`). No third-party calls. Years with no data show nothing. HUT Sitanala comes from one config value (founding date), not a widget rule |
+| D3 | Scan success/error feedback | **Confirmed: haptic + system sound, no audio package, success and error must be audibly different.** `SystemSoundType.alert` is ignored on Android (Flutter 3.32.8 `system_sound.dart`), so `SystemSound` alone gives one sound. T1 must make them different with the Android `ToneGenerator` (SDK class, no package) through the existing `MethodChannel` in `MainActivity.kt`, plus different haptic patterns. T1 verifies this on a real phone and reports; if it cannot be made distinct, ask the human |
 | D4 | Akses SIMRS, profile photo, profile edit, PIN change (no API) | Out of scope. Entry points are hidden or open an honest "hubungi SDM" dialog, never "Segera hadir" |
 | D5 | Payslip preview/PDF | Period + PIN flow only; API answers 501 `PAYROLL_PENDING` |
 | D6 | Dark mode | None |
 | D7 | Keep the in-app location integrity gate (anti fake GPS) | Keep, unchanged |
+| D9 | `package_info_plus` 9.0.1 as a direct pinned dependency (app version on Profil) | **Confirmed: pin 9.0.1**, F0 adds it to `pubspec.yaml` and runs the pub step |
 | D8 | Reference screenshots of the web | Reuse `.agents/Design/screenshots/` (390x844). Agents may not claim pixel parity without them or a fresh capture |
 
 ## Definition of done for the whole reboot
