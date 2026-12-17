@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:arsita_mobile/data/repositories/simrs/demo_simrs_repository.dart';
+import 'package:arsita_mobile/data/repositories/simrs/remote_simrs_repository.dart';
+import 'package:arsita_mobile/data/repositories/simrs/simrs_repository.dart';
 import 'package:arsita_mobile/data/services/api/api_client.dart';
 import 'package:arsita_mobile/data/services/api/api_exception.dart';
 import 'package:arsita_mobile/domain/models/profile_photo.dart';
 import 'package:arsita_mobile/ui/account/account_strings.dart';
-import 'package:arsita_mobile/ui/account/simrs/simrs_access_service.dart';
 import 'package:arsita_mobile/ui/account/view_models/reset_pin_viewmodel.dart';
 import 'package:arsita_mobile/ui/account/view_models/simrs_access_viewmodel.dart';
 import 'package:arsita_mobile/ui/account/widgets/reset_pin_dialog.dart';
@@ -48,7 +50,7 @@ Future<ResetPinViewModel> _pumpResetPin(
 
 Future<SimrsAccessViewModel> _pumpSimrs(
   WidgetTester tester, {
-  required SimrsAccessService service,
+  required SimrsRepository simrsRepository,
   Size size = const Size(390, 844),
   double textScale = 1.0,
 }) async {
@@ -56,7 +58,7 @@ Future<SimrsAccessViewModel> _pumpSimrs(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final vm = SimrsAccessViewModel(service: service);
+  final vm = SimrsAccessViewModel(simrsRepository: simrsRepository);
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.lightTheme,
@@ -232,7 +234,7 @@ void main() {
         );
         final vm = await _pumpSimrs(
           tester,
-          service: RemoteSimrsAccessService(apiClient: apiClient),
+          simrsRepository: RemoteSimrsRepository(apiClient: apiClient),
         );
 
         expect(vm.canScan, isTrue);
@@ -253,7 +255,7 @@ void main() {
     ) async {
       await _pumpSimrs(
         tester,
-        service: DemoSimrsAccessService(forcedSuccess: true),
+        simrsRepository: DemoSimrsRepository(forcedSuccess: true),
       );
       await tester.tap(find.text(AccountStrings.simrsStartScan));
       await tester.pumpAndSettle();
@@ -268,7 +270,7 @@ void main() {
     ) async {
       await _pumpSimrs(
         tester,
-        service: DemoSimrsAccessService(forcedSuccess: false),
+        simrsRepository: DemoSimrsRepository(forcedSuccess: false),
         size: const Size(320, 568),
         textScale: 1.3,
       );

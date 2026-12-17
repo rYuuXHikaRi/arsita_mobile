@@ -5,8 +5,8 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 
 ## S1: T4 Akun and Slip Gaji
 - state: done
-- task: Post kit-v1.1 rebase check complete (0 stand-ins, 84/84 tests passed)
-- blocked on: CR-T4-4 (image_picker in pubspec.yaml for main/INT), CR-T4-5 (move SimrsAccessService at INT)
+- task: S1-T4b follow-up complete (Foto Profil picker + SIMRS repository layer; 102/102 tests passed)
+- blocked on: -
 - heavy run: no
 - last checkpoint: -
 

@@ -8,7 +8,9 @@ import '../../data/repositories/pin/pin_repository.dart';
 import '../../data/repositories/pin/remote_pin_repository.dart';
 import '../../data/repositories/profile/profile_repository.dart';
 import '../../data/repositories/profile/remote_profile_repository.dart';
-import '../../ui/account/simrs/simrs_access_service.dart';
+import '../../data/repositories/simrs/demo_simrs_repository.dart';
+import '../../data/repositories/simrs/remote_simrs_repository.dart';
+import '../../data/repositories/simrs/simrs_repository.dart';
 import '../demo_pin_repository.dart';
 import '../demo_profile_repository.dart';
 
@@ -19,7 +21,7 @@ List<SingleChildWidget> accountProvidersDevelopment() => [
   ),
   Provider<PinRepository>(create: (_) => DemoPinRepository()),
   Provider<PayslipRepository>(create: (_) => DemoPayslipRepository()),
-  Provider<SimrsAccessService>(create: (_) => DemoSimrsAccessService()),
+  Provider<SimrsRepository>(create: (_) => DemoSimrsRepository()),
 ];
 
 /// Same providers backed by the REST API. Needs `ApiClient` above it.
@@ -33,7 +35,7 @@ List<SingleChildWidget> accountProvidersRemote() => [
   Provider<PayslipRepository>(
     create: (context) => RemotePayslipRepository(apiClient: context.read()),
   ),
-  Provider<SimrsAccessService>(
-    create: (context) => RemoteSimrsAccessService(apiClient: context.read()),
+  Provider<SimrsRepository>(
+    create: (context) => RemoteSimrsRepository(apiClient: context.read()),
   ),
 ];

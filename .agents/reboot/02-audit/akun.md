@@ -62,8 +62,8 @@ Not yet compared on a phone. Human sign-off is open.
 | A-36 | Sticky footer | "Kembali" (solid brown) + "Simpan Data" (gradient, hidden on Foto Profil tab); `PATCH /v1/me` (`js/account.js:162, 346-352, 1032-1087`, `css/account.css:653-675, 1290-1296`) | `edit_profile_dialog.dart` | ok | `READ_ONLY` keeps form & shows message |
 | A-37 | Profile completion reminder | After login, if `employee_type_id` or `gender` missing: "Lengkapi Profil" dialog (`js/account.js:1160-1195`) | `app.dart` / T5 login flow | deviation | T5 owns `app.dart` and login `profile_missing_fields` |
 | A-38 | App version on Profil | None in `scan.html` / `js/account.js` | `edit_profile_dialog.dart` (`Versi aplikasi ...`) | deviation | human approved (2026-12-17): bottom of Edit Profil via `package_info_plus: 9.0.1` (D9) |
-| A-39 | Foto Profil tab | Card `#fffaf5` radius 16, `96x96` circular preview, copy (max 200 KB), "Unggah / Ambil Selfie", "Simpan Foto", "Batal", "Hapus Foto" (`js/account.js:225-257, 668-738`, `css/account.css:268-328, 598-616`) | `edit_profile_dialog.dart` (`_PhotoPanel`) | deviation | gender-aware Material icons (`Icons.face_3`/`face_6`); `PhotoBytesPicker` hook waits on `CR-T4-4` (`image_picker: 1.2.1`) |
-| A-40 | Photo crop / compression | `#arsitaPhotoCrop` ("Atur Foto Profil", 320x320 circle, zoom slider, "Pakai Foto", JPEG <= 200 KB) (`js/account.js:95-143, 454-666`, `css/account.css:330-434`) | `edit_profile_viewmodel.dart` (`stagePhotoDraft`) | deviation | validates JPEG header + <= 200 KB; native cropper deferred with `CR-T4-4` |
+| A-39 | Foto Profil tab | Card `#fffaf5` radius 16, `96x96` circular preview, copy (max 200 KB), "Unggah / Ambil Selfie", "Simpan Foto", "Batal", "Hapus Foto" (`js/account.js:225-257, 668-738`, `css/account.css:268-328, 598-616`) | `edit_profile_dialog.dart` (`_PhotoPanel`), `profile_photo_picker.dart` | deviation | gender-aware Material icons (`Icons.face_3`/`face_6`); `image_picker: 1.2.1` wired via `pickProfilePhotoBytes` (camera selfie / gallery) |
+| A-40 | Photo crop / compression | `#arsitaPhotoCrop` ("Atur Foto Profil", 320x320 circle, zoom slider, "Pakai Foto", JPEG <= 200 KB) (`js/account.js:95-143, 454-666`, `css/account.css:330-434`) | `profile_photo_picker.dart` + `edit_profile_viewmodel.dart` (`stagePhotoDraft`) | deviation | `image_picker` compresses to max `512x512` at quality `78`; `stagePhotoDraft` validates JPEG header + <= 200 KB; no separate cropper package |
 
 ## Parity table: Reset PIN (`#popupResetPIN`)
 
@@ -87,7 +87,7 @@ Not yet compared on a phone. Human sign-off is open.
 
 | Entry point | Today | Target | Owner track |
 | --- | --- | --- | --- |
-| Akun › Edit Profil | `EditProfileDialog` (`account_overlay.dart`) | Edit Profil with Data Diri, SIP & Foto Profil (`PhotoBytesPicker` hook for `CR-T4-4`) | T4 |
+| Akun › Edit Profil | `EditProfileDialog` (`account_overlay.dart`) | Edit Profil with Data Diri, SIP & Foto Profil (`pickProfilePhotoBytes` wired with `image_picker: 1.2.1`) | T4 |
 | Akun › Reset PIN | `ResetPinDialog` (`account_overlay.dart`) | Reset PIN form with PIN Lama (`POST /v1/pin/change`) | T4 |
 | Akun › Akses SIMRS | `SimrsAccessDialog` (`account_overlay.dart`) | SIMRS landing (`GET /v1/simrs/access/me`) + honest pending states / D4 demo | T4 |
 | Bottom nav "Slip Gaji" | `PayslipDialog` (`account_routes.dart`) | Period step + PIN step (`POST /v1/payslip`); preview & PHP link fetch reserved (D5) | T4 |

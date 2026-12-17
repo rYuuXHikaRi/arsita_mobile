@@ -573,7 +573,17 @@ class EditProfileViewModel extends ChangeNotifier {
       return;
     }
 
-    final picked = await picker();
+    final Uint8List? picked;
+    try {
+      picked = await picker();
+    } on Exception {
+      if (_disposed) return;
+      _photoNoticeMessage = AccountStrings.photoPickFailed;
+      _photoNoticeIsError = true;
+      _photoNoticeIsSuccess = false;
+      notifyListeners();
+      return;
+    }
     if (_disposed || picked == null) return;
     stagePhotoDraft(picked);
   }

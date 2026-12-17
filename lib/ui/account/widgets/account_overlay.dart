@@ -7,18 +7,19 @@ import '../../../config/app_config.dart';
 import '../../../data/repositories/pin/pin_repository.dart';
 import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
+import '../../../data/repositories/simrs/simrs_repository.dart';
 import '../../core/themes/app_colors.dart';
 import '../../core/themes/app_spacing.dart';
 import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_confirm_dialog.dart';
 import '../account_strings.dart';
-import '../simrs/simrs_access_service.dart';
 import '../view_models/edit_profile_viewmodel.dart';
 import '../view_models/reset_pin_viewmodel.dart';
 import '../view_models/simrs_access_viewmodel.dart';
 import 'account_action_tile.dart';
 import 'account_dialog_shell.dart';
 import 'edit_profile_dialog.dart';
+import 'profile_photo_picker.dart';
 import 'reset_pin_dialog.dart';
 import 'simrs_access_dialog.dart';
 
@@ -75,6 +76,7 @@ class _AccountOverlayState extends State<AccountOverlay> {
       viewModel: EditProfileViewModel(
         profileRepository: profileRepo,
         useFakeRepositories: config?.useFakeRepositories ?? false,
+        photoPicker: () => pickProfilePhotoBytes(context),
       ),
     );
   }
@@ -88,10 +90,10 @@ class _AccountOverlayState extends State<AccountOverlay> {
   }
 
   Future<void> _openSimrsAccess() {
-    final service = context.read<SimrsAccessService>();
+    final simrsRepo = context.read<SimrsRepository>();
     return SimrsAccessDialog.show(
       context,
-      viewModel: SimrsAccessViewModel(service: service),
+      viewModel: SimrsAccessViewModel(simrsRepository: simrsRepo),
     );
   }
 
