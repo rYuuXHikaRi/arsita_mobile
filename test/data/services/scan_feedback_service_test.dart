@@ -9,14 +9,22 @@ void main() {
   const channel = MethodChannel(DeviceSignalsService.channelName);
 
   late List<MethodCall> deviceCalls;
+  late List<MethodCall> vibrateCalls;
   late List<MethodCall> platformCalls;
+  late bool vibratorWorks;
 
   setUp(() {
     deviceCalls = <MethodCall>[];
+    vibrateCalls = <MethodCall>[];
     platformCalls = <MethodCall>[];
+    vibratorWorks = false;
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == MethodChannelScanFeedbackService.vibrateMethod) {
+            vibrateCalls.add(call);
+            return vibratorWorks;
+          }
           deviceCalls.add(call);
           return true;
         });
@@ -102,6 +110,50 @@ void main() {
       );
     });
 
+    test(
+      'uses the real vibrator and no HapticFeedback when it works',
+      () async {
+        vibratorWorks = true;
+        final service = MethodChannelScanFeedbackService(
+          platform: TargetPlatform.android,
+          errorHapticGap: Duration.zero,
+        );
+
+        await service.onQrRecognized();
+        await service.onSuccess();
+        await service.onError();
+
+        expect(vibrateCalls.map((c) => (c.arguments as Map)['kind']), [
+          'tap',
+          'success',
+          'error',
+        ]);
+        expect(
+          platformCalls.where((c) => c.method == 'HapticFeedback.vibrate'),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'falls back to HapticFeedback when the phone has no vibrator',
+      () async {
+        final service = MethodChannelScanFeedbackService(
+          platform: TargetPlatform.android,
+        );
+
+        await service.onSuccess();
+
+        expect(vibrateCalls, hasLength(1));
+        expect(
+          platformCalls
+              .where((c) => c.method == 'HapticFeedback.vibrate')
+              .map((c) => c.arguments),
+          ['HapticFeedbackType.mediumImpact'],
+        );
+      },
+    );
+
     test('skips MethodChannel on non-Android platforms', () async {
       final service = MethodChannelScanFeedbackService(
         platform: TargetPlatform.iOS,
@@ -111,6 +163,7 @@ void main() {
       await service.onError();
 
       expect(deviceCalls, isEmpty);
+      expect(vibrateCalls, isEmpty);
     });
 
     test('handles MissingPluginException gracefully', () async {

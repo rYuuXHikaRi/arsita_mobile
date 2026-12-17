@@ -17,6 +17,7 @@ import '../../core/themes/app_spacing.dart';
 import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../scan_strings.dart';
+import '../scan_outcome_inbox.dart';
 import '../view_models/scan_viewmodel.dart';
 import 'mobile_scanner_preview.dart';
 
@@ -29,12 +30,16 @@ class ScanScreen extends StatefulWidget {
     required this.previewBuilder,
     this.foregroundNotifier,
     this.feedbackService,
+    this.outcomeInbox,
   });
 
   final ScanViewModel viewModel;
   final QrScannerPreviewBuilder previewBuilder;
   final AppForegroundNotifier? foregroundNotifier;
   final ScanFeedbackService? feedbackService;
+
+  /// Receives the result right before the screen closes.
+  final ScanOutcomeInbox? outcomeInbox;
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -99,6 +104,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final pending = vm.pendingReturnOutcome;
     if (pending != null && !_popped) {
       _popped = true;
+      widget.outcomeInbox?.deliver(pending);
       if (context.canPop()) {
         context.pop(pending);
       }
@@ -109,8 +115,10 @@ class _ScanScreenState extends State<ScanScreen> {
     if (_popped) return;
     _popped = true;
     widget.viewModel.cancelOnFocusLost();
+    final outcome = widget.viewModel.closeOutcome;
+    widget.outcomeInbox?.deliver(outcome);
     if (context.canPop()) {
-      context.pop(const ScanScreenOutcome(kind: ScanReturnKind.stopped));
+      context.pop(outcome);
     }
   }
 

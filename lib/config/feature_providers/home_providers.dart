@@ -8,6 +8,7 @@ import '../../data/services/qr_capture/qr_capture_service.dart';
 import '../../data/services/qr_capture/simulated_qr_capture_service.dart';
 import '../../data/services/scan_feedback_service.dart';
 import '../../domain/use_cases/submit_attendance_use_case.dart';
+import '../../ui/scan/scan_outcome_inbox.dart';
 import '../../ui/scan/widgets/mobile_scanner_preview.dart';
 import '../../utils/wib_time.dart';
 import '../demo_attendance_repository.dart';
@@ -18,6 +19,7 @@ import '../demo_attendance_repository.dart';
 /// [AttendanceRepository] and [SubmitAttendanceUseCase]. The integrity gate
 /// providers stay in `dependencies.dart` because the router redirect reads them.
 List<SingleChildWidget> homeProvidersDevelopment() => [
+  _scanOutcomeInbox,
   Provider<QrCaptureService>(create: (_) => const SimulatedQrCaptureService()),
   Provider<QrScannerPreviewBuilder>.value(value: buildMobileScannerPreview),
   Provider<ScanFeedbackService>(
@@ -32,6 +34,7 @@ List<SingleChildWidget> homeProvidersDevelopment() => [
 
 /// Same providers backed by the REST API. Needs `ApiClient` above it.
 List<SingleChildWidget> homeProvidersRemote() => [
+  _scanOutcomeInbox,
   Provider<QrCaptureService>(create: (_) => LiveQrCaptureService()),
   Provider<QrScannerPreviewBuilder>.value(value: buildMobileScannerPreview),
   Provider<ScanFeedbackService>(
@@ -42,6 +45,10 @@ List<SingleChildWidget> homeProvidersRemote() => [
   ),
   _submitAttendanceUseCase,
 ];
+
+final SingleChildWidget _scanOutcomeInbox = Provider<ScanOutcomeInbox>(
+  create: (_) => ScanOutcomeInbox(),
+);
 
 final SingleChildWidget _submitAttendanceUseCase =
     Provider<SubmitAttendanceUseCase>(

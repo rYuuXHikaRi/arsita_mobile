@@ -30,15 +30,21 @@ class MethodChannelScanFeedbackService extends ScanFeedbackService {
        _errorHapticGap = errorHapticGap;
 
   static const String playScanToneMethod = 'playScanTone';
+  static const String vibrateMethod = 'vibrate';
   static const String toneKindSuccess = 'success';
   static const String toneKindError = 'error';
+  static const String vibrateKindTap = 'tap';
 
   final MethodChannel _channel;
   final TargetPlatform? _platform;
   final Duration _errorHapticGap;
 
+  bool get _isAndroid =>
+      (_platform ?? defaultTargetPlatform) == TargetPlatform.android;
+
   @override
   Future<void> onQrRecognized() async {
+    if (await _vibrate(vibrateKindTap)) return;
     try {
       await HapticFeedback.lightImpact();
     } on MissingPluginException {
@@ -51,6 +57,7 @@ class MethodChannelScanFeedbackService extends ScanFeedbackService {
   @override
   Future<void> onSuccess() async {
     await _invokeTone(toneKindSuccess);
+    if (await _vibrate(toneKindSuccess)) return;
     try {
       await HapticFeedback.mediumImpact();
     } on MissingPluginException {
@@ -63,6 +70,7 @@ class MethodChannelScanFeedbackService extends ScanFeedbackService {
   @override
   Future<void> onError() async {
     await _invokeTone(toneKindError);
+    if (await _vibrate(toneKindError)) return;
     try {
       await HapticFeedback.heavyImpact();
       await Future<void>.delayed(_errorHapticGap);
@@ -74,9 +82,25 @@ class MethodChannelScanFeedbackService extends ScanFeedbackService {
     }
   }
 
+  /// Runs the phone's real vibrator through `MainActivity`. Returns false when
+  /// it did not vibrate, so the caller falls back to [HapticFeedback], which
+  /// follows the phone's touch vibration setting and is often silent.
+  Future<bool> _vibrate(String kind) async {
+    if (!_isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>(vibrateMethod, <String, dynamic>{
+            'kind': kind,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<void> _invokeTone(String kind) async {
-    final platform = _platform ?? defaultTargetPlatform;
-    if (platform != TargetPlatform.android) return;
+    if (!_isAndroid) return;
     try {
       await _channel.invokeMethod<bool>(playScanToneMethod, <String, dynamic>{
         'kind': kind,

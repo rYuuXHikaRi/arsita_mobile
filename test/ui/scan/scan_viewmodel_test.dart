@@ -188,6 +188,41 @@ void main() {
       },
     );
 
+    test(
+      'closeOutcome keeps the success when the user leaves before auto-close',
+      () async {
+        attendanceRepo.nextScanResult = Result.ok(
+          ScanResult(
+            attendanceId: 11,
+            status: 'masuk',
+            scannedAt: DateTime.utc(2026, 12, 14, 1, 0),
+            autoClosed: false,
+            message: 'Masuk berhasil',
+            retryAfterSeconds: 30,
+          ),
+        );
+        final vm = ScanViewModel(
+          qrCaptureService: const SimulatedQrCaptureService(
+            delay: Duration.zero,
+          ),
+          submitAttendanceUseCase: submitUseCase,
+          locationRepository: locationRepo,
+          successCloseDelay: const Duration(minutes: 1),
+        );
+        addTearDown(vm.dispose);
+
+        expect(vm.closeOutcome.kind, ScanReturnKind.stopped);
+
+        await vm.onPreviewRunning();
+        expect(vm.phase, ScanPhase.success);
+        expect(vm.pendingReturnOutcome, isNull);
+
+        vm.cancelOnFocusLost();
+        expect(vm.closeOutcome.kind, ScanReturnKind.success);
+        expect(vm.closeOutcome.cooldownSeconds, 30);
+      },
+    );
+
     test('QR_USED and QR_INACTIVE reopen the camera automatically', () async {
       for (final code in [ApiErrorCode.qrUsed, ApiErrorCode.qrInactive]) {
         attendanceRepo.nextScanResult = Result.error(

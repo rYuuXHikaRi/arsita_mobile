@@ -109,6 +109,17 @@ class ScanViewModel extends ChangeNotifier {
   ScanScreenOutcome? _pendingReturnOutcome;
   ScanScreenOutcome? get pendingReturnOutcome => _pendingReturnOutcome;
 
+  /// The success outcome waiting for the auto-close timer, if any.
+  ScanScreenOutcome? _scheduledSuccessOutcome;
+
+  /// What the screen returns when the user leaves it: the attendance outcome
+  /// when the scan was already recorded (the user pressed back during the
+  /// success card), otherwise a plain `stopped`. Without this, Beranda would
+  /// not reload and would miss the new Masuk or Pulang time.
+  ScanScreenOutcome get closeOutcome =>
+      _scheduledSuccessOutcome ??
+      const ScanScreenOutcome(kind: ScanReturnKind.stopped);
+
   int _previewGeneration = 0;
   int get previewGeneration => _previewGeneration;
 
@@ -231,6 +242,7 @@ class ScanViewModel extends ChangeNotifier {
     _isLocationError = false;
     _rejection = null;
     _pendingReturnOutcome = null;
+    _scheduledSuccessOutcome = null;
     _previewGeneration++;
     _phase = ScanPhase.initializingCamera;
     notifyListeners();
@@ -419,6 +431,11 @@ class ScanViewModel extends ChangeNotifier {
 
   void _scheduleReturn(ScanScreenOutcome outcome, Duration delay) {
     _autoActionTimer?.cancel();
+    _scheduledSuccessOutcome =
+        outcome.kind == ScanReturnKind.success ||
+            outcome.kind == ScanReturnKind.autoClosed
+        ? outcome
+        : null;
     _autoActionTimer = Timer(delay, () {
       if (!_disposed) {
         _pendingReturnOutcome = outcome;

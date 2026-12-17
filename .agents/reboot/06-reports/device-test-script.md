@@ -18,7 +18,7 @@ a real fake-GPS app, any real-server call.
 ## 1. Login and session
 - [ ] Login screen: logo, "ARSITA" badge, subtitle, "Masukkan PIN", six dots, keypad. Wrong length is refused.
 - [ ] A 6-digit PIN signs in and opens Beranda.
-- [ ] Kill the app and reopen: you stay signed in (a short "restoring" state is fine).
+- [ ] Real-server build only: kill the app and reopen, you stay signed in. **The demo build keeps its session in memory only, so it always shows login again; that is expected, not a bug.** Back on Beranda closes the app, like any Android root screen.
 - [ ] Akun > Logout asks to confirm; "Ya" returns to login; "Batal" stays.
 
 ## 2. Header and bottom navigation
@@ -30,12 +30,12 @@ a real fake-GPS app, any real-server call.
 - [ ] Status card, scan button, tiles box, daily quote look like the web.
 - [ ] Scan: camera preview opens, frame corners and laser move, "Kembali" works.
 - [ ] After a simulated scan the success card appears, then the home state updates (Masuk time filled).
-- [ ] A second scan within 30 seconds shows the countdown on the button.
+- [ ] After a successful scan, wait for the card to close by itself (about 2 seconds), or press back during it: Beranda updates either way, without a pull to refresh, and the scan button shows the 30 second countdown.
 - [ ] **Sound and vibration (not tested yet):** success and error must sound clearly different. Test with
       ringer on, on vibrate and on silent. Note the phone model.
 
 ## 4. Riwayat and Jadwal
-- [ ] Month bar changes month; today is marked; future days are not tappable in Riwayat.
+- [ ] Month bar changes month; future days are not tappable in Riwayat. (The web does not mark today in the calendar, so the app does not either.)
 - [ ] Legend colours match the web (incomplete day is blue). Empty cells before day 1 are dashed boxes.
 - [ ] Tap a day: detail dialog (Masuk, Pulang, status, leave or holiday note).
 - [ ] A national holiday and a joint leave day show their notes. HUT Sitanala (the web's date) shows its banner.
@@ -54,7 +54,7 @@ a real fake-GPS app, any real-server call.
 - [ ] Foto Profil: the picker opens the gallery. Pick a large photo: it is shrunk under 200 KB before upload.
       Remove photo asks to confirm. In demo mode nothing leaves the phone.
 - [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out.
-- [ ] Akses SIMRS: landing; unbuilt steps say "Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP."
+- [ ] Akses SIMRS: the demo build simulates the steps (random success or failure, by decision D4). The "Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP." text only appears on a real-server build.
 
 ## 7. Slip Gaji
 - [ ] NIP is read only; month and year picker; then the PIN step with the keypad; the PIN is cleared after each try.

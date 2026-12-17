@@ -22,6 +22,7 @@ import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/info_tile.dart';
 import '../../core/widgets/loading_view.dart';
+import '../../scan/scan_outcome_inbox.dart';
 import '../../scan/view_models/scan_viewmodel.dart';
 import '../../shell/arsita_shell.dart';
 import '../daily_quotes.dart';
@@ -30,9 +31,12 @@ import '../view_models/home_viewmodel.dart';
 
 /// Main attendance home screen (`Beranda`) inside [ArsitaShell].
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.viewModel});
+  const HomeScreen({super.key, required this.viewModel, this.outcomeInbox});
 
   final HomeViewModel viewModel;
+
+  /// Where the scan screen leaves its result. Null in tests without a scan.
+  final ScanOutcomeInbox? outcomeInbox;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -41,10 +45,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final AppForegroundNotifier _foregroundNotifier;
   bool _wasInForeground = true;
+  ScanScreenOutcome? _handledOutcome;
 
   @override
   void initState() {
     super.initState();
+    widget.outcomeInbox?.listener = _onScanOutcome;
     _foregroundNotifier = context.read<AppForegroundNotifier>();
     _wasInForeground = _foregroundNotifier.value;
     _foregroundNotifier.addListener(_onForegroundChanged);
@@ -64,14 +70,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openScanner() async {
+    // The result comes back through the inbox, not through the `push` future,
+    // which go_router leaves unfinished when it rebuilds the route list.
     final outcome = await context.push<ScanScreenOutcome>(Routes.scan);
-    if (mounted) {
-      await widget.viewModel.handleScanOutcome(outcome);
-    }
+    if (outcome != null) _onScanOutcome(outcome);
+  }
+
+  void _onScanOutcome(ScanScreenOutcome outcome) {
+    if (_handledOutcome == outcome) return;
+    _handledOutcome = outcome;
+    if (mounted) unawaited(widget.viewModel.handleScanOutcome(outcome));
   }
 
   @override
   void dispose() {
+    final inbox = widget.outcomeInbox;
+    if (inbox != null && inbox.listener == _onScanOutcome) {
+      inbox.listener = null;
+    }
     _foregroundNotifier.removeListener(_onForegroundChanged);
     widget.viewModel.dispose();
     super.dispose();

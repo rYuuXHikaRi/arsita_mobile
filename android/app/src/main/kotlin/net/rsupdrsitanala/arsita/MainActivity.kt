@@ -1,10 +1,14 @@
 package net.rsupdrsitanala.arsita
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.Settings
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +19,8 @@ class MainActivity : FlutterActivity() {
         private const val METHOD_GET_DEVICE_SIGNALS = "getDeviceSignals"
         private const val METHOD_GET_ANDROID_ID = "getAndroidId"
         private const val METHOD_PLAY_SCAN_TONE = "playScanTone"
+        private const val METHOD_VIBRATE = "vibrate"
+        private const val LOG_TAG = "ArsitaFeedback"
         private const val TONE_SUCCESS_DURATION_MS = 300
         private const val TONE_ERROR_DURATION_MS = 400
     }
@@ -33,6 +39,7 @@ class MainActivity : FlutterActivity() {
                         val kind = call.argument<String>("kind")
                         result.success(playScanTone(kind))
                     }
+                    METHOD_VIBRATE -> result.success(vibrate(call.argument<String>("kind")))
                     else -> result.notImplemented()
                 }
             }
@@ -69,6 +76,47 @@ class MainActivity : FlutterActivity() {
             generator.stopTone()
             generator.startTone(toneType, durationMs)
         } catch (_: RuntimeException) {
+            false
+        }
+    }
+
+    /**
+     * Vibrates the phone for a scan event with the real [Vibrator], so it works even when the
+     * phone's touch vibration setting is off. Needs the normal VIBRATE permission (no dialog).
+     * A pattern is `[delay, on, off, on, ...]` in milliseconds: the tap is one short pulse, the
+     * success is one pulse and the error is two pulses. The pulses are marked as an alarm
+     * sound-effect usage: without a usage Android may silence them when the phone is in
+     * "do not disturb" or has notification vibration off. Returns false when there is no
+     * vibrator or it refused; the reason is in logcat under the tag `ArsitaFeedback`.
+     */
+    @Suppress("DEPRECATION")
+    private fun vibrate(kind: String?): Boolean {
+        val pattern = when (kind) {
+            "tap" -> longArrayOf(0, 25)
+            "success" -> longArrayOf(0, 80)
+            "error" -> longArrayOf(0, 120, 90, 120)
+            else -> return false
+        }
+        return try {
+            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                Log.w(LOG_TAG, "No vibrator on this phone")
+                false
+            } else {
+                val attributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1), attributes)
+                } else {
+                    vibrator.vibrate(pattern, -1, attributes)
+                }
+                Log.d(LOG_TAG, "Vibrated: $kind")
+                true
+            }
+        } catch (e: RuntimeException) {
+            Log.w(LOG_TAG, "Vibration failed: ${e.message}")
             false
         }
     }

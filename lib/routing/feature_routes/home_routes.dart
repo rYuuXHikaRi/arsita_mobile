@@ -14,6 +14,7 @@ import '../../ui/location_gate/view_models/location_gate_viewmodel.dart';
 import '../../ui/location_gate/widgets/checking_screen.dart';
 import '../../ui/location_gate/widgets/location_blocked_screen.dart';
 import '../../ui/scan/view_models/scan_viewmodel.dart';
+import '../../ui/scan/scan_outcome_inbox.dart';
 import '../../ui/scan/widgets/mobile_scanner_preview.dart';
 import '../../ui/scan/widgets/scan_screen.dart';
 import '../route_helpers.dart';
@@ -83,7 +84,10 @@ GoRoute homeRoute({
             : HolidayDayLookup(holidays).contains,
       );
     },
-    builder: (_, vm) => HomeScreen(viewModel: vm),
+    builder: (ctx, vm) => HomeScreen(
+      viewModel: vm,
+      outcomeInbox: _readOptional<ScanOutcomeInbox>(ctx),
+    ),
   ),
   routes: [
     GoRoute(
@@ -99,6 +103,7 @@ GoRoute homeRoute({
           viewModel: vm,
           previewBuilder: ctx.read<QrScannerPreviewBuilder>(),
           foregroundNotifier: ctx.read<AppForegroundNotifier>(),
+          outcomeInbox: _readOptional<ScanOutcomeInbox>(ctx),
           feedbackService:
               _readOptional<ScanFeedbackService>(ctx) ??
               MethodChannelScanFeedbackService(),
