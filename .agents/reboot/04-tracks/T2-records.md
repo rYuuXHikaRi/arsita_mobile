@@ -31,29 +31,29 @@ If the grid cannot express a web cell state, file a change request; do not build
 
 ## Tasks
 
-- [ ] T2.1 Fill `02-audit/riwayat.md` and `jadwal.md`.
-- [ ] T2.2 `ScheduleRepository` (month): abstract, remote, fake/demo, tests. DTO already exists
+- [x] T2.1 Fill `02-audit/riwayat.md` and `jadwal.md`.
+- [x] T2.2 `ScheduleRepository` (month): abstract, remote, fake/demo, tests. DTO already exists
       (`schedule_dto.dart`); do not change it, request changes if needed.
-- [ ] T2.3 `BuildAttendanceMonthUseCase`: pure function from history, schedule, leave, today (server date) to
+- [x] T2.3 `BuildAttendanceMonthUseCase`: pure function from history, schedule, leave, today (server date) to
       one state per day. Table-driven tests: on time; late by 1, 240 and 241 minutes; night shift across
       months; missing check-out; `auto_closed`; two shifts in a day; each leave status; today; future;
       Sunday; no schedule.
-- [ ] T2.4 Riwayat screen: month bar, summary card (`days_present`), legend, leave chips, grid, day detail
+- [x] T2.4 Riwayat screen: month bar, summary card (`days_present`), legend, leave chips, grid, day detail
       dialog (state, Masuk, Pulang, note box), anniversary mark (`arsitaGetSitanalaSpecialDate`, 9533), period
       picker. Stale responses for another month are ignored. Loading, error with retry, empty month.
-- [ ] T2.5 Jadwal screen: month bar, legend, grid, shift per day, day detail, approved leave laid over the
+- [x] T2.5 Jadwal screen: month bar, legend, grid, shift per day, day detail, approved leave laid over the
       schedule. Legend must not list a state that is never drawn (`ui-design.md`).
-- [ ] T2.6 Holidays per D2 (confirmed: hybrid). Abstract `HolidayRepository` with a bundled-asset implementation
+- [x] T2.6 Holidays per D2 (confirmed: hybrid). Abstract `HolidayRepository` with a bundled-asset implementation
       (`assets/data/holidays-id.json`, copied from the web by F0 after G1; an agent never types holiday data). The
       repository interface takes a year and returns rows, so a remote implementation can be added when the Rust API
       has `GET /v1/holidays` (see `api-requirements.md`); do not call an endpoint that is not in the contract.
       Years without rows return an empty list and the UI shows nothing for them. HUT Sitanala (web 9533–9625)
       uses one config value for the founding date in a config file, never a literal in a widget. Include a test
       for a year outside the file.
-- [ ] T2.7 Wiring: replace the placeholder routes in `records_routes.dart` and register providers (remote and
+- [x] T2.7 Wiring: replace the placeholder routes in `records_routes.dart` and register providers (remote and
       demo) in `records_providers.dart`.
-- [ ] T2.8 Migrate your folders to tokens and strings (zero violations). Small-screen tests for both screens.
-- [ ] T2.9 `06-reports/T2-report.md`.
+- [x] T2.8 Migrate your folders to tokens and strings (zero violations). Small-screen tests for both screens.
+- [x] T2.9 `06-reports/T2-report.md`.
 
 ## Out of scope
 

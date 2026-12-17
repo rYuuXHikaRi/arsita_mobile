@@ -58,6 +58,42 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Status: done (uncommitted); wording open for the human
 
 
+### CR-T2-1: Missing AppColors tokens for Riwayat holiday, Sitanala, dashed border, and leave status pills
+- Track: T2   Date: 2026-12-17
+- Need: Riwayat and Jadwal calendar cells, holiday summary/detail cards, HUT Sitanala notes, and day-detail leave status pills use web colours from `scan.html` that are not yet in `AppColors` (`tool/check_tokens.sh` forbids `Color(0x...)` in feature code).
+- Evidence: `02-audit/riwayat.md` rows R-08, R-10, R-11, R-12, R-13; `02-audit/jadwal.md` row J-06; `scan.html:L1429, L1831, L2608, L2711-2722, L3322-3369, L3477-3518, L3580-3582, L3766-3795, L3804-3812, L3907-3908, L3966-3968`.
+- Wanted change: Add tokens to `lib/ui/core/themes/app_colors.dart` with web citations:
+  - `holidayCellStart` (`0xFFFFF1F2`), `holidayCellEnd` (`0xFFFFE4E6`), `holidayCellBorder` (`0x57E11D48`), `holidayBannerEnd` (`0xFFFFF7F7`), `holidayBannerBorder` (`0x26BE185D`), `holidayTitleDark` (`0xFF7F1D1D`), `holidayNoteEnd` (`0xFFFFF8F5`), `holidayNoteAttendanceEnd` (`0xFFFFFDF8`), `holidayJointBg` (`0xFFFFFAF3`), `holidayJointDate` (`0xFFB45309`), and holiday theme icon bgs (`0xFFECFDF5`, `0xFFEFF6FF`, `0xFFFEF2F2`, `0xFFFAF5FF`, `0xFFF8FAFC`).
+  - `sitanalaBannerEnd` (`0xFFFFF8EE`), `sitanalaBorder` (`0x2BEA580C`).
+  - `calendarGrayBorder` (`0xFFD5C5B6`) for `.gray` / `.no-jadwal` dashed border.
+  - `statusLeavePendingBg` (`0xFFFEF3C7`), `statusLeavePendingText` (`0xFF92400E`), `statusLeaveCancelledBg` (`0xFFE2E8F0`), `statusLeaveCancelledText` (`0xFF475569`).
+- Workaround meanwhile: Map to closest existing `AppColors` tokens (`softFillAlt`, `calendarEmptyBorder`, `summaryStart`, `surfaceWarm`, `chipPendingBg`, `chipPendingText`, `stoppedEnd`, `holidayRose`, `destructiveStart`) marked `TODO(kit-request CR-T2-1)`.
+- Status: open
+
+### CR-T2-2: Update StatusBadge.attendance(incomplete) colours to match final web CSS override
+- Track: T2   Date: 2026-12-17
+- Need: `AppColors.statusIncompleteBg` (`0xFFFEE2E2`) and `statusIncompleteText` (`0xFF991B1B`) come from `scan.html:L1500-1503`, which was later overridden to blue (`#dbeafe` / `#1e40af`) at `scan.html:L3751-3754` to match the blue `incomplete` calendar cell.
+- Evidence: `02-audit/riwayat.md` row R-13; `scan.html:L3751-3754` (`".status-belum { background: #dbeafe !important; color: #1e40af !important; }"`).
+- Wanted change: Update `AppColors.statusIncompleteBg` to `0xFFDBEAFE` and `AppColors.statusIncompleteText` to `0xFF1E40AF` (citing `scan.html:L3751-3754`) in `lib/ui/core/themes/app_colors.dart`.
+- Workaround meanwhile: Use `StatusBadge` custom constructor with `AppColors.pulangTileBg` / `AppColors.incompleteStart` marked `TODO(kit-request CR-T2-2)`.
+- Status: open
+
+### CR-T2-3: Optional leading blank cell builder on MonthCalendarGrid
+- Track: T2   Date: 2026-12-17
+- Need: `MonthCalendarGrid` renders `SizedBox.shrink()` for leading blank slots before day 1 (`month_calendar_grid.dart:L96`), whereas the web renders `.calendar-day.gray` dashed placeholder boxes (`history.png`, `schedule.png`).
+- Evidence: `02-audit/riwayat.md` row R-08; `02-audit/jadwal.md` row J-06; `scan.html:L10417-10421`, `L11439-11443`.
+- Wanted change: Add an optional `WidgetBuilder? leadingBlankBuilder` parameter to `MonthCalendarGrid` in `lib/ui/core/widgets/month_calendar_grid.dart` (defaulting to `SizedBox.shrink()` so existing callers do not change).
+- Workaround meanwhile: Use `MonthCalendarGrid<T>` as-is with `SizedBox.shrink()` leading blanks marked `TODO(kit-request CR-T2-3)`.
+- Status: open
+
+### CR-T2-4: Update arsita_shell_test.dart after T2 replaces Riwayat/Jadwal placeholders
+- Track: T2   Date: 2026-12-17
+- Need: `test/ui/shell/arsita_shell_test.dart` (owned by T5) builds a partial `MultiProvider` without `ScheduleRepository`, `HolidayRepository`, `BuildAttendanceMonthUseCase`, or `LeaveRepository`, and lines 118–119 assert `'Segera hadir'` for `'Riwayat'` and `'Jadwal'`. Now that T2 replaces those placeholders with the real screens, those 3 tests fail in `track/t2-records`.
+- Evidence: `test/ui/shell/arsita_shell_test.dart:L30-72, L117-136`; full `tool/flutterw test` output (437 passed, 3 failed in `arsita_shell_test.dart`).
+- Wanted change: In `test/ui/shell/arsita_shell_test.dart` (T5 or INT): include `...recordsProvidersDevelopment()` and a `FakeLeaveRepository` in `_buildShellApp`, and update the `Riwayat`/`Jadwal` assertions away from `'Segera hadir'`.
+- Workaround meanwhile: None needed in T2 files (`lib/routing/feature_routes/records_routes.dart` is verified by `test/ui/records/records_wiring_test.dart`); reported in `06-reports/T2-report.md`.
+- Status: open
+
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
 
 The human reviewed each open kit request one by one and accepted CR-T1-1, CR-T2-1, CR-T2-2, CR-T2-3 and CR-T5-1.

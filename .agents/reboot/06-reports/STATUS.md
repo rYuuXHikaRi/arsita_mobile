@@ -11,8 +11,8 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 - last checkpoint: -
 
 ## S2: T2 Riwayat and Jadwal
-- state: not started
-- task: -
+- state: done
+- task: T2.1–T2.9 complete; T2-report.md written (CR-T2-1..4 open)
 - blocked on: -
 - heavy run: no
 - last checkpoint: -
