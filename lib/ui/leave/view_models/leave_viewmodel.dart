@@ -7,6 +7,7 @@ import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
 import '../../core/strings/error_messages.dart';
 import '../leave_strings.dart';
+import '../../../utils/iso_date.dart';
 
 /// Active step inside the Pengajuan overlay.
 enum LeaveStep { chooser, manual, form, history, detail }
@@ -130,12 +131,7 @@ class LeaveViewModel extends ChangeNotifier {
     return int.tryParse(parts.first);
   }
 
-  String _formatIsoDate(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
+  String _formatIsoDate(DateTime date) => IsoDate.of(date);
 
   void openManual() {
     if (_disposed) return;

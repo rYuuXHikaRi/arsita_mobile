@@ -9,6 +9,7 @@ import '../../../../utils/result.dart';
 import '../../../../utils/wib_time.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/strings/error_messages.dart';
+import '../../../../utils/iso_date.dart';
 
 /// Visual kind of a single day cell on the Jadwal calendar.
 enum JadwalCellKind { leave, work, none }
@@ -178,9 +179,6 @@ class JadwalViewModel extends ChangeNotifier {
     required List<LeaveRequest> leaves,
   }) {
     final daysInMonth = DateTime(year, month + 1, 0).day;
-    final y = year.toString().padLeft(4, '0');
-    final m = month.toString().padLeft(2, '0');
-    final monthPrefix = '$y-$m';
 
     final scheduleByDate = <String, List<ScheduleShift>>{
       for (final day in scheduleDays) day.date: day.shifts,
@@ -197,8 +195,7 @@ class JadwalViewModel extends ChangeNotifier {
 
     for (var day = 1; day <= daysInMonth; day++) {
       final date = DateTime(year, month, day);
-      final d = day.toString().padLeft(2, '0');
-      final iso = '$monthPrefix-$d';
+      final iso = IsoDate.of(date);
       final shifts = scheduleByDate[iso] ?? const <ScheduleShift>[];
       final approvedLeave = approvedLeaveByDate[iso];
       if (approvedLeave != null || shifts.isNotEmpty) {
@@ -244,10 +241,7 @@ class JadwalViewModel extends ChangeNotifier {
 
       var cursor = clampedStart;
       while (!cursor.isAfter(clampedEnd)) {
-        final cy = cursor.year.toString().padLeft(4, '0');
-        final cm = cursor.month.toString().padLeft(2, '0');
-        final cd = cursor.day.toString().padLeft(2, '0');
-        final key = '$cy-$cm-$cd';
+        final key = IsoDate.of(cursor);
         map.putIfAbsent(key, () => request);
         cursor = cursor.add(const Duration(days: 1));
       }

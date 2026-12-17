@@ -1,3 +1,5 @@
+import '../../utils/iso_date.dart';
+
 /// Screen text of the Slip Gaji feature. The guard exempts this file.
 ///
 /// Every string carries its web source as `web <file>:<lines> "<text>"`.
@@ -47,7 +49,7 @@ abstract final class PayslipStrings {
 
   /// Formats `YYYY-MM` period payload (`api-contract.md:51`).
   static String formatPeriodCode(int year, int month) =>
-      '$year-${month.toString().padLeft(2, '0')}';
+      IsoDate.month(year, month);
 
   /// Formats a PIN lockout countdown next to an error message.
   static String errorWithCountdown(String message, int seconds) =>

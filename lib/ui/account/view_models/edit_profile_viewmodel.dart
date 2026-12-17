@@ -12,6 +12,7 @@ import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
 import '../../core/strings/error_messages.dart';
 import '../account_strings.dart';
+import '../../../utils/iso_date.dart';
 
 /// Active tab inside Edit Profil (`js/account.js:153-163`).
 enum EditProfileTab { data, photo }
@@ -501,13 +502,8 @@ class EditProfileViewModel extends ChangeNotifier {
     return changes;
   }
 
-  static String? _formatIsoDate(DateTime? date) {
-    if (date == null) return null;
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
+  static String? _formatIsoDate(DateTime? date) =>
+      date == null ? null : IsoDate.of(date);
 
   /// Doctor SIMRS SIP save (`POST /v1/profile/sip`).
   ///
