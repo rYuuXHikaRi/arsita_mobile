@@ -356,15 +356,13 @@ class _CameraScanViewState extends State<_CameraScanView>
   @override
   void initState() {
     super.initState();
-    // TODO(kit-request CR-T1-1): replace with AppMotion.scanLaserSweep (2000ms, scan.html:6453).
     _laserController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: AppMotion.scanLaserSweep,
     );
-    // TODO(kit-request CR-T1-1): replace with AppMotion.scanOpenTransition (920ms, scan.html:7314).
     _openController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 920),
+      duration: AppMotion.scanOpenTransition,
     );
   }
 
@@ -1087,10 +1085,9 @@ class _PulsingDotsState extends State<_PulsingDots>
   @override
   void initState() {
     super.initState();
-    // TODO(kit-request CR-T1-1): replace with AppMotion.scanFeedbackPulse (1000ms, scan.html:7794).
     _controller = AnimationController(
       vsync: this,
-      duration: AppMotion.toastVisible,
+      duration: AppMotion.scanFeedbackPulse,
     );
     if (widget.animate) {
       unawaited(_controller.repeat());
@@ -1124,8 +1121,7 @@ class _PulsingDotsState extends State<_PulsingDots>
               ? AnimatedBuilder(
                   animation: _controller,
                   builder: (context, child) {
-                    final shifted =
-                        (_controller.value * 2.5 - (index * 0.14)) % 1.0;
+                    final shifted = (_controller.value - (index * 0.14)) % 1.0;
                     final opacity = shifted < 0.35
                         ? 0.28 + (shifted / 0.35) * 0.72
                         : (shifted < 0.70

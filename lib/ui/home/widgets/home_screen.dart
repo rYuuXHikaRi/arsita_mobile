@@ -417,7 +417,7 @@ class _StatusCard extends StatelessWidget {
       cardGradient = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [AppColors.masukTileBg, AppColors.masukTileBg],
+        colors: [AppColors.statusSuccessStart, AppColors.masukTileBg],
       );
       borderColor = AppColors.successEnd.withValues(alpha: 0.20);
     } else {

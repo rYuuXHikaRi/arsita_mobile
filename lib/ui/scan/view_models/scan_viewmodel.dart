@@ -12,6 +12,7 @@ import '../../../domain/use_cases/submit_attendance_use_case.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
+import '../../core/themes/app_motion.dart';
 import '../scan_strings.dart';
 
 /// Camera initialization error mapped for the UI layer.
@@ -66,10 +67,8 @@ class ScanViewModel extends ChangeNotifier {
     required SubmitAttendanceUseCase submitAttendanceUseCase,
     required LocationRepository locationRepository,
     Duration Function()? monotonicClock,
-    // TODO(kit-request CR-T1-1): replace with AppMotion.scanSuccessClose (1150ms, scan.html:16139).
-    this.successCloseDelay = const Duration(milliseconds: 1150),
-    // TODO(kit-request CR-T1-1): replace with AppMotion.scanErrorClose (1700ms, scan.html:16244).
-    this.errorCloseDelay = const Duration(milliseconds: 1700),
+    this.successCloseDelay = AppMotion.scanSuccessClose,
+    this.errorCloseDelay = AppMotion.scanErrorClose,
   }) : _qrCaptureService = qrCaptureService,
        _submitAttendanceUseCase = submitAttendanceUseCase,
        _locationRepository = locationRepository,

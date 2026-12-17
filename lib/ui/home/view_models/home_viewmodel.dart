@@ -9,6 +9,7 @@ import '../../../data/services/api/api_exception.dart';
 import '../../../domain/models/attendance.dart';
 import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
+import '../../core/themes/app_motion.dart';
 import '../../scan/view_models/scan_viewmodel.dart';
 import '../daily_quotes.dart';
 import '../home_strings.dart';
@@ -281,8 +282,7 @@ class HomeViewModel extends ChangeNotifier {
         await load(preserveStatusBanner: true);
         if (isCompleteOneShift) {
           _hideCardTimer?.cancel();
-          // TODO(kit-request CR-T1-1): replace with AppMotion.scanCompleteHide (1800ms, scan.html:14114).
-          _hideCardTimer = Timer(const Duration(milliseconds: 1800), () {
+          _hideCardTimer = Timer(AppMotion.scanCompleteHide, () {
             if (!_disposed) {
               _showStatusCard = false;
               notifyListeners();

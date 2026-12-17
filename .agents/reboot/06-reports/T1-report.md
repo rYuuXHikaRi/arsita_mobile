@@ -1,7 +1,7 @@
 # T1 report
-Date: 2026-12-17   Branch: track/t1-home-scan   Base: kit-v1
+Date: 2026-12-17   Branch: track/t1-home-scan   Base: kit-v1.1
 
-Nothing is committed. `tool/verify.sh` was run by the human (G3) and passed.
+Nothing is committed on top of the `kit-v1.1` rebase (`KIT-V1.1` changes are in the working tree). `tool/verify.sh` passed before the `kit-v1.1` swap and has not been re-run since.
 
 ## What changed
 
@@ -49,8 +49,8 @@ Nothing is committed. `tool/verify.sh` was run by the human (G3) and passed.
   - `lib/ui/home/home_strings.dart`, `lib/ui/scan/scan_strings.dart`, `lib/ui/location_check/location_check_strings.dart`, `lib/ui/location_gate/location_gate_strings.dart` — feature-only copy (`*_strings.dart`, exempt from token guard).
   - `lib/data/services/scan_feedback_service.dart` & `testing/fakes/fake_scan_feedback_service.dart` — T1-owned platform feedback service (Task T1.6).
 - **Kit requests filed**:
-  - `CR-T1-1` (`open`): add `AppMotion` durations (`1800`, `1150`, `1700`, `2000`, `920`, `1000` ms) and optional `AppColors.statusSuccessStart`.
-  - `CR-T1-2` (`open`): wire T2's `HolidayRepository` into `HomeViewModel.isHolidayLookup` in `home_routes.dart` at `INT`.
+  - `CR-T1-1` (`done (kit-v1.1)`): swapped all 6 `AppMotion.scan*` durations (`scanCompleteHide`, `scanSuccessClose`, `scanErrorClose`, `scanLaserSweep`, `scanOpenTransition`, `scanFeedbackPulse`) and `AppColors.statusSuccessStart` in `home_viewmodel.dart`, `home_screen.dart`, `scan_viewmodel.dart`, and `scan_screen.dart`, removing all `TODO(kit-request CR-T1-1)` stand-ins (the pulsing dot cycle was also normalized from `value * 2.5` over `2500 ms` to `value` over `1000 ms`, matching `scan.html:7794`).
+  - `CR-T1-2` (`open`, deferred to `INT` per `NOTICE-1`): wire T2's `HolidayRepository` into `HomeViewModel.isHolidayLookup` in `home_routes.dart` at `INT`.
 
 ## Parity
 
@@ -59,25 +59,26 @@ Nothing is committed. `tool/verify.sh` was run by the human (G3) and passed.
 
 ## Verified
 
-- `tool/flutterw analyze`: `No issues found! (ran in 2.9s)`
-- `tool/flutterw test`: `00:39 +412: All tests passed!` (all 412 tests in repository, including `test/domain`, `test/ui/home`, `test/ui/scan`, `test/ui/location_check`, `test/ui/location_gate`, `test/data/services/scan_feedback_service_test.dart`, and `test/app_test.dart`)
-- `$HOME/develop/flutter-3.32.8/bin/dart format --output=none --set-exit-if-changed lib test testing`: `Formatted 182 files (0 changed)`
-- `bash tool/check_tokens.sh --list` (T1 files):
+- `tool/flutterw analyze` (after `kit-v1.1` swap): `No issues found! (ran in 3.3s)`
+- `tool/flutterw test test/ui/home/ test/ui/scan/ test/ui/location_check/ test/ui/location_gate/ test/domain/ test/data/services/scan_feedback_service_test.dart test/data/services/device_signals_service_test.dart` (after `kit-v1.1` swap): `00:09 +79: All tests passed!`
+- `tool/flutterw test` (full 412-test suite, pre-`kit-v1.1` swap): `00:39 +412: All tests passed!`
+- `bash tool/check_tokens.sh --list` (after `kit-v1.1` swap):
   - `lib/ui/home/widgets/home_screen.dart`: **0** (was 40)
+  - `lib/ui/home/view_models/home_viewmodel.dart`: **0** (was 21)
+  - `lib/ui/scan/widgets/scan_screen.dart`: **0** (was 81)
+  - `lib/ui/scan/view_models/scan_viewmodel.dart`: **0** (was 20)
   - `lib/ui/location_check/widgets/location_check_screen.dart`: **0** (was 49)
   - `lib/ui/location_gate/widgets/checking_screen.dart`: **0** (was 9)
   - `lib/ui/location_gate/widgets/location_blocked_screen.dart`: **0** (was 14)
-  - `lib/ui/home/view_models/home_viewmodel.dart`: **1** (was 21 — `Duration(milliseconds: 1800)` with `TODO(kit-request CR-T1-1)`)
-  - `lib/ui/scan/view_models/scan_viewmodel.dart`: **2** (was 20 — `Duration(milliseconds: 1150/1700)` with `TODO(kit-request CR-T1-1)`)
-  - `lib/ui/scan/widgets/scan_screen.dart`: **2** (was 81 — `Duration(milliseconds: 2000/920)` with `TODO(kit-request CR-T1-1)`)
-  - Summary: `OK: token guard passed (8 files with baseline violations).` (T1 total reduced from **234** to **5** pending `CR-T1-1`)
-- `tool/verify.sh` (run by human, G3): `OK: /home/ryuumasuta/arsita-wt/s3/build/app/outputs/flutter-apk/app-release.apk supports Android API 21+, declares INTERNET, and passed all checks`
+  - Summary: `OK: token guard passed (5 files with baseline violations).` (0 remaining violations across all T1 files; down from 234)
+- `tool/verify.sh` (run by human before `kit-v1.1` swap): `OK: /home/ryuumasuta/arsita-wt/s3/build/app/outputs/flutter-apk/app-release.apk supports Android API 21+, declares INTERNET, and passed all checks`
 
 ## Not verified / needs a human
 
 - **Sound not tested on a phone**: `MainActivity.kt` `ToneGenerator` (`TONE_PROP_ACK` vs `TONE_PROP_NACK`, `STREAM_NOTIFICATION`, `AudioManager.getRingerMode()`) was not run on a physical Android phone or Android 5.0 (API 21) emulator; verify audible distinction and silent/vibrate respect on device during G3/G4.
+- `tool/verify.sh` and the full 412-test run were not re-run after the `kit-v1.1` token swap (only `tool/flutterw analyze`, `tool/check_tokens.sh --list`, and the 79 T1 tests ran after the swap).
 - Side-by-side phone comparison against `../Web/client_web/scan.html` (G3) and live API check of `HomeStrings.shiftNames` (`1: Pagi, 2: Sore, 3: Malam` — **confirm with Rust team**).
-- `CR-T1-1` (`AppMotion` constants) and `CR-T1-2` (`HolidayRepository` wiring at `INT`).
+- `CR-T1-2` (`HolidayRepository` wiring at `INT`).
 
 ## Decisions defaulted (D1–D8) and open questions
 

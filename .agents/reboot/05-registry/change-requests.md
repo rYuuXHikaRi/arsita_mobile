@@ -64,7 +64,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `scan.html:14114` (`1800 ms`), `scan.html:16139` (`1150 ms`), `scan.html:16244` (`1700 ms`), `scan.html:6453` (`2000 ms`), `scan.html:7314` (`0.92 s`), `scan.html:7794` (`1000 ms`), `scan.html:317` (`#f0fdf4`), `02-audit/home.md`, `02-audit/scan.md`
 - Wanted change: Add `AppMotion.scanCompleteHide` (`1800 ms`), `scanSuccessClose` (`1150 ms`), `scanErrorClose` (`1700 ms`), `scanLaserSweep` (`2000 ms`), `scanOpenTransition` (`920 ms`), `scanFeedbackPulse` (`1000 ms`); optionally add `AppColors.statusSuccessStart` (`0xFFF0FDF4`).
 - Workaround meanwhile: `const Duration(milliseconds: ...)` kept with `TODO(kit-request CR-T1-1)` comments in `home_viewmodel.dart`, `scan_viewmodel.dart`, and `scan_screen.dart` (within baseline), and `AppColors.masukTileBg` used for the success status card gradient.
-- Status: open
+- Status: done (kit-v1.1)
 
 ### CR-T1-2: Wire T2's HolidayRepository into HomeViewModel for national-holiday quotes
 - Track: T1   Date: 2026-12-17
