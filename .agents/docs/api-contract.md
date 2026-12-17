@@ -1,9 +1,14 @@
 # ARSITA REST API contract (app view)
 
-Taken from the Rust team's documentation (server commit `0ac9d8d`). Server address, PINs and device IDs
+Taken from the Rust team's documentation (server commit `4dd4560`, first written from `0ac9d8d`). Server address, PINs and device IDs
 are left out on purpose: this repository is public. **Ask the Rust team before committing this file.**
 
 When the server and this file disagree, stop and report it. Do not guess a field or add an endpoint.
+
+**Revision 2026-12-17.** The rows for profile, photo, PIN change, SIMRS, payslip and leave cancel were rewritten from
+the Rust team's own `README.md` (section names are cited as `README §...`) and the route table in `src/main.rs`
+(`main.rs routes`), both read in `../Rust_REST-API/source/`. Anything not stated there is marked **(unverified)**:
+it was inferred and must be checked against a live answer before the app depends on it. Read at commit `4dd4560` of the Rust repository (`git -C ../Rust_REST-API/source log`); newer than `0ac9d8d`. Shapes were settled from `src/*.rs` and `postman/ARSITA-API-Contoh.postman_collection.json` ("Contoh Respons", recorded on dummy data); only what none of them show stays **(unverified)**.
 
 ## Conventions
 
@@ -21,10 +26,18 @@ When the server and this file disagree, stop and report it. Do not guess a field
 | --- | --- | --- |
 | `GET /health` (no auth) | – | `{status, writes_enabled}` |
 | `GET /ready` (no auth) | – | `{status, writes_enabled, staff_schema:{ready, missing_tables, missing_columns}}` |
-| `POST /v1/login` (no auth) | `{pin, device_id}`; `device_id` 1–100 ASCII, no spaces | `{token, expires_at}` |
+| `POST /v1/login` (no auth) | `{pin, device_id}`; `device_id` 1–100 ASCII, no spaces | `{token, expires_at, profile_missing_fields}`; the last is a list of `employee_type_id`, `gender`, empty when complete (README §Kontrak HTTP, Masuk) |
 | `GET /v1/session` | – | `{karyawan_id, expires_at}` |
-| `DELETE /v1/session` | – | `{status:"ok"}` |
-| `GET /v1/me` | – | `{id, name, nip, active, division:{id,name}, device:{bound,id}}` |
+| `DELETE /v1/session` (alias `POST /v1/logout`) | – | `{status:"ok"}` (README §Kontrak HTTP, Keluar; main.rs routes) |
+| `GET /v1/me` (alias `GET /v1/profile`) | – | `{id, name, real_name, email, phone, birth_date, gender, position, nip, nik, employment_status, division:{id,name}, employee_type:{id,name}, sip:{required, number, valid_until}, active, device:{id,bound}, options:{divisions:[{id,name}], employee_types:[{id,name}], employment_statuses:[string]}}`. Every text field can be `null` (empty strings and `0000-00-00` become `null`); `gender` is `L`, `P` or `null`; no PIN or hash; **no photo field** (use `GET /v1/profile/photo`). `sip.number` and `sip.valid_until` are `null` unless `sip.required` is true. **`options.employee_types` is an empty list when the server table `tipe_pegawai` is missing (develop today), and `employee_type` is then `{id:null,name:null}`**: the form must cope with an empty dropdown. `options.employment_statuses` is a plain list of strings (`PNS, CPNS, PPPK, BLU, THL, MOU, OUTSOURCING, MAGANG`). Source: `src/profile.rs` `view`, `options`, `schema` |
+| `PATCH /v1/me` (alias `PATCH /v1/profile`) | partial JSON, at least one of `name, real_name, email, phone, position, nip, nik, birth_date, gender, employment_status, division_id, employee_type_id, sip_number, sip_valid_until`; rules below | the new profile, same shape as `GET /v1/me` (README §Ubah profil; `src/profile.rs` `view` serves both) |
+| `GET /v1/profile/photo` | – | `{user_photo, has_photo, photo_url, default_photo}`; `photo_url` is `"/v1/profile/photo/file"` or `null`; `default_photo` is `icon_cewe.png` for `P`, else `icon_cowo.png` (`src/photo.rs` `body`, `default_photo`) |
+| `GET /v1/profile/photo/file` | session headers | JPEG image of the session owner; `404 PHOTO_NOT_FOUND` ("Foto profil belum ada") when none (README §Kontrak HTTP; Contoh Respons) |
+| `POST /v1/profile/photo` | `multipart/form-data`, field `photo`; JPEG, at most 200 KB, at most 4096 px each side and 16 megapixels; needs `ENABLE_WRITES` | the same four fields as `GET /v1/profile/photo` plus `message` ("Foto profil berhasil diperbarui.") (`src/photo.rs` `upload`) |
+| `DELETE /v1/profile/photo` | – | the same four fields (`has_photo:false`, nulls) plus `message` ("Foto profil dihapus. Foto default sudah dipakai.") (`src/photo.rs` `delete`) |
+| `POST /v1/pin/change` | `{old_pin, new_pin}` | `{status:"ok", message:"PIN berhasil diperbarui", revoked_other_sessions:n}` (`src/auth.rs`, end of `change_pin`) |
+| `POST /v1/profile/sip` | – | **always `503 SIMRS_UNAVAILABLE`** (README §Akses SIMRS; `src/simrs.rs` `update_sip`) |
+| `GET /v1/simrs/access/me` | – | `{eligible, eligibility_message, karyawan_id, nama, photo_url, default_photo, pegawai_id_simrs, qr_required, login_mode:"qr"\|"password", location_required, st_akses_simrs, tolerance:{available, limit_days, manual_allowed, used_days, remaining_days, usage_percent, over_limit_days, violation_days, today_used, today_qr, period, prospective_day_ordinal, dates, qr_dates, date_ordinals, date_statuses}}` (`src/simrs.rs` `access_me`; Contoh Respons "bukan dokter"). Value types of the `tolerance` fields other than `available`, `limit_days` (7) and `manual_allowed` are **(unverified)**: the example is a non-doctor with nulls. SIMRS scan, inspect, history and Login Dokter are **not built** (README §Akses SIMRS) |
 | `GET /v1/schedule?from&to` | dates `YYYY-MM-DD`, at most 366 days | `{days:[{date, source, shifts:[{shift, start, end}]}]}` |
 | `GET /v1/schedule/today` | – | `{status, open_since, last_scan, earliest_checkout, schedule:{date, source, shifts}}` |
 | `GET /v1/locations` | – | `{locations:[{id, name, lat, lng, radius}]}` |
@@ -34,8 +47,11 @@ When the server and this file disagree, stop and report it. Do not guess a field
 | `GET /v1/leave/types` | – | `{types:["Tahunan","Melahirkan","Sakit","Izin","Haji","Umroh","Dinas Luar"]}` |
 | `GET /v1/leave` | – | `{requests:[{id, type, start_date, end_date, reason, status, rejection_reason, created_at}]}`, newest first |
 | `POST /v1/leave` | `{type, start_date, end_date, reason}` | `{id, status:"Menunggu"}` |
-| `POST /v1/leave/{id}/cancel` | no body | pending becomes `Dibatalkan` |
-| `POST /v1/payslip` | `{period:"YYYY-MM", pin}` | **not built yet: answers 501 `PAYROLL_PENDING`** |
+| `POST /v1/leave/{id}/cancel` | no body | `{id, status:"Dibatalkan"}`. The server **deletes** the pending request, so it is gone from `GET /v1/leave` afterwards (README §Kontrak HTTP, Batalkan cuti; §Cuti). The older "stays as Dibatalkan" note was wrong |
+| `POST /v1/payslip` (alias `POST /v1/payslip/ticket`) | `{period:"YYYY-MM", pin}`, PIN asked on every access, at most 72 bytes; needs `ENABLE_WRITES` (`src/auth.rs` `payslip`) | `{type, period, exp, url}`: `type` is the employee kind (example `blu`), `exp` a Unix time in seconds, `url` a **signed link valid for 60 seconds** to a PDF made by the PHP system, **not PDF bytes** (`src/payslip.rs`; Contoh Respons). The host in `url` comes from the server setting `SLIP_BASE_URL`. On the develop server it answers `503 SLIP_SCHEMA_PENDING` today. A wrong PIN answers `401 INVALID_PIN` |
+| `GET /v1/attendance/monthly?month=YYYY-MM` | – | `{month, from, to, totals:{present_days, late_days, late_minutes, late_total, overtime_minutes, overtime_total}, days:[{date, first_in, last_out, late, late_minutes, leave:{code,type,status}\|null, matched_shift:{shift,start,end}\|null, overtime_minutes, schedule:{date,shifts}, status}]}` (`src/recap.rs`; Contoh Respons). Bad month answers `400 INVALID_INPUT`. Not used by T4 |
+| `POST /v1/tracking`, `POST /v1/tracking/batch`, `GET /v1/tracking/history?date=` | – | GPS tracking; not used by the app yet (README §Pelacakan GPS) |
+| `POST /v1/attendance/manual` | – | always `403 MANUAL_DISABLED` (README §Kontrak HTTP) |
 
 Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. History `status` is `masuk` or
 `pulang`. Leave `status` is `Menunggu`, `Disetujui`, `Ditolak` or `Dibatalkan`. `source` is `individu` or
@@ -60,7 +76,7 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 
 - A session lasts 7 days, absolute, no refresh. Logging in revokes the previous session.
 - The account binds to the first `device_id` that logs in. Only HR (SDM) can reset it.
-- No self-service PIN reset or change.
+- PIN **change** exists (`POST /v1/pin/change`, needs the old PIN). There is no self-service reset: a forgotten PIN is handled by SDM (README §Ganti PIN).
 - Login is limited to 5 failures per device in 15 minutes and 100 per IP address.
 
 ## Error codes
@@ -83,8 +99,65 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 | 409 | `LEAVE_OVERLAP` | Show message, keep the form |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | App bug |
 | 429 | `PIN_LIMIT` | Disable the keypad for `retry_after_seconds` |
-| 501 | `PAYROLL_PENDING` | "Slip gaji belum tersedia" |
-| 503 | `UNAVAILABLE`, `READ_ONLY`, `TX_DEADLOCK`, `LEAVE_SCHEMA_PENDING` | Show message, allow retry |
+| 501 | `PAYROLL_PENDING` | Old answer for the payslip. Keep the mapping, but the server now answers the 400, 403 and 503 codes below |
+| 503 | `UNAVAILABLE`, `READ_ONLY`, `TX_DEADLOCK`, `LEAVE_SCHEMA_PENDING` | Show message, allow retry. `READ_ONLY` means the server has `ENABLE_WRITES` off: profile save and PIN change are refused (README §Ubah profil, §Ganti PIN) |
+| 400 | `VALIDATION_ERROR` | Profile save: has `field` (null for an empty body or unknown field). Show the message at that field |
+| 403 | `FIELD_NOT_EDITABLE` | Profile save sent an account column (`field` tells which). App bug: the app never sends those |
+| 403 | `NOT_ELIGIBLE` | Account is not active. Show message |
+| 503 | `PROFILE_SCHEMA_PENDING` | Saving a value in `employee_type_id`: the server table is missing on develop. Show message |
+| 400 | `PIN_UNAVAILABLE` | PIN change: the new PIN is already in use. Ask for another PIN (generic message) |
+| 403 | `OLD_PIN_MISMATCH` | PIN change: old PIN is wrong. Stay on the form, **do not sign out** |
+| 429 | `PIN_LIMIT` (PIN change) | 3 tries per 24 hours, successes included, shared with the web. Show message, disable submit for `retry_after_seconds` |
+| 503 | `PIN_SCHEMA_PENDING` | PIN change not possible on this server yet |
+| 400 | `PHOTO_REQUIRED`, `PHOTO_TOO_LARGE`, `PHOTO_INVALID` | Photo upload: pick another photo |
+| 404 | `PHOTO_NOT_FOUND` | No photo on the API server: show the default avatar |
+| 400 | `NIP_MISSING` | Payslip: the NIP is empty. Contact SDM |
+| 403 | `SLIP_NOT_VERIFIED`, `SLIP_TYPE_UNSUPPORTED` | Payslip: waiting for admin verification, or this employee type has no payslip |
+| 503 | `SLIP_SCHEMA_PENDING`, `SLIP_UNAVAILABLE` | Payslip is not set up on the server yet |
+| 503 | `SIMRS_UNAVAILABLE` | Needs the SIMRS database, not available |
+| 403 | `MANUAL_DISABLED` | Manual attendance is off |
+
+## Profile save rules (README §Ubah profil)
+
+- Needs `ENABLE_WRITES=true` on the server, else `503 READ_ONLY`.
+- Fields not sent do not change. Text is trimmed; `null` or `""` empties an optional column.
+- Limits: `name` required, at most 200; `real_name` 150; `email` valid, 50; `phone` digits, space, `+ ( ) . -`, 20;
+  `position` 50; `nip` 50 and not used by another employee; `nik` exactly 16 digits, not all zero, not used by another
+  account; `birth_date` `YYYY-MM-DD`, 1900 to today; `gender` `L` or `P`;
+  `employment_status` exactly `PNS, CPNS, PPPK, BLU, THL, MOU, OUTSOURCING` or `MAGANG`;
+  `division_id` and `employee_type_id` positive integers that exist; `sip_number` 100, `sip_valid_until` a date.
+- SIP only for employee types 1, 2 and 8 to 17 (README §Ubah profil, Aturan SIP). For doctors (type 1) the number is
+  managed in SIMRS and a different number is refused; the date can change.
+- The employment columns (`position, nip, nik, employment_status, division_id, employee_type_id, SIP`) can be edited by
+  the employee for now, as in the web. The Rust team says this may be limited later.
+- The web's own limits differ from the server's (the web allows `email` 254, `phone` 30, `position` 255). **The server's
+  limits win in the app.**
+
+## PIN change rules (README §Ganti PIN)
+
+- `new_pin`: digits only. The README says 6 to 20 digits, **8 on the develop server** because `mpin` is `varchar(8)`. The
+  app cannot know the cap in advance: the server's `VALIDATION_ERROR` has `field:"new_pin"` and the message says
+  "PIN harus 6 sampai 8 digit" when the column `mpin` holds 8 (develop), else "PIN harus 6 sampai 20 digit"
+  (`src/auth.rs` `check_new_pin`, `pin_columns`). Other `new_pin` messages: "PIN baru wajib diisi", "PIN harus angka".
+  Show the message at the field.
+- Wrong shape: `400 VALIDATION_ERROR` with `field` `old_pin` or `new_pin`, no quota used.
+- Quota: 3 tries per employee per 24 hours, **successes count**, shared with the web (`429 PIN_LIMIT`).
+- On success the server revokes the employee's other Android sessions; this session stays signed in.
+
+## Payslip rules (README §Slip gaji, `src/payslip.rs`)
+
+- PIN is checked first (5 wrong tries per 15 minutes), then: `503 SLIP_SCHEMA_PENDING` (column `slip_verified` missing),
+  `400 NIP_MISSING`, `403 SLIP_NOT_VERIFIED`, `403 SLIP_TYPE_UNSUPPORTED` (only pns, pppk, blu, p3k, thl have a payslip),
+  `503 SLIP_UNAVAILABLE` (server has no signing key or base URL).
+- **Design consequence for T4.6:** the PDF is not in the answer. It is behind a signed link on the PHP host that the app
+  has to fetch by URL, within 60 seconds. The app's rule is "talk only to the Rust REST API, never to the PHP system"
+  (`AGENTS.md`), so whether the app may fetch this link is a decision for the human (open question 14).
+
+## Photo rules (README §Foto profil)
+
+- Photos uploaded from the web and from the API are not visible to each other (separate folders).
+- `default_photo` names the web's icon (`icon_cewe.png` or `icon_cowo.png`); the app shows its own asset, not a download.
+- The image is fetched from `/v1/profile/photo/file` **with the session headers**, so it cannot be loaded by a plain URL.
 
 ## Observed on test server (phase 2 smoke run)
 
