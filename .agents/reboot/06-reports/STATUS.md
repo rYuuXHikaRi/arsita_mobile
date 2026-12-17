@@ -4,9 +4,9 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 `heavy run: yes` at once. Keep each field to one line.
 
 ## S1: T4 Akun and Slip Gaji
-- state: not started   (not started | working | blocked | waiting for human | done)
-- task: -
-- blocked on: -
+- state: done
+- task: Post kit-v1.1 rebase check complete (0 stand-ins, 84/84 tests passed)
+- blocked on: CR-T4-4 (image_picker in pubspec.yaml for main/INT), CR-T4-5 (move SimrsAccessService at INT)
 - heavy run: no
 - last checkpoint: -
 

@@ -57,6 +57,30 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Workaround meanwhile: none needed. Nothing was changed in other tracks' files.
 - Status: done (uncommitted); wording open for the human
 
+### CR-T4-4: Add `image_picker: 1.2.1` to `pubspec.yaml` (and confirm default avatar assets)
+- Track: T4   Date: 2026-12-17
+- Need: Decision D4 (`00-README.md:79`) approved `image_picker` 1.2.1 for the Foto Profil tab (T4.3), but `pubspec.yaml` does not declare it yet (`compatibility.md:32` notes `image_picker: 1.2.1` + API 21 constraint). Also `api-contract.md:34,159` expects the app's own default avatar assets (`icon_cewe.png` / `icon_cowo.png`, present in `../Web/assets/image/`), while `assets/images/` currently only holds `bg-arsita.jpg` and `logo-arsita.png`.
+- Evidence: `00-README.md:79`, `.agents/docs/compatibility.md:32`, `02-audit/akun.md` rows A-39 to A-40, `api-contract.md:159`.
+- Wanted change: Main session adds `image_picker: 1.2.1` (and checks transitive `image_picker_android` API 21 compatibility via `tool/verify.sh`), and decides whether to bundle `assets/images/icon_cewe.png` and `assets/images/icon_cowo.png` in `pubspec.yaml` (or accept a themed `Icons.person` fallback).
+- Workaround meanwhile: Edit Profil Data Diri tab, Reset PIN, and Slip Gaji period/PIN steps do not depend on `image_picker` and can be built first; Foto Profil avatar preview can use an `Icons.person` fallback until assets are decided.
+- Status: open
+
+### CR-T4-5: Ownership / lease for `SimrsRepository` and `simrs_dto.dart` (Akses SIMRS `GET /v1/simrs/access/me`)
+- Track: T4   Date: 2026-12-17
+- Need: `05-registry/ownership.md` grants T4 `lib/data/repositories/payslip/**` and `lib/data/services/api/models/payslip_dto.dart`, while `api-contract.md:40` documents `GET /v1/simrs/access/me` for Akses SIMRS (T4.4). No `SimrsRepository` or `simrs_dto.dart` exists yet, and `lib/data/services/api/**` and unlisted `lib/data/repositories/**` paths are frozen/F0-owned.
+- Evidence: `05-registry/ownership.md:48-56, 78-82`, `api-contract.md:40`, `02-audit/akun.md` rows A-45 to A-48.
+- Wanted change: Grant T4 a lease in `05-registry/ownership.md` for `lib/data/repositories/simrs/**`, `lib/data/services/api/models/simrs_dto.dart`, `test/data/repositories/simrs/**`, and `testing/fakes/fake_simrs_repository.dart` (plus `lib/domain/models/simrs_access.dart`), OR confirm that T4 should keep `simrs` data models inside `lib/ui/account/` until INT.
+- Workaround meanwhile: none for the remote `GET /v1/simrs/access/me` call; T4 can proceed with T4.3 (Data Diri), T4.4 (Reset PIN), T4.5 (Logout), and T4.6 (Slip Gaji).
+- Status: open
+
+### CR-T4-6: Update `test/ui/shell/arsita_shell_test.dart` for real Slip Gaji overlay
+- Track: T4   Date: 2026-12-17
+- Need: Replacing `PlaceholderOverlayScreen('Slip Gaji')` in `account_routes.dart` (T4.7) causes `test/ui/shell/arsita_shell_test.dart` (`T5`-owned per `05-registry/ownership.md:65`) to fail on `'each bottom nav item opens and closes its overlay'` because `_buildShellApp` lacks `Provider<PayslipRepository>` and still expects `'Segera hadir'` for Slip Gaji (`arsita_shell_test.dart:123`).
+- Evidence: `test/ui/shell/arsita_shell_test.dart:43-70, 123`, `lib/routing/feature_routes/account_routes.dart:20-32`.
+- Wanted change: During T5 or INT (`00-four-session-protocol.md:92`), add `Provider<PayslipRepository>(create: (_) => FakePayslipRepository())` to `_buildShellApp` in `test/ui/shell/arsita_shell_test.dart` and update the `'Slip Gaji'` row expectation from `'Segera hadir'` to `'Pilih periode slip gaji yang ingin diunduh'` / `'Tutup'`.
+- Workaround meanwhile: Human approved (2026-12-17) updating `test/ui/shell/arsita_shell_test.dart` in S1 so `tool/verify.sh` passes for G3; rebase against T5 carefully when merging.
+- Status: done (in `track/t4-account`, human-approved 2026-12-17; coordinate at T4 rebase/INT)
+
 ### CR-T5-1: Login and shell tokens missing from the frozen kit
 - Track: T5   Date: 2026-12-17
 - Need: `index.html` and `scan.html` define exact login and shell values that are not yet in `AppColors`, `AppText`,

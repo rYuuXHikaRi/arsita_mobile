@@ -8,6 +8,7 @@ import 'package:arsita_mobile/data/repositories/holiday/holiday_repository.dart'
 import 'package:arsita_mobile/data/repositories/integrity/integrity_repository.dart';
 import 'package:arsita_mobile/data/repositories/leave/leave_repository.dart';
 import 'package:arsita_mobile/data/repositories/location/location_repository.dart';
+import 'package:arsita_mobile/data/repositories/payslip/payslip_repository.dart';
 import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart';
 import 'package:arsita_mobile/data/repositories/schedule/schedule_repository.dart';
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
@@ -19,6 +20,7 @@ import 'package:arsita_mobile/domain/use_cases/check_location_use_case.dart';
 import 'package:arsita_mobile/domain/use_cases/verify_integrity_use_case.dart';
 import 'package:arsita_mobile/routing/router.dart';
 import 'package:arsita_mobile/routing/routes.dart';
+import 'package:arsita_mobile/ui/account/widgets/account_overlay.dart';
 import 'package:arsita_mobile/ui/core/themes/app_theme.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_confirm_dialog.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_dialog.dart';
@@ -37,6 +39,7 @@ import '../../../testing/fakes/fake_location_repository.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
 import '../../../testing/fakes/fake_schedule_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
+import '../../../testing/fakes/payslip_fake_repository.dart';
 
 Widget _buildShellApp({
   required IntegrityRepository integrityRepo,
@@ -63,6 +66,7 @@ Widget _buildShellApp({
       ChangeNotifierProvider<ProfileRepository>(
         create: (_) => FakeProfileRepository(),
       ),
+      Provider<PayslipRepository>(create: (_) => FakePayslipRepository()),
       Provider<AttendanceRepository>(create: (_) => FakeAttendanceRepository()),
       Provider<LeaveRepository>(create: (_) => FakeLeaveRepository()),
       // Fakes, not the asset-backed holiday repository: real file IO would make
@@ -223,27 +227,41 @@ void main() {
         ('Jadwal', 'Jadwal Kerja', 'Tidak Ada Jadwal'),
         ('Akun', 'Pengaturan Akun', 'Logout'),
         ('Pengajuan', 'Pengajuan', 'Segera hadir'),
-        ('Slip Gaji', 'Slip Gaji', 'Segera hadir'),
+        (
+          'Slip Gaji',
+          'Slip Gaji',
+          'Pilih periode slip gaji yang ingin diunduh',
+        ),
       ];
 
       for (final (navLabel, dialogTitle, bodyText) in items) {
+        // The Akun dialog is the web's own account dialog (css/account.css):
+        // it has no ArsitaDialog frame and closes with the x in its header.
+        final isAccount = navLabel == 'Akun';
+
         await tester.tap(find.text(navLabel).last);
         await tester.pumpAndSettle();
 
-        // Jadwal Kerja is also a legend label, so the title may match twice.
-        expect(
-          find.descendant(
-            of: find.byType(ArsitaDialog),
-            matching: find.text(dialogTitle),
-          ),
-          findsWidgets,
-        );
+        if (isAccount) {
+          expect(find.byType(AccountOverlay), findsOneWidget);
+          expect(find.text(dialogTitle), findsOneWidget);
+        } else {
+          // Jadwal Kerja is also a legend label, so the title may match twice.
+          expect(
+            find.descendant(
+              of: find.byType(ArsitaDialog),
+              matching: find.text(dialogTitle),
+            ),
+            findsWidgets,
+          );
+        }
         expect(find.text(bodyText), findsOneWidget);
 
-        await tester.tap(find.text('Tutup'));
+        await tester.tap(find.text(isAccount ? '×' : 'Tutup'));
         await tester.pumpAndSettle();
 
         expect(find.byType(ArsitaDialog), findsNothing);
+        expect(find.byType(AccountOverlay), findsNothing);
         expect(find.byType(HomeScreen), findsOneWidget);
       }
     });
