@@ -101,8 +101,7 @@ class _ShellHeaderState extends State<_ShellHeader> {
             BlendMode.multiply,
           ),
         ),
-        // TODO(kit-request CR-T5-1): switch to ArsitaTheme.headerShadow.
-        boxShadow: ext.cardShadow,
+        boxShadow: ext.headerShadow,
       ),
       child: SafeArea(
         bottom: false,
@@ -132,19 +131,17 @@ class _ShellHeaderState extends State<_ShellHeader> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        // TODO(kit-request CR-T5-1): switch to AppColors.headerAvatarBg.
-                        color: AppColors.onDarkFill,
+                        color: AppColors.headerAvatarBg,
                         border: Border.all(
                           color: AppColors.avatarBorder,
                           width: 2,
                         ),
                       ),
                       child: const Center(
-                        // TODO(kit-request CR-T5-1): switch to AppSizes.headerAvatarIcon.
                         child: FaIcon(
                           FontAwesomeIcons.user,
                           color: AppColors.white,
-                          size: AppSizes.navIcon,
+                          size: AppSizes.headerAvatarIcon,
                         ),
                       ),
                     ),
@@ -173,8 +170,7 @@ class _ShellHeaderState extends State<_ShellHeader> {
                           vertical: AppSpacing.s2,
                         ),
                         decoration: BoxDecoration(
-                          // TODO(kit-request CR-T5-1): switch to AppColors.headerMetaBg.
-                          color: AppColors.loginKeyText.withValues(alpha: 0.14),
+                          color: AppColors.headerMetaBg,
                           borderRadius: BorderRadius.circular(AppRadii.pill),
                           border: Border.all(color: AppColors.onDarkBorder),
                         ),
@@ -299,8 +295,7 @@ class _ShellBottomNav extends StatelessWidget {
         border: const Border(
           top: BorderSide(color: AppColors.navDivider, width: 1),
         ),
-        // TODO(kit-request CR-T5-1): switch to ArsitaTheme.bottomNavShadow.
-        boxShadow: ext.cardShadow,
+        boxShadow: ext.bottomNavShadow,
       ),
       child: SafeArea(
         top: false,

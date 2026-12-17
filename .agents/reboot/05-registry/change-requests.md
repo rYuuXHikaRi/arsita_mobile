@@ -68,11 +68,9 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
   `loginLoader` (`30`), `headerAvatarIcon` (`12`); `AppText.loginBadge` (`36/w700`, `letterSpacing: 2.5`),
   `loginPrompt` (`16/w700`); `AppColors.loginScrim`, `loginCardBg`, `loginCardBorder`, `headerMetaBg`,
   `headerAvatarBg`; `ArsitaTheme.headerShadow`, `bottomNavShadow`. All additive, each with a web citation.
-- Workaround meanwhile: `lib/ui/login/widgets/login_screen.dart` and `lib/ui/shell/arsita_shell.dart` use the closest
-  existing kit tokens (`AppRadii.r24`, `AppSpacing.s20`, `AppText.titleLarge`, `AppText.greeting`, `AppColors.scrim`,
-  `AppColors.white`, `AppColors.onDarkFill`, `ArsitaTheme.dialogShadow`/`cardShadow`) marked with
-  `TODO(kit-request CR-T5-1)`.
-- Status: open
+- Workaround meanwhile: `lib/ui/login/widgets/login_screen.dart` and `lib/ui/shell/arsita_shell.dart` used closest
+  existing kit tokens marked `TODO(kit-request CR-T5-1)`; swapped to `kit-v1.1` tokens in follow-up.
+- Status: done (kit-v1.1)
 
 
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied

@@ -66,8 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
             errorBuilder: (_, _, _) =>
                 const ColoredBox(color: AppColors.softFill),
           ),
-          // TODO(kit-request CR-T5-1): switch to AppColors.loginScrim.
-          ColoredBox(color: AppColors.scrim.withValues(alpha: 0.35)),
+          const ColoredBox(color: AppColors.loginScrim),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -75,17 +74,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   horizontal: AppSpacing.s14,
                   vertical: AppSpacing.s16,
                 ),
-                // TODO(kit-request CR-T5-1): switch to AppSizes.loginCardMaxWidth.
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 366),
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.loginCardMaxWidth,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // TODO(kit-request CR-T5-1): switch to AppSizes.loginLogo.
                       Image.asset(
                         'assets/images/logo-arsita.png',
-                        width: 100,
-                        height: 100,
+                        width: AppSizes.loginLogo,
+                        height: AppSizes.loginLogo,
                         errorBuilder: (_, _, _) => const Icon(
                           Icons.local_hospital_outlined,
                           size: AppSizes.stateIcon,
@@ -94,14 +93,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: AppSpacing.s12),
                       Container(
-                        // TODO(kit-request CR-T5-1): switch to AppSpacing.s22, AppColors.loginCardBg/Border, AppRadii.r30.
-                        padding: const EdgeInsets.all(AppSpacing.s20),
+                        padding: const EdgeInsets.all(AppSpacing.s22),
                         decoration: BoxDecoration(
-                          color: AppColors.white.withValues(alpha: 0.88),
-                          borderRadius: BorderRadius.circular(AppRadii.r24),
-                          border: Border.all(
-                            color: AppColors.white.withValues(alpha: 0.6),
-                          ),
+                          color: AppColors.loginCardBg,
+                          borderRadius: BorderRadius.circular(AppRadii.r30),
+                          border: Border.all(color: AppColors.loginCardBorder),
                           boxShadow: ext.dialogShadow,
                         ),
                         child: ListenableBuilder(
@@ -124,10 +120,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   child: Text(
                                     LoginStrings.appBadge,
-                                    // TODO(kit-request CR-T5-1): switch to AppText.loginBadge.
-                                    style: AppText.titleLarge.copyWith(
+                                    style: AppText.loginBadge.copyWith(
                                       color: AppColors.white,
-                                      letterSpacing: 2.5,
                                     ),
                                   ),
                                 ),
@@ -142,8 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 const SizedBox(height: AppSpacing.s10),
                                 Text(
                                   LoginStrings.prompt,
-                                  // TODO(kit-request CR-T5-1): switch to AppText.loginPrompt.
-                                  style: AppText.greeting.copyWith(
+                                  style: AppText.loginPrompt.copyWith(
                                     color: AppColors.loginPrompt,
                                   ),
                                 ),
@@ -154,11 +147,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 if (vm.isSubmitting) ...[
                                   const SizedBox(height: AppSpacing.s12),
-                                  // TODO(kit-request CR-T5-1): switch to AppSizes.loginLoader.
                                   ConstrainedBox(
                                     constraints: const BoxConstraints.tightFor(
-                                      width: 30,
-                                      height: 30,
+                                      width: AppSizes.loginLoader,
+                                      height: AppSizes.loginLoader,
                                     ),
                                     child: const CircularProgressIndicator(
                                       strokeWidth: 4,

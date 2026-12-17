@@ -76,6 +76,14 @@ Widget _buildAuthTestApp({
   );
 }
 
+Future<void> _enterPin(WidgetTester tester, List<String> digits) async {
+  for (final d in digits) {
+    final finder = find.text(d);
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+  }
+}
+
 void main() {
   group('LoginScreen and Logout flow', () {
     testWidgets('sixth keypad digit submits once and navigates to HomeScreen', (
@@ -93,9 +101,7 @@ void main() {
       expect(find.bySemanticsLabel('Hapus satu digit'), findsOneWidget);
       expect(find.bySemanticsLabel('Bersihkan PIN'), findsOneWidget);
 
-      for (final d in ['7', '3', '1', '4', '0', '1']) {
-        await tester.tap(find.text(d));
-      }
+      await _enterPin(tester, ['7', '3', '1', '4', '0', '1']);
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
 
@@ -111,9 +117,7 @@ void main() {
       await tester.pumpWidget(_buildAuthTestApp(sessionRepo: sessionRepo));
       await tester.pumpAndSettle();
 
-      for (final d in ['1', '2', '3', '4', '5', '6']) {
-        await tester.tap(find.text(d));
-      }
+      await _enterPin(tester, ['1', '2', '3', '4', '5', '6']);
       await tester.pump();
 
       expect(find.text('Memproses...'), findsOneWidget);
@@ -143,9 +147,7 @@ void main() {
       await tester.pumpWidget(_buildAuthTestApp(sessionRepo: sessionRepo));
       await tester.pumpAndSettle();
 
-      for (final d in ['1', '2', '3', '4', '5', '6']) {
-        await tester.tap(find.text(d));
-      }
+      await _enterPin(tester, ['1', '2', '3', '4', '5', '6']);
       await tester.pumpAndSettle();
 
       expect(
@@ -171,9 +173,7 @@ void main() {
       await tester.pumpWidget(_buildAuthTestApp(sessionRepo: sessionRepo));
       await tester.pumpAndSettle();
 
-      for (final d in ['1', '2', '3', '4', '5', '6']) {
-        await tester.tap(find.text(d));
-      }
+      await _enterPin(tester, ['1', '2', '3', '4', '5', '6']);
       await tester.pump();
 
       expect(find.text('Terlalu Banyak Percobaan'), findsOneWidget);
@@ -211,9 +211,7 @@ void main() {
       await tester.pumpWidget(_buildAuthTestApp(sessionRepo: sessionRepo));
       await tester.pumpAndSettle();
 
-      for (final d in ['1', '2', '3', '4', '5', '6']) {
-        await tester.tap(find.text(d));
-      }
+      await _enterPin(tester, ['1', '2', '3', '4', '5', '6']);
       await tester.pumpAndSettle();
 
       expect(
