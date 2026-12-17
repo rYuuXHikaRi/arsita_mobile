@@ -4,8 +4,13 @@ Branch `track/t4-account` from `kit-v1`. Worktree `~/arsita-wt/t4`.
 
 ## Goal
 
-A complete Akun menu and a Slip Gaji flow that is honest about what the API can serve. No "Segera hadir" and
-no dead buttons.
+An Akun menu and a Slip Gaji flow that look and read exactly like the web. Where the API cannot serve an action,
+the screen is still there and the action says so honestly. No "Segera hadir" and no fake success.
+
+**Updated 2026-12-17: the Rust API now serves profile, photo, PIN change and the payslip link** (`api-contract.md`, revised
+that day). T4 calls the real endpoints; fakes are for demo mode only. The random success or failure of decision D4 stays only
+for SIMRS and SIP. Anything the API shape does not state is marked "unverified" in the contract: check it against a live
+answer before relying on it.
 
 ## Sources
 
@@ -13,7 +18,7 @@ no dead buttons.
 - `js/account.js` (1211 lines) and `css/account.css`; `scan.html`: Reset PIN popup 8759–8799, profile popup
   around 8800, payslip period 8551–8653, preview 8654–8732; JS 11699–12849
 - `.agents/docs/api-requirements.md` (what the API lacks) and `api-contract.md` (`GET /v1/me`,
-  `POST /v1/payslip` answers 501 `PAYROLL_PENDING`, `INVALID_PIN` must not sign out)
+  `POST /v1/payslip` answers a signed link, or 503 `SLIP_SCHEMA_PENDING` on develop; `INVALID_PIN` must not sign out)
 - `.agents/plan/06-account-payslip.md`
 
 ## Owns / must not touch
@@ -30,24 +35,42 @@ Does not edit the shell or the kit.
 
 ## Decisions that govern this track
 
-D4: profile photo, profile edit, SIP, PIN change and Akses SIMRS have no API. The menu shows only entries that
-work. Entries from the web that cannot work are **not shown**, unless the audit finds that the web shows them
-and a short honest dialog ("Hubungi SDM") is the better parity; that choice is recorded in the audit with the
-reason. D5: no payslip preview or PDF.
+D4 (changed 2026-12-17, see `00-README.md`): **copy the web exactly.** All four Akun entries are shown and every
+screen behind them is built from `_web-behaviour/akun.md` (current web, with the PIN Lama field). The API has no
+endpoint for profile edit, photo, PIN change or SIMRS, so in demo mode their final action (Simpan Data, Simpan
+Foto, Simpan PIN, SIMRS scan and login) randomly ends in a success or a failure, using the web's own dialogs
+(a fake repository per feature, with a way to force the result in tests). Outside demo mode it ends in an honest
+"not available" dialog. `image_picker` 1.2.1 is approved for Foto Profil. Edit Profil can only fill the
+fields `GET /v1/me` returns (name, NIP, division); leave the others empty and say so in the audit. D5 (changed): build the
+Slip Gaji period step, the PIN step and the preview (zoom, fullscreen, Download, Tutup). Demo mode shows a drawn
+placeholder page; no PDF package yet.
 
 ## Tasks
 
 - [ ] T4.1 Fill `02-audit/akun.md` and `slip-gaji.md`, including the placeholder table.
-- [ ] T4.2 Akun menu in the web's order and styling, built from `ArsitaDialog` and kit tiles: Profil, Reset PIN,
-      Logout. The existing `AccountOverlay` is the base; extract its tile only if another screen needs it.
-- [ ] T4.3 Profil (read only): name, NIP, division, status, bound device id, app version, "Untuk mengubah
-      data, hubungi SDM". The app version comes from the platform (check R2 for the package decision; if a new
-      package would be needed, file a request and show nothing instead).
-- [ ] T4.4 Reset PIN: information dialog "hubungi SDM" (web 8759–8799 for layout and wording).
+      (Done so far: the Akun menu rows A-01 to A-29 and the placeholder table in `akun.md`.)
+- [x] T4.2 Akun menu exactly as the web: header "Pengaturan Akun", name, then Edit Profil, Reset PIN, Akses SIMRS,
+      Logout, with the web's icons, descriptions and styling. The existing `AccountOverlay` is the base.
+- [x] T4.2a Data layer for the real API: grow `EmployeeProfile` (all `GET /v1/me` fields and `options`), add
+      `updateProfile`, `uploadPhoto`, `deletePhoto`, `fetchPhoto` and `changePin` to `ProfileRepository` with remote,
+      demo and fake versions and tests. Shapes come from `src/*.rs` (questions 11 and 12 are answered). Done 2026-12-17: `EmployeeProfile` + `ProfileOptions`,
+      `ProfileRepository.updateProfile/loadPhoto/fetchPhotoBytes/uploadPhoto/deletePhoto`, new `PinRepository`, `ApiClient.patch/postFile/getBytes`,
+      `ApiException.field`, remote, demo and fake versions, tests. Server limits win over the web's limits. Not done yet: a `PayslipRepository`
+      (T4.6) and a SIP save (always 503).
+- [ ] T4.3 Edit Profil with its Data Diri and Foto Profil tabs and the sticky footer (`Kembali`, `Simpan Data`),
+      as in `js/account.js` and `_web-behaviour/akun.md`. Filled from `GET /v1/me`, dropdowns from its `options`; save is
+      `PATCH /v1/me`. A refused write (`READ_ONLY`) keeps the form and says so. SIP section: only when `sip.required`;
+      the SIMRS save follows D4 (random in demo mode).
+      The app version (package_info_plus 9.0.1, already a dependency) goes where the audit finds it on the web.
+- [ ] T4.4 Reset PIN with PIN Lama, PIN Baru, Konfirmasi PIN and the web's validation messages (scan.html 8759-8799,
+      10804-10909); the save is `POST /v1/pin/change` (`OLD_PIN_MISMATCH` stays on the form; `PIN_LIMIT` is 3 per 24 h). Then Akses SIMRS: landing, camera, doctor login and riwayat
+      akses from `Design/05-akun/akses-simrs/*` (checked against the web on 2026-12-17: unchanged) and
+      `scan_simrs.html`; no API, so every server step follows the D4 rule.
 - [ ] T4.5 Logout: keep `ArsitaConfirmDialog` flow and the cleanup in `app.dart` (T5 owns `app.dart`).
 - [ ] T4.6 Slip Gaji: NIP read only, month and year through `PeriodPickerDialog`, then the PIN **every time**
       with `PinKeypad` (6 digits), `POST /v1/payslip` through a new `PayslipRepository` (abstract, remote, fake).
-      `PAYROLL_PENDING` shows "Slip gaji belum tersedia". `INVALID_PIN` stays on the dialog, clears the dots,
+      `SLIP_SCHEMA_PENDING`, `SLIP_UNAVAILABLE` and `PAYROLL_PENDING` show "Slip gaji belum tersedia"; `NIP_MISSING`,
+      `SLIP_NOT_VERIFIED` and `SLIP_TYPE_UNSUPPORTED` have their own messages. `INVALID_PIN` stays on the dialog, clears the dots,
       does not sign out. PIN lives in memory only for the request and is cleared after every attempt and on close.
 - [ ] T4.7 Wiring in `account_routes.dart` and `account_providers.dart` (replace the Slip Gaji placeholder).
 - [ ] T4.8 Tests: each payslip error, PIN cleared after every attempt and on close, `INVALID_PIN` keeps the
@@ -56,7 +79,7 @@ reason. D5: no payslip preview or PDF.
 
 ## Out of scope
 
-Profile photo, edit profile, SIP, SIMRS, payslip file viewer.
+A real PDF renderer (waits for an API that serves a file).
 
 ## Accept
 

@@ -13,6 +13,7 @@ import 'package:arsita_mobile/domain/use_cases/check_location_use_case.dart';
 import 'package:arsita_mobile/domain/use_cases/verify_integrity_use_case.dart';
 import 'package:arsita_mobile/routing/router.dart';
 import 'package:arsita_mobile/routing/routes.dart';
+import 'package:arsita_mobile/ui/account/widgets/account_overlay.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_confirm_dialog.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_dialog.dart';
 import 'package:arsita_mobile/ui/home/widgets/home_screen.dart';
@@ -123,22 +124,32 @@ void main() {
       ];
 
       for (final (navLabel, dialogTitle, bodyText) in items) {
+        // The Akun dialog is the web's own account dialog (css/account.css):
+        // it has no ArsitaDialog frame and closes with the x in its header.
+        final isAccount = navLabel == 'Akun';
+
         await tester.tap(find.text(navLabel).last);
         await tester.pumpAndSettle();
 
-        expect(
-          find.descendant(
-            of: find.byType(ArsitaDialog),
-            matching: find.text(dialogTitle),
-          ),
-          findsOneWidget,
-        );
+        if (isAccount) {
+          expect(find.byType(AccountOverlay), findsOneWidget);
+          expect(find.text(dialogTitle), findsOneWidget);
+        } else {
+          expect(
+            find.descendant(
+              of: find.byType(ArsitaDialog),
+              matching: find.text(dialogTitle),
+            ),
+            findsOneWidget,
+          );
+        }
         expect(find.text(bodyText), findsOneWidget);
 
-        await tester.tap(find.text('Tutup'));
+        await tester.tap(find.text(isAccount ? '×' : 'Tutup'));
         await tester.pumpAndSettle();
 
         expect(find.byType(ArsitaDialog), findsNothing);
+        expect(find.byType(AccountOverlay), findsNothing);
         expect(find.byType(HomeScreen), findsOneWidget);
       }
     });

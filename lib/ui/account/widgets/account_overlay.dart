@@ -6,12 +6,21 @@ import 'package:provider/provider.dart';
 import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../core/themes/app_colors.dart';
-import '../../core/widgets/arsita_button.dart';
-import '../../core/widgets/arsita_card.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_confirm_dialog.dart';
 import '../../core/widgets/arsita_dialog.dart';
+import '../../core/widgets/empty_view.dart';
+import '../account_strings.dart';
+import 'account_action_tile.dart';
+import 'account_dialog_shell.dart';
 
-/// Account menu overlay reachable from the bottom navigation bar (`Akun`).
+/// The Akun menu ("Pengaturan Akun"), opened from the bottom navigation.
+///
+/// Same content and order as the web (`js/account.js` `createUi()`, 165-187):
+/// the employee name, then Edit Profil, Reset PIN, Akses SIMRS and Logout.
+/// The NIP, division and device lines this screen used to show are not in the
+/// web menu; they belong to Edit Profil.
 class AccountOverlay extends StatefulWidget {
   const AccountOverlay({super.key});
 
@@ -36,10 +45,9 @@ class _AccountOverlayState extends State<AccountOverlay> {
     if (_loggingOut) return;
     final confirmed = await ArsitaConfirmDialog.show(
       context,
-      title: 'Konfirmasi Logout',
-      message: 'Anda akan keluar dari akun ini.',
-      confirmLabel: 'Ya, Logout',
-      cancelLabel: 'Batal',
+      title: AccountStrings.logoutConfirmTitle,
+      message: AccountStrings.logoutConfirmMessage,
+      confirmLabel: AccountStrings.logoutConfirmYes,
       icon: Icons.logout,
       cancelAboveConfirm: true,
     );
@@ -52,16 +60,18 @@ class _AccountOverlayState extends State<AccountOverlay> {
     profileRepo.clear();
   }
 
-  Future<void> _showContactSdmDialog(String title, String message) async {
-    await showDialog<void>(
+  /// TODO(T4.3, T4.4): replace with the Edit Profil, Reset PIN and Akses SIMRS
+  /// screens, then delete this method and `AccountStrings.notBuiltYet`.
+  Future<void> _openNotBuiltYet(String title) {
+    return showDialog<void>(
       context: context,
-      barrierColor: AppColors.scrim,
+      barrierColor: AppColors.accountScrim,
       builder: (dialogContext) => ArsitaDialog(
         title: title,
         onClose: () => Navigator.of(dialogContext).pop(),
-        body: Text(
-          message,
-          style: const TextStyle(fontSize: 14, color: AppColors.bodyInk),
+        body: const EmptyView(
+          icon: Icons.hourglass_empty_rounded,
+          message: AccountStrings.notBuiltYet,
         ),
       ),
     );
@@ -69,169 +79,55 @@ class _AccountOverlayState extends State<AccountOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final profileRepo = context.watch<ProfileRepository>();
-    final sessionRepo = context.watch<SessionRepository>();
-    final profile = profileRepo.profile;
-    final displayName = profile?.name ?? 'Akun Pegawai';
+    final name = context.watch<ProfileRepository>().profile?.name;
+    final displayName = (name == null || name.isEmpty)
+        ? AccountStrings.fallbackName
+        : name;
 
-    return ArsitaDialog(
-      title: 'Pengaturan Akun',
-      subtitle: 'Kelola profil dan keamanan akun Anda.',
+    return AccountDialogShell(
+      title: AccountStrings.menuTitle,
+      description: AccountStrings.menuDescription,
       onClose: () => context.pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ArsitaCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  displayName,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-                if (profile != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'NIP: ${profile.nip}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.mutedWarm,
-                    ),
-                  ),
-                  Text(
-                    'Divisi: ${profile.divisionName}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.mutedWarm,
-                    ),
-                  ),
-                ] else if (profileRepo.isLoading) ...[
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Memuat data pegawai...',
-                    style: TextStyle(fontSize: 12, color: AppColors.mutedText),
-                  ),
-                ],
-                if (sessionRepo.deviceId != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'ID Perangkat: ${sessionRepo.deviceId}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.mutedText,
-                    ),
-                  ),
-                ],
-              ],
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s18),
+            child: Text(
+              displayName,
+              style: AppText.accountName.copyWith(color: AppColors.bodyInkAlt),
             ),
           ),
-          const SizedBox(height: 12),
-          _AccountActionTile(
+          AccountActionTile(
             icon: FontAwesomeIcons.userPen,
-            title: 'Data Pegawai',
-            description: 'Profil dibaca dari server kepegawaian',
-            onTap: () => _showContactSdmDialog(
-              'Data Pegawai',
-              'Perubahan data pegawai dan SIP dilakukan melalui bagian SDM.',
-            ),
+            title: AccountStrings.editTitle,
+            description: AccountStrings.editDescription,
+            onPressed: () => _openNotBuiltYet(AccountStrings.editTitle),
           ),
-          const SizedBox(height: 10),
-          _AccountActionTile(
+          const SizedBox(height: AppSpacing.s12),
+          AccountActionTile(
             icon: FontAwesomeIcons.key,
-            title: 'Reset PIN',
-            description: 'Lupa atau ingin mengubah PIN masuk',
-            onTap: () => _showContactSdmDialog(
-              'Reset PIN',
-              'Tidak ada reset PIN mandiri. Silakan hubungi SDM untuk mengatur ulang PIN Anda.',
-            ),
+            title: AccountStrings.resetTitle,
+            description: AccountStrings.resetDescription,
+            onPressed: () => _openNotBuiltYet(AccountStrings.resetTitle),
           ),
-        ],
-      ),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ArsitaButton(
-            label: _loggingOut ? 'Keluar...' : 'Logout',
-            icon: const FaIcon(FontAwesomeIcons.rightFromBracket),
-            variant: ArsitaButtonVariant.dismiss,
-            isLoading: _loggingOut,
+          const SizedBox(height: AppSpacing.s12),
+          AccountActionTile(
+            icon: FontAwesomeIcons.qrcode,
+            title: AccountStrings.simrsTitle,
+            description: AccountStrings.simrsDescription,
+            onPressed: () => _openNotBuiltYet(AccountStrings.simrsTitle),
+          ),
+          const SizedBox(height: AppSpacing.s20),
+          AccountActionTile(
+            icon: FontAwesomeIcons.rightFromBracket,
+            title: AccountStrings.logoutTitle,
+            description: AccountStrings.logoutDescription,
+            isLogout: true,
             onPressed: _loggingOut ? null : _confirmAndLogout,
           ),
-          const SizedBox(height: 10),
-          ArsitaButton(
-            label: 'Tutup',
-            variant: ArsitaButtonVariant.dismissSoft,
-            onPressed: () => context.pop(),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _AccountActionTile extends StatelessWidget {
-  const _AccountActionTile({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              FaIcon(icon, color: Colors.white, size: 19),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      description,
-                      style: const TextStyle(
-                        color: AppColors.softFill,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: Colors.white),
-            ],
-          ),
-        ),
       ),
     );
   }

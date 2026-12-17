@@ -1,6 +1,5 @@
 # Violations per file when the guard was introduced (F0). Counts may only go down.
 # Regenerate with: tool/check_tokens.sh --write-baseline (human only, after review).
-lib/ui/account/widgets/account_overlay.dart 45
 lib/ui/home/view_models/home_viewmodel.dart 21
 lib/ui/home/widgets/home_screen.dart 40
 lib/ui/location_check/widgets/location_check_screen.dart 49
