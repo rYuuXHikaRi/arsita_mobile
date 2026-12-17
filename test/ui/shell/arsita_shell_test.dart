@@ -226,7 +226,7 @@ void main() {
         ('Riwayat', 'Riwayat Presensi', 'Rekap Kehadiran'),
         ('Jadwal', 'Jadwal Kerja', 'Tidak Ada Jadwal'),
         ('Akun', 'Pengaturan Akun', 'Logout'),
-        ('Pengajuan', 'Pengajuan', 'Segera hadir'),
+        ('Pengajuan', 'Pilih Pengajuan', 'Cuti / Izin'),
         (
           'Slip Gaji',
           'Slip Gaji',
@@ -257,7 +257,16 @@ void main() {
         }
         expect(find.text(bodyText), findsOneWidget);
 
-        await tester.tap(find.text(isAccount ? '×' : 'Tutup'));
+        await tester.tap(
+          find.text(
+            isAccount
+                ? '×'
+                // The Pengajuan chooser closes with "Batal" (scan.html chooser).
+                : navLabel == 'Pengajuan'
+                ? 'Batal'
+                : 'Tutup',
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byType(ArsitaDialog), findsNothing);
