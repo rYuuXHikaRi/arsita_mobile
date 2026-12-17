@@ -27,14 +27,30 @@ index.html  (PIN login)
 | Area | Documents |
 | --- | --- |
 | Shared | [foundations.md](foundations.md) |
-| Login | [platform-gate](01-login/platform-gate.md) · [pin-login](01-login/pin-login.md) |
+| Login | [pin-login](01-login/pin-login.md) |
 | Beranda | [app-shell](02-beranda/app-shell.md) · [home](02-beranda/home.md) · [camera-scanner](02-beranda/camera-scanner.md) |
 | Riwayat | [calendar](03-riwayat/calendar.md) · [day-detail](03-riwayat/day-detail.md) · [national-holidays](03-riwayat/national-holidays.md) · [period-picker](03-riwayat/period-picker.md) |
 | Jadwal | [calendar](04-jadwal/calendar.md) · [day-detail](04-jadwal/day-detail.md) |
-| Akun | [menu](05-akun/menu.md) · [edit-data-diri](05-akun/edit-data-diri.md) · [foto-profil](05-akun/foto-profil.md) · [reset-pin](05-akun/reset-pin.md) · [logout](05-akun/logout.md) |
+| Akun | [menu](05-akun/menu.md) · [edit-data-diri](05-akun/edit-data-diri.md) · [foto-profil](05-akun/foto-profil.md) · [logout](05-akun/logout.md) |
 | Akun › Akses SIMRS | [landing](05-akun/akses-simrs/landing.md) · [camera](05-akun/akses-simrs/camera.md) · [doctor-login](05-akun/akses-simrs/doctor-login.md) · [riwayat-akses](05-akun/akses-simrs/riwayat-akses.md) |
 | Pengajuan | [chooser](06-pengajuan/chooser.md) · [cuti-form](06-pengajuan/cuti-form.md) · [cuti-riwayat](06-pengajuan/cuti-riwayat.md) · [cuti-detail](06-pengajuan/cuti-detail.md) · [presensi-manual](06-pengajuan/presensi-manual.md) |
 | Slip Gaji | [period](07-slip-gaji/period.md) · [preview](07-slip-gaji/preview.md) |
+
+## Freshness (checked 2026-12-17)
+
+These documents were measured at web commit `694235f`. The web repository moved on (HEAD `d42f283`). A diff of
+`client_web/` between the two shows UI changes in only four places, so every other document here still matches the web:
+
+| Changed in the web | Effect on this folder |
+| --- | --- |
+| Reset PIN now asks for "PIN Lama" | `reset-pin.md` and its two screenshots **deleted**; see `reboot/02-audit/_web-behaviour/akun.md` |
+| Slip Gaji asks for the PIN after the period | `07-slip-gaji/period.md` and `preview.md` carry a pointer to `_web-behaviour/slip-gaji.md` |
+| Holidays read `data/holidays-id.json`, not third-party APIs | `03-riwayat/national-holidays.md` data section rewritten |
+| Platform gate now served by `../index.php/api/platform_gate` | `platform-gate.md` **deleted**: the app has no platform gate, and its source is no longer in the repo |
+
+Not UI: scan requests carry `scan_id` and `X-Device-Id`; a 401 now logs the web user out.
+If a document here and `reboot/02-audit/_web-behaviour/` disagree, the `_web-behaviour` file (live-measured on the
+current web) wins. Screenshots here are from the old snapshot; the screens above that changed have no fresh capture yet.
 
 ## How these were measured
 
@@ -48,7 +64,7 @@ index.html  (PIN login)
 
 | # | Issue | Effect | Details |
 | --- | --- | --- | --- |
-| 1 | Reset PIN accepts more than 6 digits; the login keypad stops at 6 | A user who sets a 7+ digit PIN cannot log in on the web | [reset-pin](05-akun/reset-pin.md) |
+| 1 | Reset PIN accepts more than 6 digits; the login keypad stops at 6 | A user who sets a 7+ digit PIN cannot log in on the web | [web behaviour: Akun](../reboot/02-audit/_web-behaviour/akun.md) |
 | 2 | A broad `#popupCutiDetail span` rule leaks into button labels and the status badge | White pill inside buttons, oversized status badge | [cuti-detail](06-pengajuan/cuti-detail.md) |
 | 3 | Photo crop button gets the default blue button style | Off-theme; its label also changes after first use | [foto-profil](05-akun/foto-profil.md) |
 | 4 | Some SweetAlert dialogs are unthemed | Purple "OK", English "Cancel" | [foundations](foundations.md#dialogs-sweetalert2) |

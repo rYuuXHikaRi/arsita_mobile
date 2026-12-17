@@ -19,7 +19,7 @@ Dialog 366px (max 440), radius 20px, 1px `#a87954`; scrim `rgba(39,24,15,.48)` w
 | Item | Description | Icon | Goes to |
 | --- | --- | --- | --- |
 | Edit Profil | Perbarui data diri dan kepegawaian | `fa-user-pen` | [Data Diri](edit-data-diri.md) |
-| Reset PIN | Ubah PIN untuk masuk ke aplikasi | `fa-key` | [Reset PIN](reset-pin.md) |
+| Reset PIN | Ubah PIN untuk masuk ke aplikasi | `fa-key` | Reset PIN form, see [web behaviour: Akun](../../reboot/02-audit/_web-behaviour/akun.md) |
 | Akses SIMRS | Pindai QR untuk masuk ke SIMRS | `fa-qrcode` | [scan_simrs.html](akses-simrs/landing.md) |
 | Logout | Keluar dari akun Anda | `fa-right-from-bracket` | [Confirmation](logout.md). Solid brown, set apart by 20px |
 

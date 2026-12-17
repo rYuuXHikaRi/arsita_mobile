@@ -22,10 +22,7 @@ Chosen from the holiday name: christian, islam, hindu, buddhist, chinese, nation
 
 ## Data
 
-| Order | Source |
-| --- | --- |
-| 1 | `localStorage` cache, 24 hours |
-| 2 | `app.opica.id/api-libur/api?year=&month=` |
-| 3 | `api.kemendesa.link/libur-nasional/api/holidays/{year}.json` |
-
-Both APIs are third parties called straight from the phone. If both fail, the holiday row and red dates simply do not appear, with no message.
+Since web commit `477f74a` the page reads the bundled file `client_web/data/holidays-id.json` (`scan.html`
+`arsitaLoadLocalHolidays`, which both the "primary" and "fallback" functions now call). The two third-party holiday APIs
+that this document used to list are gone. The `localStorage` cache stays. If the file has no data for the month or fails
+to load, the holiday row and red dates simply do not appear, with no message. The app copies this file (decision D2).

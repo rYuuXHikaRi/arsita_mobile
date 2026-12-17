@@ -22,7 +22,7 @@ Scrim `rgba(24,15,10,.78)`, blur 4px; modal 378×690, radius 18px, `#f8f3ee`.
 - Zoom 80%–300% in 20% steps, or pinch.
 - Fullscreen enlarges the modal with CSS and keeps the zoom level.
 - PDF rendered with PDF.js 4.10.38 from cdnjs, one canvas per page, "Halaman N dari M" when more than one. Images are shown directly.
-- Download asks for a fresh ticket, then navigates to it.
+- Download asks for a fresh ticket (now with the PIN kept in memory, see [web behaviour: Slip Gaji](../../reboot/02-audit/_web-behaviour/slip-gaji.md)), then navigates to it.
 - Escape leaves fullscreen first, then closes; backdrop closes.
 
 ## States

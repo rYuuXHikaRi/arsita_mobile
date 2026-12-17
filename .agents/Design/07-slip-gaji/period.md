@@ -21,9 +21,9 @@ The subtitle says "download", while the button says "view".
 | State | Alert |
 | --- | --- |
 | No period | "Pilih Periode" |
-| Ticket refused | "Slip Gaji Tidak Tersedia" + server message |
-| Success | Opens [preview](preview.md) |
+| Period chosen | Switches to a **PIN step** in the same popup (added after this document was measured) |
 
-## Data
-
-`POST payroll/slip_ticket {periode: "YYYY-MM"}` returns a signed download URL.
+The PIN step ("Masukkan PIN", "Lanjutkan", "Kembali"), the ticket request with the PIN, its errors and the preview are
+described, from the current web, in
+[web behaviour: Slip Gaji](../../reboot/02-audit/_web-behaviour/slip-gaji.md). That file wins over this one.
+Measurements above are for the period step only, which has not changed.
