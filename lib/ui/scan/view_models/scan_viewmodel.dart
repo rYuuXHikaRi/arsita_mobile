@@ -12,6 +12,7 @@ import '../../../domain/use_cases/submit_attendance_use_case.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
+import '../scan_strings.dart';
 
 /// Camera initialization error mapped for the UI layer.
 enum QrCameraError { permissionDenied, unavailable }
@@ -65,7 +66,9 @@ class ScanViewModel extends ChangeNotifier {
     required SubmitAttendanceUseCase submitAttendanceUseCase,
     required LocationRepository locationRepository,
     Duration Function()? monotonicClock,
+    // TODO(kit-request CR-T1-1): replace with AppMotion.scanSuccessClose (1150ms, scan.html:16139).
     this.successCloseDelay = const Duration(milliseconds: 1150),
+    // TODO(kit-request CR-T1-1): replace with AppMotion.scanErrorClose (1700ms, scan.html:16244).
     this.errorCloseDelay = const Duration(milliseconds: 1700),
   }) : _qrCaptureService = qrCaptureService,
        _submitAttendanceUseCase = submitAttendanceUseCase,
@@ -94,6 +97,12 @@ class ScanViewModel extends ChangeNotifier {
 
   String? _feedbackMessage;
   String? get feedbackMessage => _feedbackMessage;
+
+  bool _isDeviceError = false;
+  bool get isDeviceError => _isDeviceError;
+
+  bool _isLocationError = false;
+  bool get isLocationError => _isLocationError;
 
   LocationVerdictRejected? _rejection;
   LocationVerdictRejected? get rejection => _rejection;
@@ -219,6 +228,8 @@ class ScanViewModel extends ChangeNotifier {
     _qrReadAtMonotonic = null;
     _feedbackTitle = null;
     _feedbackMessage = null;
+    _isDeviceError = false;
+    _isLocationError = false;
     _rejection = null;
     _pendingReturnOutcome = null;
     _previewGeneration++;
@@ -238,9 +249,11 @@ class ScanViewModel extends ChangeNotifier {
 
     _submittedForCurrentScan = true;
     _isSubmitting = true;
+    _isDeviceError = false;
+    _isLocationError = false;
     _rejection = null;
-    _feedbackTitle = 'Mengirim presensi...';
-    _feedbackMessage = 'Mohon tunggu, data sedang diproses';
+    _feedbackTitle = ScanStrings.sendingTitle;
+    _feedbackMessage = ScanStrings.sendingMessage;
     _phase = ScanPhase.submittingLocation;
     notifyListeners();
 
@@ -257,9 +270,9 @@ class ScanViewModel extends ChangeNotifier {
         case Ok<AttendanceSubmitOutcome>(:final value):
           _handleOutcome(value);
         case Error<AttendanceSubmitOutcome>():
-          _feedbackTitle = 'Lokasi tidak ditemukan';
-          _feedbackMessage =
-              'Gagal memeriksa lokasi perangkat. Silakan coba lagi.';
+          _isLocationError = true;
+          _feedbackTitle = ScanStrings.locationMissingTitle;
+          _feedbackMessage = ScanStrings.locationReadErrorMessage;
           _phase = ScanPhase.locationIssue;
       }
       notifyListeners();
@@ -274,20 +287,20 @@ class ScanViewModel extends ChangeNotifier {
         _handleScanSuccess(result);
       case AttendanceSubmitRejected(:final verdict):
         _rejection = verdict;
-        _feedbackTitle = 'Lokasi tidak ditemukan';
+        _isLocationError = true;
+        _feedbackTitle = ScanStrings.locationMissingTitle;
         _feedbackMessage = '${verdict.message} ${verdict.guidance}';
         _phase = ScanPhase.locationIssue;
       case AttendanceSubmitApiError(:final error):
         _handleApiError(error);
       case AttendanceSubmitUncertain():
-        _feedbackTitle = 'Status presensi belum pasti';
-        _feedbackMessage =
-            'Koneksi terputus saat mengirim. Silakan cek riwayat pada beranda.';
+        _feedbackTitle = ScanStrings.uncertainTitle;
+        _feedbackMessage = ScanStrings.uncertainMessage;
         _phase = ScanPhase.stoppedError;
         _scheduleReturn(
-          ScanScreenOutcome(
+          const ScanScreenOutcome(
             kind: ScanReturnKind.uncertain,
-            message: 'Status presensi belum pasti',
+            message: ScanStrings.uncertainTitle,
           ),
           errorCloseDelay,
         );
@@ -298,9 +311,8 @@ class ScanViewModel extends ChangeNotifier {
 
   void _handleScanSuccess(ScanResult result) {
     if (result.autoClosed) {
-      _feedbackTitle = 'Shift Lama Ditutup';
-      _feedbackMessage =
-          'Shift sebelumnya telah ditutup otomatis. Silakan scan lagi untuk mencatat masuk shift baru.';
+      _feedbackTitle = ScanStrings.autoClosedTitle;
+      _feedbackMessage = ScanStrings.autoClosedMessage;
       _phase = ScanPhase.success;
       _scheduleReturn(
         ScanScreenOutcome(
@@ -313,7 +325,7 @@ class ScanViewModel extends ChangeNotifier {
       return;
     }
 
-    _feedbackTitle = 'Presensi berhasil';
+    _feedbackTitle = ScanStrings.successTitle;
     _feedbackMessage = result.message;
     _phase = ScanPhase.success;
     _scheduleReturn(
@@ -330,7 +342,7 @@ class ScanViewModel extends ChangeNotifier {
     switch (error.code) {
       case ApiErrorCode.qrUsed:
       case ApiErrorCode.qrInactive:
-        _feedbackTitle = 'QR Tidak Aktif';
+        _feedbackTitle = ScanStrings.qrInactiveTitle;
         _feedbackMessage = error.message;
         _phase = ScanPhase.autoReopening;
         _autoActionTimer?.cancel();
@@ -340,12 +352,12 @@ class ScanViewModel extends ChangeNotifier {
           }
         });
       case ApiErrorCode.invalidQr:
-        _feedbackTitle = 'QR Tidak Sah';
+        _feedbackTitle = ScanStrings.invalidQrTitle;
         _feedbackMessage = error.message;
         _phase = ScanPhase.canRescan;
       case ApiErrorCode.scanCooldown:
         final seconds = error.retryAfterSeconds ?? 30;
-        _feedbackTitle = 'Scan terlalu cepat';
+        _feedbackTitle = ScanStrings.cooldownTitle;
         _feedbackMessage = error.message;
         _phase = ScanPhase.stoppedError;
         _scheduleReturn(
@@ -359,9 +371,11 @@ class ScanViewModel extends ChangeNotifier {
       case ApiErrorCode.minWork:
         final remaining = error.retryAfterSeconds;
         final remainingText = remaining != null
-            ? ' Sisa waktu kerja: ${WibTime.formatRemainingHoursMinutes(remaining)}.'
+            ? ScanStrings.minWorkRemaining(
+                WibTime.formatRemainingHoursMinutes(remaining),
+              )
             : '';
-        _feedbackTitle = 'Belum Waktu Pulang';
+        _feedbackTitle = ScanStrings.minWorkTitle;
         _feedbackMessage = '${error.message}$remainingText';
         _phase = ScanPhase.stoppedError;
         _scheduleReturn(
@@ -374,7 +388,8 @@ class ScanViewModel extends ChangeNotifier {
       case ApiErrorCode.outsideRadius:
       case ApiErrorCode.locationInactive:
       case ApiErrorCode.gpsBlocked:
-        _feedbackTitle = 'Lokasi Ditolak';
+        _isLocationError = true;
+        _feedbackTitle = ScanStrings.locationRejectedTitle;
         _feedbackMessage = error.message;
         _phase = ScanPhase.stoppedError;
         _scheduleReturn(
@@ -386,7 +401,10 @@ class ScanViewModel extends ChangeNotifier {
           errorCloseDelay,
         );
       default:
-        _feedbackTitle = 'Presensi gagal';
+        _isDeviceError = error.isSessionLost;
+        _feedbackTitle = error.isSessionLost
+            ? ScanStrings.deviceInvalidTitle
+            : ScanStrings.failedTitle;
         _feedbackMessage = error.message;
         _phase = ScanPhase.stoppedError;
         _scheduleReturn(

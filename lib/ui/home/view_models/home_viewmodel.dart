@@ -11,11 +11,13 @@ import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
 import '../../scan/view_models/scan_viewmodel.dart';
 import '../daily_quotes.dart';
+import '../home_strings.dart';
 
 enum HomeScanButtonMode { ready, retry, cooldown, complete }
 
 enum HomeStatusKind {
   idle,
+  processing,
   success,
   locationError,
   deviceError,
@@ -31,15 +33,18 @@ class HomeViewModel extends ChangeNotifier {
     required ProfileRepository profileRepository,
     required SessionRepository sessionRepository,
     required ServerClock serverClock,
+    bool Function(DateTime instant)? isHolidayLookup,
   }) : _attendanceRepository = attendanceRepository,
        _profileRepository = profileRepository,
        _sessionRepository = sessionRepository,
-       _serverClock = serverClock;
+       _serverClock = serverClock,
+       _isHolidayLookup = isHolidayLookup;
 
   final AttendanceRepository _attendanceRepository;
   final ProfileRepository _profileRepository;
   final SessionRepository _sessionRepository;
   final ServerClock _serverClock;
+  final bool Function(DateTime instant)? _isHolidayLookup;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -59,6 +64,9 @@ class HomeViewModel extends ChangeNotifier {
   String? _jamPulang;
   String? get jamPulang => _jamPulang;
 
+  DateTime? _jamMasukInstant;
+  DateTime? get jamMasukInstant => _jamMasukInstant;
+
   String? _nightShiftStartDate;
   String? get nightShiftStartDate => _nightShiftStartDate;
 
@@ -68,11 +76,10 @@ class HomeViewModel extends ChangeNotifier {
   HomeStatusKind _statusKind = HomeStatusKind.idle;
   HomeStatusKind get statusKind => _statusKind;
 
-  String _statusMessage = 'Silakan klik Mulai Scan untuk absen';
+  String _statusMessage = HomeStrings.statusIdleMessage;
   String get statusMessage => _statusMessage;
 
-  String _statusHint =
-      'Setelah kamera terbuka, arahkan ke barcode presensi di dalam bingkai';
+  String _statusHint = HomeStrings.statusIdleHint;
   String get statusHint => _statusHint;
 
   bool _showStatusCard = true;
@@ -103,17 +110,21 @@ class HomeViewModel extends ChangeNotifier {
     return today.status != TodayAttendanceStatus.belum || _jamMasuk != null;
   }
 
-  ({String greeting, String quote})? get dailyQuote {
+  DailyQuoteEntry? get dailyQuote {
     if (!showDailyQuote) return null;
     final today = _todayStatus;
-    final shiftNumber = (today != null && today.shifts.isNotEmpty)
-        ? today.shifts.first.shift
+    final firstShift = (today != null && today.shifts.isNotEmpty)
+        ? today.shifts.first
         : null;
+    final now = _serverClock.now();
     return DailyQuotes.forContext(
-      nowInstant: _serverClock.now(),
-      userName: _profileRepository.profile?.name ?? 'Pegawai',
-      shiftNumber: shiftNumber,
+      nowInstant: now,
+      userName: _profileRepository.profile?.name ?? HomeStrings.defaultUserName,
+      shiftNumber: firstShift?.shift,
       checkedOut: today?.status == TodayAttendanceStatus.sudahPulang,
+      checkInTime: _jamMasukInstant,
+      scheduledStart: firstShift?.start,
+      isHoliday: _isHolidayLookup?.call(now) ?? false,
     );
   }
 
@@ -157,7 +168,7 @@ class HomeViewModel extends ChangeNotifier {
           _isOffline = false;
           _errorMessage = error.message;
         } else {
-          _errorMessage = 'Gagal memuat data kehadiran.';
+          _errorMessage = HomeStrings.loadAttendanceError;
         }
         notifyListeners();
         return;
@@ -204,10 +215,12 @@ class HomeViewModel extends ChangeNotifier {
         .where((r) => WibTime.formatIsoDate(r.scannedAt) == today.scheduleDate)
         .toList();
 
+    DateTime? masukInstant;
     String? masuk;
     String? pulang;
 
     if (nightStart != null && openSince != null) {
+      masukInstant = openSince;
       masuk = WibTime.formatTime(openSince);
       final afterOpen = sorted.where(
         (r) => r.isCheckOut && r.scannedAt.isAfter(openSince),
@@ -221,14 +234,14 @@ class HomeViewModel extends ChangeNotifier {
 
       if (today.status == TodayAttendanceStatus.sudahMasuk &&
           openSince != null) {
+        masukInstant = openSince;
         masuk = WibTime.formatTime(openSince);
         pulang = null;
       } else if (checkIns.isNotEmpty) {
-        masuk = WibTime.formatTime(
-          today.shifts.length > 1
-              ? checkIns.last.scannedAt
-              : checkIns.first.scannedAt,
-        );
+        masukInstant = today.shifts.length > 1
+            ? checkIns.last.scannedAt
+            : checkIns.first.scannedAt;
+        masuk = WibTime.formatTime(masukInstant);
         if (checkOuts.isNotEmpty) {
           pulang = WibTime.formatTime(checkOuts.last.scannedAt);
         }
@@ -239,12 +252,14 @@ class HomeViewModel extends ChangeNotifier {
             yesterdayCheckIns.last.scannedAt.isBefore(
               checkOuts.last.scannedAt,
             )) {
-          masuk = WibTime.formatTime(yesterdayCheckIns.last.scannedAt);
+          masukInstant = yesterdayCheckIns.last.scannedAt;
+          masuk = WibTime.formatTime(masukInstant);
         }
         pulang = WibTime.formatTime(checkOuts.last.scannedAt);
       }
     }
 
+    _jamMasukInstant = masukInstant;
     _jamMasuk = masuk;
     _jamPulang = pulang;
   }
@@ -257,8 +272,8 @@ class HomeViewModel extends ChangeNotifier {
       case ScanReturnKind.success:
         _hadFailedOrStoppedAttempt = false;
         _statusKind = HomeStatusKind.success;
-        _statusMessage = outcome.message ?? 'Presensi berhasil';
-        _statusHint = 'Data presensi berhasil diproses';
+        _statusMessage = outcome.message ?? HomeStrings.statusSuccessDefault;
+        _statusHint = HomeStrings.statusSuccessHint;
         _showStatusCard = true;
         if ((outcome.cooldownSeconds ?? 0) > 0) {
           _startCooldown(outcome.cooldownSeconds!);
@@ -266,6 +281,7 @@ class HomeViewModel extends ChangeNotifier {
         await load(preserveStatusBanner: true);
         if (isCompleteOneShift) {
           _hideCardTimer?.cancel();
+          // TODO(kit-request CR-T1-1): replace with AppMotion.scanCompleteHide (1800ms, scan.html:14114).
           _hideCardTimer = Timer(const Duration(milliseconds: 1800), () {
             if (!_disposed) {
               _showStatusCard = false;
@@ -276,10 +292,8 @@ class HomeViewModel extends ChangeNotifier {
       case ScanReturnKind.autoClosed:
         _hadFailedOrStoppedAttempt = false;
         _statusKind = HomeStatusKind.success;
-        _statusMessage =
-            outcome.message ??
-            'Shift lama telah ditutup. Silakan scan ulang untuk masuk.';
-        _statusHint = 'Silakan scan lagi untuk mencatat masuk shift baru.';
+        _statusMessage = outcome.message ?? HomeStrings.statusAutoClosedDefault;
+        _statusHint = HomeStrings.statusAutoClosedHint;
         _showStatusCard = true;
         if ((outcome.cooldownSeconds ?? 0) > 0) {
           _startCooldown(outcome.cooldownSeconds!);
@@ -288,16 +302,18 @@ class HomeViewModel extends ChangeNotifier {
       case ScanReturnKind.cooldown:
         _hadFailedOrStoppedAttempt = true;
         _statusKind = HomeStatusKind.cooldown;
-        _statusMessage = outcome.message ?? 'Scan terlalu cepat.';
-        _statusHint = 'Scan kembali setelah hitung mundur selesai.';
+        final seconds = outcome.cooldownSeconds ?? 30;
+        _statusMessage =
+            outcome.message ?? HomeStrings.statusCooldownMessage(seconds);
+        _statusHint = HomeStrings.statusCooldownHint;
         _showStatusCard = true;
-        _startCooldown(outcome.cooldownSeconds ?? 30);
+        _startCooldown(seconds);
         notifyListeners();
       case ScanReturnKind.stopped:
         _hadFailedOrStoppedAttempt = true;
         _statusKind = HomeStatusKind.stopped;
-        _statusMessage = 'Pemindaian dihentikan';
-        _statusHint = 'Tekan Scan Lagi untuk mencoba presensi kembali.';
+        _statusMessage = HomeStrings.statusStoppedMessage;
+        _statusHint = HomeStrings.statusStoppedHint;
         _showStatusCard = true;
         notifyListeners();
       case ScanReturnKind.failed:
@@ -307,19 +323,19 @@ class HomeViewModel extends ChangeNotifier {
             : (outcome.isDeviceError
                   ? HomeStatusKind.deviceError
                   : HomeStatusKind.otherError);
-        _statusMessage = outcome.message ?? 'Presensi gagal';
+        _statusMessage = outcome.message ?? HomeStrings.statusFailedDefault;
         _statusHint = outcome.isLocationError
-            ? 'Mohon aktifkan lokasi/GPS Anda terlebih dahulu, lalu coba presensi kembali.'
+            ? HomeStrings.statusLocationErrorHint
             : (outcome.isDeviceError
-                  ? 'Silakan logout kemudian login kembali, lalu coba presensi kembali.'
-                  : 'Silakan periksa pesan di atas lalu coba kembali.');
+                  ? HomeStrings.statusDeviceErrorHint
+                  : HomeStrings.statusOtherErrorHint);
         _showStatusCard = true;
         notifyListeners();
       case ScanReturnKind.uncertain:
         _hadFailedOrStoppedAttempt = true;
         _statusKind = HomeStatusKind.otherError;
-        _statusMessage = 'Status presensi belum pasti';
-        _statusHint = 'Memeriksa data terbaru dari server...';
+        _statusMessage = HomeStrings.statusUncertainMessage;
+        _statusHint = HomeStrings.statusUncertainHint;
         _showStatusCard = true;
         await load(preserveStatusBanner: true);
     }
@@ -343,6 +359,9 @@ class HomeViewModel extends ChangeNotifier {
         }
       } else {
         _cooldownSeconds--;
+        if (_statusKind == HomeStatusKind.cooldown) {
+          _statusMessage = HomeStrings.statusCooldownMessage(_cooldownSeconds);
+        }
       }
       notifyListeners();
     });
@@ -350,9 +369,8 @@ class HomeViewModel extends ChangeNotifier {
 
   void _resetStatusCardToIdle() {
     _statusKind = HomeStatusKind.idle;
-    _statusMessage = 'Silakan klik Mulai Scan untuk absen';
-    _statusHint =
-        'Setelah kamera terbuka, arahkan ke barcode presensi di dalam bingkai';
+    _statusMessage = HomeStrings.statusIdleMessage;
+    _statusHint = HomeStrings.statusIdleHint;
     _showStatusCard = true;
   }
 

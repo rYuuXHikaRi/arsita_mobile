@@ -4,10 +4,13 @@ import '../../../domain/models/device_signals.dart';
 import '../../../domain/models/location_fix.dart';
 import '../../../domain/models/location_verdict.dart';
 import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
+import '../location_check_strings.dart';
 import '../view_models/location_check_viewmodel.dart';
 
 /// Diagnostic screen (debug/demo builds only) to test location integrity on devices.
@@ -30,7 +33,7 @@ class _LocationCheckScreenState extends State<LocationCheckScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Uji Integritas Lokasi')),
+      appBar: AppBar(title: const Text(LocationCheckStrings.appBarTitle)),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([
@@ -41,20 +44,22 @@ class _LocationCheckScreenState extends State<LocationCheckScreen> {
             final command = widget.viewModel.checkLocation;
             if (command.running) {
               return const LoadingView(
-                message: 'Memeriksa lokasi dan sinyal perangkat...',
+                message: LocationCheckStrings.loadingChecking,
               );
             }
 
             if (command.error) {
               return ErrorView(
-                message: 'Gagal memeriksa integritas lokasi.',
+                message: LocationCheckStrings.checkFailed,
                 onRetry: () => widget.viewModel.checkLocation.execute(true),
               );
             }
 
             final verdict = widget.viewModel.verdict;
             if (verdict == null) {
-              return const LoadingView(message: 'Menyiapkan pemeriksaan...');
+              return const LoadingView(
+                message: LocationCheckStrings.loadingPreparing,
+              );
             }
 
             return _VerdictBody(verdict: verdict, viewModel: widget.viewModel);
@@ -75,18 +80,18 @@ class _VerdictBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final fix = verdict.fix;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       children: [
         _VerdictCard(verdict: verdict, viewModel: viewModel),
         if (fix != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.s12),
           _LocationFixCard(fix: fix),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.s12),
         _DeviceSignalsCard(signals: verdict.signals),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s16),
         ArsitaButton(
-          label: 'Periksa Ulang',
+          label: LocationCheckStrings.recheckButton,
           icon: const Icon(Icons.refresh),
           onPressed: () => viewModel.checkLocation.execute(true),
         ),
@@ -103,15 +108,14 @@ class _VerdictCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
     switch (verdict) {
       case LocationVerdictOk(:final message):
         return ArsitaCard(
           backgroundColor: AppColors.masukTileBg,
           borderColor: AppColors.successEnd,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -121,11 +125,11 @@ class _VerdictCard extends StatelessWidget {
                     Icons.verified_user_outlined,
                     color: AppColors.successStart,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: Text(
-                      'Lokasi Diterima',
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      LocationCheckStrings.verdictAcceptedTitle,
+                      style: AppText.label.copyWith(
                         color: AppColors.successStart,
                         fontWeight: FontWeight.w900,
                       ),
@@ -133,12 +137,10 @@ class _VerdictCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.bodyInk,
-                ),
+                style: AppText.body.copyWith(color: AppColors.bodyInk),
               ),
             ],
           ),
@@ -151,18 +153,18 @@ class _VerdictCard extends StatelessWidget {
         return ArsitaCard(
           backgroundColor: colors.errorContainer,
           borderColor: colors.error,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Icon(Icons.gpp_bad_outlined, color: colors.onErrorContainer),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: Text(
-                      'Lokasi Ditolak',
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      LocationCheckStrings.verdictRejectedTitle,
+                      style: AppText.label.copyWith(
                         color: colors.onErrorContainer,
                         fontWeight: FontWeight.w900,
                       ),
@@ -170,22 +172,20 @@ class _VerdictCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 message,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: AppText.body.copyWith(
                   color: colors.onErrorContainer,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.s6),
               Text(
                 guidance,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onErrorContainer,
-                ),
+                style: AppText.body.copyWith(color: colors.onErrorContainer),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s12),
               _buildActionButton(reason),
             ],
           ),
@@ -197,7 +197,7 @@ class _VerdictCard extends StatelessWidget {
     switch (reason) {
       case LocationRejectionReason.serviceDisabled:
         return ArsitaButton(
-          label: 'Buka Pengaturan Lokasi',
+          label: LocationCheckStrings.openLocationSettings,
           variant: ArsitaButtonVariant.dismissSoft,
           icon: const Icon(Icons.location_on_outlined),
           onPressed: viewModel.openLocationSettings.execute,
@@ -206,7 +206,7 @@ class _VerdictCard extends StatelessWidget {
       case LocationRejectionReason.permissionDeniedForever:
       case LocationRejectionReason.approximateOnly:
         return ArsitaButton(
-          label: 'Buka Pengaturan Aplikasi',
+          label: LocationCheckStrings.openAppSettings,
           variant: ArsitaButtonVariant.dismissSoft,
           icon: const Icon(Icons.settings_outlined),
           onPressed: viewModel.openAppSettings.execute,
@@ -231,37 +231,49 @@ class _LocationFixCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localTime = fix.timestamp.toLocal();
-    final formattedTime =
-        '${localTime.hour.toString().padLeft(2, '0')}:'
-        '${localTime.minute.toString().padLeft(2, '0')}:'
-        '${localTime.second.toString().padLeft(2, '0')}';
+    final hh = localTime.hour.toString().padLeft(2, '0');
+    final mm = localTime.minute.toString().padLeft(2, '0');
+    final ss = localTime.second.toString().padLeft(2, '0');
+    final formattedTime = '$hh:$mm:$ss';
 
     return ArsitaCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Detail Titik Lokasi',
-            style: Theme.of(context).textTheme.titleMedium,
+            LocationCheckStrings.fixCardTitle,
+            style: AppText.label.copyWith(
+              color: AppColors.primaryDark,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.s8),
           _DetailRow(
-            label: 'Koordinat',
-            value:
-                '${fix.latitude.toStringAsFixed(6)}, '
-                '${fix.longitude.toStringAsFixed(6)}',
+            label: LocationCheckStrings.coordinatesLabel,
+            value: LocationCheckStrings.coordinatesValue(
+              fix.latitude,
+              fix.longitude,
+            ),
           ),
           _DetailRow(
-            label: 'Akurasi',
-            value: '${fix.accuracyMeters.toStringAsFixed(1)} m',
+            label: LocationCheckStrings.accuracyLabel,
+            value: LocationCheckStrings.accuracyMeters(fix.accuracyMeters),
           ),
-          _DetailRow(label: 'Sampel segar', value: '${fix.sampleCount}'),
           _DetailRow(
-            label: 'Lokasi tiruan (isMocked)',
-            value: fix.isMocked ? 'Ya' : 'Tidak',
+            label: LocationCheckStrings.samplesLabel,
+            value: '${fix.sampleCount}',
           ),
-          _DetailRow(label: 'Waktu titik', value: formattedTime),
+          _DetailRow(
+            label: LocationCheckStrings.isMockedLabel,
+            value: fix.isMocked
+                ? LocationCheckStrings.yes
+                : LocationCheckStrings.no,
+          ),
+          _DetailRow(
+            label: LocationCheckStrings.fixTimeLabel,
+            value: formattedTime,
+          ),
         ],
       ),
     );
@@ -274,39 +286,42 @@ class _DeviceSignalsCard extends StatelessWidget {
   final DeviceSignals signals;
 
   String _formatBool(bool? value) {
-    if (value == null) return 'Tidak diketahui';
-    return value ? 'Aktif' : 'Nonaktif';
+    if (value == null) return LocationCheckStrings.unknown;
+    return value ? LocationCheckStrings.active : LocationCheckStrings.inactive;
   }
 
   @override
   Widget build(BuildContext context) {
     return ArsitaCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Sinyal Perangkat',
-            style: Theme.of(context).textTheme.titleMedium,
+            LocationCheckStrings.signalsCardTitle,
+            style: AppText.label.copyWith(
+              color: AppColors.primaryDark,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.s8),
           _DetailRow(
-            label: 'Opsi pengembang',
+            label: LocationCheckStrings.developerOptionsLabel,
             value: _formatBool(signals.developerOptions),
           ),
           _DetailRow(
-            label: 'USB debugging (ADB)',
+            label: LocationCheckStrings.adbLabel,
             value: _formatBool(signals.adbEnabled),
           ),
           _DetailRow(
-            label: 'Sakelar lokasi tiruan (API 21-22)',
+            label: LocationCheckStrings.mockSwitchLabel,
             value: _formatBool(signals.mockLocationSwitch),
           ),
           _DetailRow(
-            label: 'Versi SDK Android',
+            label: LocationCheckStrings.sdkVersionLabel,
             value: signals.sdkInt != null
-                ? 'API ${signals.sdkInt}'
-                : 'Tidak diketahui',
+                ? LocationCheckStrings.androidApi(signals.sdkInt!)
+                : LocationCheckStrings.unknown,
           ),
         ],
       ),
@@ -323,19 +338,23 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            child: Text(
+              label,
+              style: AppText.body.copyWith(color: AppColors.bodyInkAlt),
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.s12),
           Text(
             value,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: AppText.body.copyWith(
+              color: AppColors.bodyInk,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

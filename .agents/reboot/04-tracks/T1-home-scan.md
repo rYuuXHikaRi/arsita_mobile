@@ -28,31 +28,31 @@ Owns: section T1 in `05-registry/ownership.md`. Does not touch the shell header 
 
 ## Tasks
 
-- [ ] T1.1 Fill `02-audit/home.md` and `02-audit/scan.md` (parity and placeholder tables). **Stop and show the
+- [x] T1.1 Fill `02-audit/home.md` and `02-audit/scan.md` (parity and placeholder tables). **Stop and show the
       human the gap list size before coding** if there are more than 40 gap rows.
-- [ ] T1.2 Home layout parity: order and spacing of status card, scan button, tiles box, night-shift line,
+- [x] T1.2 Home layout parity: order and spacing of status card, scan button, tiles box, night-shift line,
       quote card, notice banner, as measured in the audit. Fix gaps row by row.
-- [ ] T1.3 Button states exactly as the table in `04-attendance.md` (Mulai Scan, Scan Lagi, Scan Lagi (N dtk),
+- [x] T1.3 Button states exactly as the table in `04-attendance.md` (Mulai Scan, Scan Lagi, Scan Lagi (N dtk),
       Presensi Lengkap) and the web colours (`scanStartGreen`, `scanStopRed`, `disabledGrey` already in tokens).
-- [ ] T1.4 Status text and daily quote: compare `daily_quotes.dart` with the web logic at 12850–14060
+- [x] T1.4 Status text and daily quote: compare `daily_quotes.dart` with the web logic at 12850–14060
       (greeting by time, shift info by check-in time, late state). Quote lists live in a data file, not in
       widgets. Shift names (Pagi, Sore, Malam) are an observed mapping in `api-contract.md`: keep them in one
       config map and note "confirm with Rust team" in the report. No invented shift names.
-- [ ] T1.5 Camera screen parity: top card, frame corners and laser, "Kembali", feedback card timing
+- [x] T1.5 Camera screen parity: top card, frame corners and laser, "Kembali", feedback card timing
       (sending, success 1.15 s, failure 1.7 s), reduced-motion respect. Keep `SimulatedQrCaptureService` only
       for demo mode.
-- [ ] T1.6 Feedback sound per D3 (confirmed): no audio package. Success and error must sound different.
+- [x] T1.6 Feedback sound per D3 (confirmed): no audio package. Success and error must sound different.
       `SystemSoundType.alert` is ignored on Android, so add a small native tone player in `MainActivity.kt`
       (Android `ToneGenerator`, a different tone for success and error) behind the existing `MethodChannel`, with a
       Dart service in `lib/data/services/` and a fake for tests. Add different haptic patterns too. Check the
       `ToneGenerator` tone constants against the Android API 21 documentation before using them (cite it in the
       report). Respect the silent and vibrate ringer modes. If it cannot be made audibly different on a real
       phone, report it and ask the human.
-- [ ] T1.7 Migrate `lib/ui/home`, `scan`, `location_*` to tokens and strings. Drive their violation
+- [x] T1.7 Migrate `lib/ui/home`, `scan`, `location_*` to tokens and strings. Drive their violation
       counts to zero. The guard lets counts fall without editing `tool/token_baseline.txt` (F0's file); report
       the final `tool/check_tokens.sh` output for your folders, and the integrator regenerates the baseline.
-- [ ] T1.8 Small-screen widget tests (320x568 and 360x640 at text scale 1.3) for home and scan.
-- [ ] T1.9 Write `06-reports/T1-report.md`.
+- [x] T1.8 Small-screen widget tests (320x568 and 360x640 at text scale 1.3) for home and scan.
+- [x] T1.9 Write `06-reports/T1-report.md`.
 
 ## Must keep working (regression list)
 

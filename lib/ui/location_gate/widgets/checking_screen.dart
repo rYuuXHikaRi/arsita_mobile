@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_sizes.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/loading_view.dart';
+import '../location_gate_strings.dart';
 import '../view_models/location_gate_viewmodel.dart';
 
 /// Startup gate screen shown while verifying device location integrity.
@@ -23,6 +27,10 @@ class _CheckingScreenState extends State<CheckingScreen> {
     widget.viewModel.startLaunchCheck.execute();
   }
 
+  static const double _cardMaxWidth = 400;
+  static const double _iconCircleSize = 64;
+  static const double _iconSize = 34;
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -39,42 +47,48 @@ class _CheckingScreenState extends State<CheckingScreen> {
               if (widget.viewModel.needsPermissionExplanation) {
                 return Center(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppSpacing.s20),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 400),
+                      constraints: const BoxConstraints(
+                        maxWidth: _cardMaxWidth,
+                      ),
                       child: ArsitaCard(
-                        padding: const EdgeInsets.all(22),
+                        padding: const EdgeInsets.all(AppSpacing.s24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 64,
-                              height: 64,
+                              width: _iconCircleSize,
+                              height: _iconCircleSize,
                               decoration: const BoxDecoration(
                                 color: AppColors.softFill,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 Icons.location_on_outlined,
-                                size: 34,
+                                size: _iconSize,
                                 color: AppColors.primary,
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpacing.s16),
                             Text(
-                              'Izin Lokasi Diperlukan',
-                              style: Theme.of(context).textTheme.headlineSmall,
+                              LocationGateStrings.permissionTitle,
+                              style: AppText.titleLarge.copyWith(
+                                color: AppColors.primaryDark,
+                              ),
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppSpacing.s12),
                             Text(
-                              'ARSITA memerlukan izin akses lokasi presisi untuk memverifikasi perangkat dan memastikan presensi dilakukan tanpa aplikasi lokasi tiruan.',
-                              style: Theme.of(context).textTheme.bodyMedium,
+                              LocationGateStrings.permissionBody,
+                              style: AppText.body.copyWith(
+                                color: AppColors.bodyInkAlt,
+                              ),
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: AppSizes.accountActionIcon),
                             ArsitaButton(
-                              label: 'Lanjutkan',
+                              label: LocationGateStrings.permissionContinue,
                               onPressed: widget
                                   .viewModel
                                   .confirmPermissionExplanation
@@ -88,7 +102,9 @@ class _CheckingScreenState extends State<CheckingScreen> {
                 );
               }
 
-              return const LoadingView(message: 'Memeriksa perangkat...');
+              return const LoadingView(
+                message: LocationGateStrings.checkingDevice,
+              );
             },
           ),
         ),

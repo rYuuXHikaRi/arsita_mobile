@@ -10,6 +10,7 @@ import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart'
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/data/services/qr_capture/qr_capture_service.dart';
 import 'package:arsita_mobile/data/services/qr_capture/simulated_qr_capture_service.dart';
+import 'package:arsita_mobile/data/services/scan_feedback_service.dart';
 import 'package:arsita_mobile/domain/models/device_signals.dart';
 import 'package:arsita_mobile/domain/models/location_fix.dart';
 import 'package:arsita_mobile/domain/models/location_verdict.dart';
@@ -31,6 +32,7 @@ import 'package:provider/provider.dart';
 import '../../../testing/fakes/fake_attendance_repository.dart';
 import '../../../testing/fakes/fake_location_repository.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
+import '../../../testing/fakes/fake_scan_feedback_service.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
 
 class _DelayedFakeQrCaptureService extends QrCaptureService {
@@ -99,6 +101,7 @@ Widget _buildScanTestApp({
   required FakeAttendanceRepository attendanceRepo,
   required QrCaptureService qrCaptureService,
   required QrScannerPreviewBuilder previewBuilder,
+  ScanFeedbackService? feedbackService,
   bool isDemo = true,
 }) {
   return MultiProvider(
@@ -134,6 +137,8 @@ Widget _buildScanTestApp({
       ),
       Provider<QrCaptureService>.value(value: qrCaptureService),
       Provider<QrScannerPreviewBuilder>.value(value: previewBuilder),
+      if (feedbackService != null)
+        Provider<ScanFeedbackService>.value(value: feedbackService),
       Provider<AttendanceRepository>.value(value: attendanceRepo),
       Provider<SubmitAttendanceUseCase>(
         create: (context) => SubmitAttendanceUseCase(
@@ -440,5 +445,81 @@ void main() {
 
       expect(find.byType(ScanScreen), findsOneWidget);
     });
+
+    testWidgets(
+      'records distinct success and error feedback calls and fits 360x640 at 1.3x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        final feedback = FakeScanFeedbackService();
+        final locationRepo = FakeLocationRepository();
+        final integrityRepo = IntegrityRepository(
+          initialStatus: IntegrityStatus.allowed,
+        );
+        final attendanceRepo = FakeAttendanceRepository();
+
+        await tester.pumpWidget(
+          _buildScanTestApp(
+            locationRepo: locationRepo,
+            integrityRepo: integrityRepo,
+            attendanceRepo: attendanceRepo,
+            qrCaptureService: const SimulatedQrCaptureService(
+              delay: Duration.zero,
+            ),
+            previewBuilder: _immediatePreviewBuilder(),
+            feedbackService: feedback,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Mulai Scan'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.text('Presensi berhasil'), findsOneWidget);
+        expect(feedback.recognizedCount, 1);
+        expect(feedback.successCount, 1);
+        expect(feedback.errorCount, 0);
+
+        await tester.pump(const Duration(milliseconds: 1200));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomeScreen), findsOneWidget);
+
+        // Second attempt fails due to camera denial: plays error feedback once.
+        final errorFeedback = FakeScanFeedbackService();
+        await tester.pumpWidget(
+          _buildScanTestApp(
+            locationRepo: locationRepo,
+            integrityRepo: integrityRepo,
+            attendanceRepo: attendanceRepo,
+            qrCaptureService: const SimulatedQrCaptureService(
+              delay: Duration.zero,
+            ),
+            previewBuilder: _immediatePreviewBuilder(
+              error: QrCameraError.permissionDenied,
+            ),
+            feedbackService: errorFeedback,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Mulai Scan'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.text('Izin Kamera Ditolak'), findsOneWidget);
+        expect(errorFeedback.successCount, 0);
+        expect(errorFeedback.errorCount, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
