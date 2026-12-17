@@ -1,5 +1,8 @@
 package net.rsupdrsitanala.arsita
 
+import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -11,7 +14,12 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL = "net.rsupdrsitanala.arsita/device_signals"
         private const val METHOD_GET_DEVICE_SIGNALS = "getDeviceSignals"
         private const val METHOD_GET_ANDROID_ID = "getAndroidId"
+        private const val METHOD_PLAY_SCAN_TONE = "playScanTone"
+        private const val TONE_SUCCESS_DURATION_MS = 300
+        private const val TONE_ERROR_DURATION_MS = 400
     }
+
+    private var toneGenerator: ToneGenerator? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -21,9 +29,58 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     METHOD_GET_DEVICE_SIGNALS -> result.success(readDeviceSignals())
                     METHOD_GET_ANDROID_ID -> result.success(readAndroidId())
+                    METHOD_PLAY_SCAN_TONE -> {
+                        val kind = call.argument<String>("kind")
+                        result.success(playScanTone(kind))
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /**
+     * Plays an audible scan feedback tone via [ToneGenerator] (Android API 1+) when the device
+     * ringer mode is [AudioManager.RINGER_MODE_NORMAL] (respecting SILENT and VIBRATE modes).
+     *
+     * Constants from Android API 21 documentation:
+     * - [ToneGenerator.TONE_PROP_ACK] (API 1, value 25): 1200 Hz, 100 ms ON / 100 ms OFF, 2 bursts
+     * - [ToneGenerator.TONE_PROP_NACK] (API 1, value 26): 300+400+500 Hz, 400 ms ON
+     * - [ToneGenerator.MAX_VOLUME] (API 1, value 100)
+     * - [AudioManager.STREAM_NOTIFICATION] (API 1, value 5)
+     * - [AudioManager.RINGER_MODE_NORMAL] (API 1, value 2)
+     */
+    private fun playScanTone(kind: String?): Boolean {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (audioManager != null && audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            return false
+        }
+
+        val (toneType, durationMs) = when (kind) {
+            "success" -> ToneGenerator.TONE_PROP_ACK to TONE_SUCCESS_DURATION_MS
+            "error" -> ToneGenerator.TONE_PROP_NACK to TONE_ERROR_DURATION_MS
+            else -> return false
+        }
+
+        return try {
+            val generator = toneGenerator ?: ToneGenerator(
+                AudioManager.STREAM_NOTIFICATION,
+                ToneGenerator.MAX_VOLUME,
+            ).also { toneGenerator = it }
+            generator.stopTone()
+            generator.startTone(toneType, durationMs)
+        } catch (_: RuntimeException) {
+            false
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            toneGenerator?.release()
+        } catch (_: RuntimeException) {
+            // Ignore audio release failure during teardown.
+        }
+        toneGenerator = null
+        super.onDestroy()
     }
 
     private fun readAndroidId(): String? {

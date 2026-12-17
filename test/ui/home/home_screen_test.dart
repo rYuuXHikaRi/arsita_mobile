@@ -5,6 +5,7 @@ import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart'
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/domain/models/attendance.dart';
 import 'package:arsita_mobile/ui/core/themes/app_theme.dart';
+import 'package:arsita_mobile/ui/core/widgets/arsita_card.dart';
 import 'package:arsita_mobile/ui/home/view_models/home_viewmodel.dart';
 import 'package:arsita_mobile/ui/home/widgets/home_screen.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
@@ -142,5 +143,72 @@ void main() {
       await tester.pumpAndSettle();
       expect(attendanceRepo.todayCalls, 2);
     });
+
+    testWidgets(
+      'renders Presensi Lengkap, hides status card, and fits 360x640 at 1.3x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        final shiftStart = WibTime.parse('2026-12-14T07:30:00');
+        final shiftEnd = WibTime.parse('2026-12-14T14:30:00');
+        final attendanceRepo = FakeAttendanceRepository(
+          initialToday: TodayScheduleStatus(
+            status: TodayAttendanceStatus.sudahPulang,
+            openSince: null,
+            lastScan: shiftEnd,
+            earliestCheckout: null,
+            scheduleDate: '2026-12-14',
+            scheduleSource: 'divisi',
+            shifts: [ScheduleShift(shift: 1, start: shiftStart, end: shiftEnd)],
+          ),
+          initialHistory: [
+            AttendanceHistoryRecord(
+              id: 1,
+              scannedAt: shiftStart,
+              status: 'masuk',
+              type: 'qr',
+              autoClosed: false,
+            ),
+            AttendanceHistoryRecord(
+              id: 2,
+              scannedAt: shiftEnd,
+              status: 'pulang',
+              type: 'qr',
+              autoClosed: false,
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildHomeTestWidget(
+            attendanceRepo: attendanceRepo,
+            profileRepo: FakeProfileRepository(),
+            sessionRepo: FakeSessionRepository(),
+            clock: ServerClock(
+              fallbackWallClock: () => DateTime.utc(2026, 12, 14, 7, 45),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Presensi Lengkap'), findsOneWidget);
+        expect(find.text('Silakan klik Mulai Scan untuk absen'), findsNothing);
+        expect(find.text('07:30'), findsOneWidget);
+        expect(find.text('14:30'), findsOneWidget);
+        // Quote card is nested inside the info-box ArsitaCard.
+        final quoteFinder = find.textContaining('Selamat siang');
+        expect(quoteFinder, findsOneWidget);
+        expect(
+          find.ancestor(of: quoteFinder, matching: find.byType(ArsitaCard)),
+          findsAtLeastNWidgets(2),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

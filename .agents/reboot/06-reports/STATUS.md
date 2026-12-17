@@ -18,8 +18,8 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 - last checkpoint: -
 
 ## S3: T1 Home and scan
-- state: not started
-- task: -
+- state: done
+- task: T1.1-T1.9 + KIT-V1.1 complete (see 06-reports/T1-report.md)
 - blocked on: -
 - heavy run: no
 - last checkpoint: -

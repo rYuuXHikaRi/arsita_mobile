@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_radii.dart';
+import '../../core/themes/app_sizes.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
+import '../location_gate_strings.dart';
 import '../view_models/location_gate_viewmodel.dart';
 
 /// Full-screen warning shown when mocked location or Android 5.x mock switch is detected.
@@ -11,10 +16,13 @@ class LocationBlockedScreen extends StatelessWidget {
 
   final LocationGateViewModel viewModel;
 
+  static const double _cardMaxWidth = 400;
+  static const double _iconCircleSize = 72;
+  static const double _iconSize = 40;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
     return PopScope(
       canPop: false,
@@ -33,46 +41,48 @@ class LocationBlockedScreen extends StatelessWidget {
 
               return Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSpacing.s20),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
+                    constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
                     child: ArsitaCard(
-                      padding: const EdgeInsets.all(22),
+                      padding: const EdgeInsets.all(AppSpacing.s24),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 72,
-                            height: 72,
+                            width: _iconCircleSize,
+                            height: _iconCircleSize,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: colors.errorContainer,
                             ),
                             child: Icon(
                               Icons.gpp_bad_outlined,
-                              size: 40,
+                              size: _iconSize,
                               color: colors.error,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.s16),
                           Text(
-                            'Lokasi tiruan terdeteksi',
-                            style: theme.textTheme.headlineSmall?.copyWith(
+                            LocationGateStrings.blockedTitle,
+                            style: AppText.titleLarge.copyWith(
                               color: colors.error,
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.s12),
                           Text(
-                            'Jangan gunakan aplikasi Fake GPS atau lokasi tiruan apa pun. Matikan aplikasi tersebut, lalu tekan Periksa ulang.',
-                            style: theme.textTheme.bodyLarge,
+                            LocationGateStrings.blockedBody,
+                            style: AppText.bodyLarge.copyWith(
+                              color: AppColors.bodyInk,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           if (integrity.needsAndroid5MockSwitchHint) ...[
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppSpacing.s12),
                             Text(
-                              'Pada Android 5.x, buka Pengaturan > Opsi pengembang lalu matikan opsi "Izinkan lokasi tiruan".',
-                              style: theme.textTheme.bodyMedium?.copyWith(
+                              LocationGateStrings.blockedAndroid5Hint,
+                              style: AppText.body.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primaryDark,
                               ),
@@ -80,26 +90,30 @@ class LocationBlockedScreen extends StatelessWidget {
                             ),
                           ],
                           if (detail != null) ...[
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpacing.s16),
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(AppSpacing.s12),
                               decoration: BoxDecoration(
                                 color: colors.errorContainer,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.r12,
+                                ),
                               ),
                               child: Text(
                                 detail,
-                                style: theme.textTheme.bodyMedium?.copyWith(
+                                style: AppText.body.copyWith(
                                   color: colors.onErrorContainer,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
                           ],
-                          const SizedBox(height: 22),
+                          const SizedBox(height: AppSizes.accountActionIcon),
                           ArsitaButton(
-                            label: isBusy ? 'Memeriksa...' : 'Periksa ulang',
+                            label: isBusy
+                                ? LocationGateStrings.recheckingButton
+                                : LocationGateStrings.recheckButton,
                             icon: const Icon(Icons.refresh),
                             isLoading: isBusy,
                             variant: ArsitaButtonVariant.destructive,

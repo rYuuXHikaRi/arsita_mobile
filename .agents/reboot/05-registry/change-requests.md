@@ -73,6 +73,22 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Status: done (kit-v1.1)
 
 
+### CR-T1-1: Scan & home duration constants in AppMotion (and optional status-success card start tint)
+- Track: T1   Date: 2026-12-17
+- Need: `tool/check_tokens.sh` flags `Duration(milliseconds: ...)` literals in `home_viewmodel.dart` (`1800 ms`), `scan_viewmodel.dart` (`1150 ms`, `1700 ms`), and `scan_screen.dart` (`2000 ms`, `920 ms`), because `AppMotion` currently only holds `quick`, `cellPress`, `toastSlide`, `toastVisible`, `overlayIn`, `overlayOut`. Also `.scan-status-card.status-success` uses `#f0fdf4` (`scan.html:317`) which is close to `AppColors.masukTileBg` (`#ecfdf5`).
+- Evidence: `scan.html:14114` (`1800 ms`), `scan.html:16139` (`1150 ms`), `scan.html:16244` (`1700 ms`), `scan.html:6453` (`2000 ms`), `scan.html:7314` (`0.92 s`), `scan.html:7794` (`1000 ms`), `scan.html:317` (`#f0fdf4`), `02-audit/home.md`, `02-audit/scan.md`
+- Wanted change: Add `AppMotion.scanCompleteHide` (`1800 ms`), `scanSuccessClose` (`1150 ms`), `scanErrorClose` (`1700 ms`), `scanLaserSweep` (`2000 ms`), `scanOpenTransition` (`920 ms`), `scanFeedbackPulse` (`1000 ms`); optionally add `AppColors.statusSuccessStart` (`0xFFF0FDF4`).
+- Workaround meanwhile: `const Duration(milliseconds: ...)` kept with `TODO(kit-request CR-T1-1)` comments in `home_viewmodel.dart`, `scan_viewmodel.dart`, and `scan_screen.dart` (within baseline), and `AppColors.masukTileBg` used for the success status card gradient.
+- Status: done (kit-v1.1)
+
+### CR-T1-2: Wire T2's HolidayRepository into HomeViewModel for national-holiday quotes
+- Track: T1   Date: 2026-12-17
+- Need: `DailyQuotes` now includes `quotesHariLiburMasuk` and `quotesHariLiburPulang` (`scan.html:13827-13851`) and `HomeViewModel` accepts an optional `isHolidayLookup` callback, but `HolidayRepository` is owned by T2 (`05-registry/ownership.md:34`) and does not exist in `kit-v1` yet.
+- Evidence: `scan.html:13853-13971`, `02-audit/home.md` placeholder table
+- Wanted change: At integration (`INT`), after T2 merges `HolidayRepository`, pass `isHolidayLookup` from `HolidayRepository` into `HomeViewModel` inside `lib/routing/feature_routes/home_routes.dart`.
+- Workaround meanwhile: `HomeViewModel` defaults `isHolidayLookup` to `null` (`false`).
+- Status: open
+
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
 
 The human reviewed each open kit request one by one and accepted CR-T1-1, CR-T2-1, CR-T2-2, CR-T2-3 and CR-T5-1.

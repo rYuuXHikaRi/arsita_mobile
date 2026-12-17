@@ -1,14 +1,38 @@
 # Audit: scan (web vs app)
 
-Owner track: see `05-registry/ownership.md`. Reference: `_web-behaviour/scan.md`. Method and templates:
-`README.md` in this folder. Not filled yet.
+Owner track: T1 (`05-registry/ownership.md`). Reference: `02-audit/_web-behaviour/scan.md`,
+`../Web/client_web/scan.html`, `../Web/client_web/js/scan.js`,
+`.agents/Design/screenshots/home-camera.png`, `.agents/Design/screenshots/home-camera-sending.png`,
+`.agents/plan/04-attendance.md`, `.agents/plan/01b-location-integrity.md`, `.agents/plan/01c-gate-and-scan-simulator.md`.
+
+Summary: **18** parity rows (**14** ok, **4** approved deviations) and **2** placeholder rows.
 
 ## Parity table
 
 | Id | Property | Web value (source) | App value now (file:line) | Status | Fix / reason |
 | --- | --- | --- | --- | --- | --- |
+| S-01 | Camera surface & vignette gradient | `#080808` (`AppColors.scannerSurface`, `scan.html:6260`), fullscreen `cover` video (`L6264-6273`), 4-stop vertical vignette `0.52 -> 0.08 -> 0.03 -> 0.48` (`L6283-6296`) | `scan_screen.dart:116,401-421`: `AppColors.scannerSurface`, 4-stop vertical vignette `LinearGradient` | ok | Fixed in T1.5 |
+| S-02 | Opening barcode transition | `.scan-transition-barcode` `0.92s` dark backdrop + `112x112` glassmorphic QR box shrinking away (`scan.html:7257-7384`) | `scan_screen.dart:611-656`: `_OpeningBarcodeTransition` (`920 ms`, skipped when `disableAnimationsOf`) | ok | Fixed in T1.5 |
+| S-03 | Top instruction card (`.scan-fullscreen-top`) | `padding: 10px 13px`, `gap: 10`, `border-radius: 17`, `AppColors.scannerCard`, `1 px rgba(255,255,255,.16)`, `backdrop-filter: blur(9px)`; icon box `38x38`, `border-radius: 12`, `rgba(255,255,255,.14)`, `FontAwesomeIcons.qrcode`; title `13 px / w900`; subtitle `9 px / w700` (`scan.html:6303-6364`) | `scan_screen.dart:441-548`: `AppColors.scannerCard`, `1 px white(0.16)` border, `AppRadii.r18`, `38x38` `white(0.14)` `AppRadii.r12` `FaIcon(FontAwesomeIcons.qrcode)`, `AppText.label` w900 title, `AppText.caption` subtitle, `SIMULASI` badge in demo mode | deviation (approved) | Omitting `backdrop-filter` blur and raising `9 px` subtitle to `11 sp` (`AppText.caption`) per `.agents/rules/ui-design.md:18,23` |
+| S-04 | Viewfinder frame (`.scan-frame`) | Centered `min(72vw, 340)` square, `border-radius: 26`, `1 px solid rgba(255,255,255,.34)` border, outside cutout dimmed `rgba(0,0,0,.18)` (`scan.html:6367-6389`) | `scan_screen.dart:422-437,658-735`: `_ViewfinderBackdropPainter` even-odd cutout dim (`0.18`) + `26 dp` rounded `white(0.34)` border | ok | Fixed in T1.5 |
+| S-05 | Corner brackets (`.scan-corner`) | `42 px` + `4 px` border (`46 px`), `4 px solid #fff`, `border-radius: 22` outer corner (`scan.html:6395-6434`) | `scan_screen.dart:765-805`: `cornerLen = 42`, `AppRadii.r22`, `strokeWidth = 4`, `AppColors.white` | ok | Fixed in T1.5 |
+| S-06 | Laser sweep line (`.scan-line`) | `width: 84%`, `height: 2`, `AppRadii.pill`, `rgba(255,255,255,.92)` + glow, `2s ease-in-out infinite alternate` sweeping `18%..82%` (`scan.html:6437-6464`) | `scan_screen.dart:335-391,718-762`: `2000 ms` `Curves.easeInOut` alternate sweep across `84%` width (`disableAnimationsOf` stops centered) | ok | Fixed in T1.5 |
+| S-07 | Bottom back pill (`#scanFullscreenBack`) | Full-width pill, `40 px` (`scan.html:6599-6611`), `AppRadii.pill`, `rgba(20,14,10,.80)`, `1 px rgba(255,255,255,.18)`, `FontAwesomeIcons.arrowLeft` + `"Kembali"` | `scan_screen.dart:557-579`: full-width bordered pill (`1 px white(0.18)`), `48 dp` `ArsitaButton`, `AppRadii.pill`, `FaIcon(FontAwesomeIcons.arrowLeft)` + `ScanStrings.backButton` | deviation (approved) | `48 dp` height per `.agents/rules/ui-design.md:18` |
+| S-08 | Bottom hint pill (`.scan-fullscreen-bottom`) | `AppRadii.pill`, `padding: 9px 12px`, `gap: 7`, `rgba(20,14,10,.65)`, `1 px rgba(255,255,255,.13)`, `FontAwesomeIcons.camera` + `"Pastikan barcode terlihat jelas dan tidak terpotong"`, `9 px` (`scan.html:6466-6502`) | `scan_screen.dart:580-610`: `AppRadii.pill`, `AppSpacing.s12`/`s9`, `scannerSurface(0.65)`, `1 px white(0.13)`, `FaIcon(FontAwesomeIcons.camera)`, `AppText.caption` (`11 sp`) | deviation (approved) | `11 sp` floor per `.agents/rules/ui-design.md:18` |
+| S-09 | Feedback overlay scrim (`#scanSubmitFeedback`) | Centered card over dimmed scrim (`rgba(8,8,8,.34)`) **above** the scanner HUD (`home-camera-sending.png`, `scan.html:7465-7502`) | `scan_screen.dart:120-149,886-890`: `Stack` overlay with `scannerSurface(0.34)` scrim over HUD (preview stopped cleanly) | ok | Fixed in T1.5 |
+| S-10 | Feedback card container (`.scan-submit-feedback-card`) | `width: min(86vw, 330)`, `padding: 16px 18px`, `border-radius: 23`, `AppColors.scannerFeedbackCard`, `1 px white(0.15)` (`scan.html:7473-7492`) | `scan_screen.dart:891-907`: `maxWidth: 330`, `AppSpacing.s18`/`s16`, `AppRadii.r22`, `AppColors.scannerFeedbackCard`, `1 px white(0.15)` | ok | Fixed in T1.5 |
+| S-11 | Feedback icon tile + spinner ring | `54 x 54`, `border-radius: 17`, `white(0.11)` + spinner ring in `.is-processing`; per-state green/red/amber tints (`scan.html:7509-7549,7578-7839`) | `scan_screen.dart:160-296,913-944`: `54x54` tile with circular `CircularProgressIndicator` ring during processing (`disableAnimationsOf` respected) and web per-state backgrounds & FA icons | ok | Fixed in T1.5 |
+| S-12 | Feedback card typography | Title `14 px / w900` white (`AppText.bodyStrong`); text `10 px / w700` `white(0.74)` (`scan.html:7556-7575`) | `scan_screen.dart:948-965`: `AppText.bodyStrong` (`white`) and `AppText.caption` (`white(0.74)`) | deviation (approved) | `11 sp` floor per `.agents/rules/ui-design.md:18` |
+| S-13 | Processing progress bar & pulsing dots | `5 px` indeterminate bar + 3 pulsing `4 px` dots below it (`scan.html:7736-7818`) | `scan_screen.dart:968-990,1010-1085`: `5 dp` `LinearProgressIndicator` + `_PulsingDots` (static when `disableAnimationsOf`) | ok | Fixed in T1.5 |
+| S-14 | Feedback timings, states & copy | `1150 ms` success, `1700 ms` error, `04-attendance.md` states & copy | `scan_viewmodel.dart` + `scan_strings.dart`: timings & state machine preserved, strings in `ScanStrings` | ok | Fixed in T1.7 |
+| S-15 | Feedback sound & haptics (D3) | Distinct success & error tones via Android `ToneGenerator` over existing `MethodChannel` + distinct haptics, respecting silent/vibrate modes | `MainActivity.kt` (`TONE_PROP_ACK` / `TONE_PROP_NACK` / `AudioManager.getRingerMode()`), `scan_feedback_service.dart` (medium vs double heavy haptic), `fake_scan_feedback_service.dart` | ok | Fixed in T1.6 (**sound not tested on a phone**) |
+| S-16 | Location check & gate screens (app-only) | Integrity gate & diagnostics (`01b`, `01c`, Decision D7 unchanged) | `location_check_screen.dart`, `checking_screen.dart`, `location_blocked_screen.dart`, `location_check_strings.dart`, `location_gate_strings.dart` | ok | Migrated to tokens & strings in T1.7; integrity policy unchanged |
+| S-17 | Token & string guard compliance (`lib/ui/scan/**`, `location_*`) | 0 literals | `location_check_screen.dart` 0, `checking_screen.dart` 0, `location_blocked_screen.dart` 0, `scan_viewmodel.dart` 0, `scan_screen.dart` 0 | ok | Fixed in T1.7 + `kit-v1.1` |
+| S-18 | Small-screen layout (`320x568`, `360x640`, text scale `1.3`) | Responsive without overflow | `test/ui/scan/scan_screen_test.dart`: tested at `320x568` and `360x640` with `1.3x` text scale | ok | Fixed in T1.8 |
 
 ## Placeholder table
 
 | Entry point | Today | Target | Owner track |
 | --- | --- | --- | --- |
+| `SimulatedQrCaptureService` | Active in demo mode (`homeProvidersDevelopment`, `home_providers.dart`) | Keep **only** for demo mode (`SIMULASI` badge); live mode uses `LiveQrCaptureService` | T1 (done) |
+| Akses SIMRS scanner (`scan_simrs.html`) | Not on Beranda / Scan | Out of scope for T1 (`04-tracks/T1-home-scan.md:66`) | Out of scope |

@@ -12,14 +12,20 @@ import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_radii.dart';
+import '../../core/themes/app_sizes.dart';
+import '../../core/themes/app_spacing.dart';
+import '../../core/themes/app_text.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
-import '../../core/widgets/info_tile.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/info_tile.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../scan/view_models/scan_viewmodel.dart';
 import '../../shell/arsita_shell.dart';
+import '../daily_quotes.dart';
+import '../home_strings.dart';
 import '../view_models/home_viewmodel.dart';
 
 /// Main attendance home screen (`Beranda`) inside [ArsitaShell].
@@ -81,107 +87,127 @@ class _HomeScreenState extends State<HomeScreen> {
     final showLocationCheck = kDebugMode || isDemo;
 
     return ArsitaShell(
-      userName: profile?.name ?? 'User',
-      child: ListenableBuilder(
-        listenable: widget.viewModel,
-        builder: (context, _) {
-          final vm = widget.viewModel;
-          if (vm.isLoading && vm.todayStatus == null) {
-            return const LoadingView(message: 'Memuat data kehadiran...');
-          }
+      userName: profile?.name ?? HomeStrings.shellFallbackUser,
+      child: ColoredBox(
+        color: AppColors.pageBackground,
+        child: ListenableBuilder(
+          listenable: widget.viewModel,
+          builder: (context, _) {
+            final vm = widget.viewModel;
+            if (vm.isLoading && vm.todayStatus == null) {
+              return const LoadingView(message: HomeStrings.loadingAttendance);
+            }
 
-          if (vm.errorMessage != null && vm.todayStatus == null) {
-            return ErrorView(
-              message: vm.errorMessage!,
-              onRetry: () => vm.load(),
-            );
-          }
+            if (vm.errorMessage != null && vm.todayStatus == null) {
+              return ErrorView(
+                message: vm.errorMessage!,
+                onRetry: () => vm.load(),
+              );
+            }
 
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () => vm.load(preserveStatusBanner: true),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - 32,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 380),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (session.isExpiringSoon) ...[
-                              const _NoticeBanner(
-                                icon: Icons.access_time,
-                                text:
-                                    'Sesi login Anda akan berakhir kurang dari 24 jam. Silakan login ulang setelah keluar.',
-                                isWarning: true,
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            if (vm.isOffline) ...[
-                              const _NoticeBanner(
-                                icon: Icons.wifi_off_outlined,
-                                text:
-                                    'Mode luring: sebagian data mungkin belum terbaru.',
-                                isWarning: false,
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            _HomeScanButton(
-                              mode: vm.scanButtonMode,
-                              cooldownSeconds: vm.cooldownSeconds,
-                              onPressed: _openScanner,
+            final isComplete = vm.scanButtonMode == HomeScanButtonMode.complete;
+
+            return RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: () => vm.load(preserveStatusBanner: true),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: AppSizes.dialogMaxWidth,
+                          ),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.s20,
+                              vertical: AppSpacing.s16,
                             ),
-                            if (vm.showStatusCard) ...[
-                              const SizedBox(height: 14),
-                              _StatusCard(
-                                kind: vm.statusKind,
-                                message: vm.statusMessage,
-                                hint: vm.statusHint,
-                              ),
-                            ],
-                            const SizedBox(height: 14),
-                            _AttendanceTilesBox(
-                              jamMasuk: vm.jamMasuk,
-                              jamPulang: vm.jamPulang,
-                              nightShiftStartDate: vm.nightShiftStartDate,
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(AppRadii.r8),
                             ),
-                            if (vm.dailyQuote != null) ...[
-                              const SizedBox(height: 14),
-                              _DailyQuoteCard(
-                                greeting: vm.dailyQuote!.greeting,
-                                quote: vm.dailyQuote!.quote,
-                              ),
-                            ],
-                            if (showLocationCheck) ...[
-                              const SizedBox(height: 14),
-                              ArsitaButton(
-                                label: 'Uji Integritas Lokasi',
-                                variant: ArsitaButtonVariant.dismissSoft,
-                                icon: const Icon(Icons.my_location_outlined),
-                                onPressed: () =>
-                                    context.go(Routes.locationCheck),
-                              ),
-                            ],
-                          ],
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (session.isExpiringSoon) ...[
+                                  const _NoticeBanner(
+                                    icon: Icons.access_time,
+                                    text: HomeStrings.sessionExpiringBanner,
+                                    isWarning: true,
+                                  ),
+                                  const SizedBox(height: AppSpacing.s12),
+                                ],
+                                if (vm.isOffline) ...[
+                                  const _NoticeBanner(
+                                    icon: Icons.wifi_off_outlined,
+                                    text: HomeStrings.offlineNoticeBanner,
+                                    isWarning: false,
+                                  ),
+                                  const SizedBox(height: AppSpacing.s12),
+                                ],
+                                _HomeScanButton(
+                                  mode: vm.scanButtonMode,
+                                  cooldownSeconds: vm.cooldownSeconds,
+                                  onPressed: _openScanner,
+                                ),
+                                if (vm.showStatusCard) ...[
+                                  const SizedBox(height: AppSpacing.s12),
+                                  FractionallySizedBox(
+                                    widthFactor: 0.9,
+                                    child: _StatusCard(
+                                      kind: vm.statusKind,
+                                      message: vm.statusMessage,
+                                      hint: vm.statusHint,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.s10),
+                                ] else
+                                  SizedBox(
+                                    height: isComplete
+                                        ? AppSpacing.s20
+                                        : AppSpacing.s12,
+                                  ),
+                                FractionallySizedBox(
+                                  widthFactor: 0.9,
+                                  child: _AttendanceTilesBox(
+                                    jamMasuk: vm.jamMasuk,
+                                    jamPulang: vm.jamPulang,
+                                    nightShiftStartDate: vm.nightShiftStartDate,
+                                    dailyQuote: vm.dailyQuote,
+                                  ),
+                                ),
+                                if (showLocationCheck) ...[
+                                  const SizedBox(height: AppSpacing.s14),
+                                  ArsitaButton(
+                                    label: HomeStrings.locationCheckButton,
+                                    variant: ArsitaButtonVariant.dismissSoft,
+                                    icon: const Icon(
+                                      Icons.my_location_outlined,
+                                    ),
+                                    onPressed: () =>
+                                        context.go(Routes.locationCheck),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          );
-        },
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -207,20 +233,13 @@ class _NoticeBanner extends StatelessWidget {
     return ArsitaCard(
       backgroundColor: bg,
       borderColor: border,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       child: Row(
         children: [
-          Icon(icon, color: fg, size: 20),
-          const SizedBox(width: 10),
+          Icon(icon, color: fg, size: AppSizes.toastIcon),
+          const SizedBox(width: AppSpacing.s10),
           Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: fg,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: Text(text, style: AppText.caption.copyWith(color: fg)),
           ),
         ],
       ),
@@ -239,45 +258,78 @@ class _HomeScanButton extends StatelessWidget {
   final int cooldownSeconds;
   final VoidCallback onPressed;
 
+  static const double _ctaHeight = AppSizes.minTouchTarget + AppSpacing.s8;
+  static const double _completeMinWidth = AppSizes.minTouchTarget * 4;
+
   @override
   Widget build(BuildContext context) {
+    final ext =
+        Theme.of(context).extension<ArsitaTheme>() ?? ArsitaTheme.standard;
+
     switch (mode) {
       case HomeScanButtonMode.ready:
-        return ArsitaButton(
-          label: 'Mulai Scan',
-          height: 56,
-          borderRadius: 18,
-          flatColor: AppColors.scanStartGreen,
-          icon: const Icon(Icons.qr_code_scanner),
-          onPressed: onPressed,
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadii.r18),
+              boxShadow: ext.buttonShadow,
+            ),
+            child: ArsitaButton(
+              label: HomeStrings.startScan,
+              height: _ctaHeight,
+              borderRadius: AppRadii.r18,
+              flatColor: AppColors.scanStartGreen,
+              icon: const FaIcon(FontAwesomeIcons.qrcode),
+              onPressed: onPressed,
+            ),
+          ),
         );
       case HomeScanButtonMode.retry:
-        return ArsitaButton(
-          label: 'Scan Lagi',
-          height: 56,
-          borderRadius: 18,
-          variant: ArsitaButtonVariant.success,
-          icon: const Icon(Icons.refresh),
-          onPressed: onPressed,
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadii.r18),
+              boxShadow: ext.buttonShadow,
+            ),
+            child: ArsitaButton(
+              label: HomeStrings.retryScan,
+              height: _ctaHeight,
+              borderRadius: AppRadii.r18,
+              variant: ArsitaButtonVariant.success,
+              icon: const FaIcon(FontAwesomeIcons.rotateRight),
+              onPressed: onPressed,
+            ),
+          ),
         );
       case HomeScanButtonMode.cooldown:
-        return ArsitaButton(
-          label: 'Scan Lagi ($cooldownSeconds dtk)',
-          height: 56,
-          borderRadius: 18,
-          flatColor: AppColors.disabledGrey,
-          icon: const Icon(Icons.hourglass_bottom),
-          onPressed: null,
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s12),
+          child: ArsitaButton(
+            label: HomeStrings.cooldownScan(cooldownSeconds),
+            height: _ctaHeight,
+            borderRadius: AppRadii.r18,
+            flatColor: AppColors.disabledGrey,
+            icon: const FaIcon(FontAwesomeIcons.clock),
+            onPressed: null,
+          ),
         );
       case HomeScanButtonMode.complete:
-        return const ArsitaButton(
-          label: 'Presensi Lengkap',
-          height: 48,
-          borderRadius: 999,
-          flatColor: AppColors.disabledGrey,
-          fullWidth: false,
-          icon: Icon(Icons.check_circle_outline),
-          onPressed: null,
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.s18),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: _completeMinWidth),
+            child: const ArsitaButton(
+              label: HomeStrings.completeScan,
+              height: AppSizes.minTouchTarget,
+              borderRadius: AppRadii.pill,
+              flatColor: AppColors.disabledGrey,
+              fullWidth: false,
+              icon: FaIcon(FontAwesomeIcons.circleCheck),
+              onPressed: null,
+            ),
+          ),
         );
     }
   }
@@ -296,67 +348,132 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ext =
+        Theme.of(context).extension<ArsitaTheme>() ?? ArsitaTheme.standard;
     final isAmber = kind == HomeStatusKind.locationError;
-    final (IconData iconData, Color tileColor) = switch (kind) {
-      HomeStatusKind.idle => (Icons.qr_code_2, AppColors.primary),
+    final isSuccess = kind == HomeStatusKind.success;
+
+    final (IconData iconData, LinearGradient iconGradient) = switch (kind) {
+      HomeStatusKind.idle => (
+        FontAwesomeIcons.qrcode,
+        AppColors.primaryGradient,
+      ),
+      HomeStatusKind.processing => (
+        FontAwesomeIcons.spinner,
+        const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.processingStart, AppColors.processingEnd],
+        ),
+      ),
       HomeStatusKind.success => (
-        Icons.check_circle_outline,
-        AppColors.successStart,
+        FontAwesomeIcons.circleCheck,
+        AppColors.successGradient,
       ),
       HomeStatusKind.locationError => (
-        Icons.location_off_outlined,
-        AppColors.amberText,
+        FontAwesomeIcons.locationDot,
+        AppColors.warningGradient,
       ),
       HomeStatusKind.deviceError => (
-        Icons.phone_android_outlined,
-        AppColors.destructiveStart,
+        FontAwesomeIcons.mobileScreen,
+        const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.errorIconStart, AppColors.errorIconEnd],
+        ),
       ),
       HomeStatusKind.otherError => (
-        Icons.error_outline,
-        AppColors.destructiveStart,
+        FontAwesomeIcons.circleExclamation,
+        const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.errorIconStart, AppColors.errorIconEnd],
+        ),
       ),
       HomeStatusKind.stopped => (
-        Icons.stop_circle_outlined,
-        AppColors.mutedWarm,
+        FontAwesomeIcons.circleStop,
+        const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.stoppedStart, AppColors.stoppedEnd],
+        ),
       ),
-      HomeStatusKind.cooldown => (Icons.schedule, AppColors.warningStart),
+      HomeStatusKind.cooldown => (
+        FontAwesomeIcons.clock,
+        AppColors.primaryGradient,
+      ),
     };
 
+    final LinearGradient cardGradient;
+    final Color borderColor;
+    if (isAmber) {
+      cardGradient = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.locationErrorStart, AppColors.locationErrorEnd],
+      );
+      borderColor = AppColors.warningStart.withValues(alpha: 0.20);
+    } else if (isSuccess) {
+      cardGradient = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.statusSuccessStart, AppColors.masukTileBg],
+      );
+      borderColor = AppColors.successEnd.withValues(alpha: 0.20);
+    } else {
+      cardGradient = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.white, AppColors.surfaceCardEnd],
+      );
+      borderColor = AppColors.hairline;
+    }
+
     return ArsitaCard(
-      backgroundColor: isAmber ? AppColors.amberCardBg : null,
-      borderColor: isAmber ? AppColors.warningEnd : AppColors.softBorder,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      gradient: cardGradient,
+      borderColor: borderColor,
+      radius: AppRadii.r18,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s14,
+        vertical: AppSpacing.s12,
+      ),
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: AppSizes.statusIcon,
+            height: AppSizes.statusIcon,
             decoration: BoxDecoration(
-              color: tileColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
+              gradient: iconGradient,
+              borderRadius: BorderRadius.circular(AppRadii.r14),
+              boxShadow: ext.cardShadow,
             ),
-            child: Icon(iconData, color: tileColor, size: 24),
+            child: Center(
+              child: FaIcon(
+                iconData,
+                color: AppColors.white,
+                size: AppSizes.navIcon,
+              ),
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   message,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                  style: AppText.bodyStrong.copyWith(
                     color: isAmber ? AppColors.amberText : AppColors.bodyInk,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.s2),
                 Text(
                   hint,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: isAmber ? AppColors.amberText : AppColors.mutedText,
+                  style: AppText.caption.copyWith(
+                    color: isAmber
+                        ? AppColors.locationErrorHint
+                        : AppColors.mutedText,
+                    fontWeight: isAmber ? FontWeight.w800 : FontWeight.w700,
                   ),
                 ),
               ],
@@ -373,16 +490,25 @@ class _AttendanceTilesBox extends StatelessWidget {
     required this.jamMasuk,
     required this.jamPulang,
     this.nightShiftStartDate,
+    this.dailyQuote,
   });
 
   final String? jamMasuk;
   final String? jamPulang;
   final String? nightShiftStartDate;
+  final DailyQuoteEntry? dailyQuote;
 
   @override
   Widget build(BuildContext context) {
     return ArsitaCard(
-      padding: const EdgeInsets.all(13),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [AppColors.white, AppColors.infoBoxEnd],
+      ),
+      borderColor: AppColors.hairline,
+      radius: AppRadii.r18,
+      padding: const EdgeInsets.all(AppSpacing.s14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -390,18 +516,18 @@ class _AttendanceTilesBox extends StatelessWidget {
             children: [
               Expanded(
                 child: InfoTile(
-                  label: 'Jam Masuk',
-                  value: jamMasuk ?? 'Belum presensi',
+                  label: HomeStrings.jamMasukLabel,
+                  value: jamMasuk ?? HomeStrings.notCheckedIn,
                   icon: const FaIcon(FontAwesomeIcons.rightToBracket),
                   iconColor: AppColors.successStart,
                   iconBackground: AppColors.masukTileBg,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 child: InfoTile(
-                  label: 'Jam Pulang',
-                  value: jamPulang ?? 'Belum presensi',
+                  label: HomeStrings.jamPulangLabel,
+                  value: jamPulang ?? HomeStrings.notCheckedIn,
                   icon: const FaIcon(FontAwesomeIcons.rightFromBracket),
                   iconColor: AppColors.incompleteStart,
                   iconBackground: AppColors.pulangTileBg,
@@ -410,23 +536,17 @@ class _AttendanceTilesBox extends StatelessWidget {
             ],
           ),
           if (nightShiftStartDate != null) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.softFill,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Shift malam dari $nightShiftStartDate',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryDark,
-                ),
-              ),
+            const SizedBox(height: AppSpacing.s6),
+            Text(
+              HomeStrings.nightShiftFrom(nightShiftStartDate!),
+              textAlign: TextAlign.center,
+              style: AppText.caption.copyWith(color: AppColors.loginSubtitle),
             ),
+          ],
+          if (dailyQuote != null) ...[
+            const SizedBox(height: AppSpacing.s12),
+            _DailyQuoteCard(entry: dailyQuote!),
+            const SizedBox(height: AppSpacing.s4),
           ],
         ],
       ),
@@ -435,10 +555,18 @@ class _AttendanceTilesBox extends StatelessWidget {
 }
 
 class _DailyQuoteCard extends StatelessWidget {
-  const _DailyQuoteCard({required this.greeting, required this.quote});
+  const _DailyQuoteCard({required this.entry});
 
-  final String greeting;
-  final String quote;
+  final DailyQuoteEntry entry;
+
+  IconData _periodIcon(GreetingPeriod period) {
+    return switch (period) {
+      GreetingPeriod.morning => Icons.wb_twilight,
+      GreetingPeriod.noon => Icons.wb_sunny_outlined,
+      GreetingPeriod.afternoon => Icons.wb_cloudy_outlined,
+      GreetingPeriod.night => Icons.nights_stay_outlined,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -448,27 +576,56 @@ class _DailyQuoteCard extends StatelessWidget {
     return ArsitaCard(
       gradient: ext.quoteGradient,
       borderColor: AppColors.quoteBorder,
-      radius: 19,
-      padding: const EdgeInsets.all(15),
+      radius: AppRadii.r18,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s14,
+        vertical: AppSpacing.s14,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            greeting,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              color: AppColors.primaryDark,
-            ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.s6,
+            children: [
+              Text(
+                entry.greeting,
+                textAlign: TextAlign.center,
+                style: AppText.greeting.copyWith(color: AppColors.primaryDark),
+              ),
+              Icon(
+                _periodIcon(entry.period),
+                size: AppSizes.buttonIcon,
+                color: AppColors.accentEnd,
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            '"$quote"',
-            style: const TextStyle(
-              fontSize: 13,
-              fontStyle: FontStyle.italic,
-              color: AppColors.quoteText,
+          const SizedBox(height: AppSpacing.s8),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${HomeStrings.openQuoteMark} ',
+                  style: AppText.title.copyWith(
+                    color: AppColors.quoteMark,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                TextSpan(
+                  text: entry.quote,
+                  style: AppText.quote.copyWith(color: AppColors.quoteText),
+                ),
+                TextSpan(
+                  text: ' ${HomeStrings.closeQuoteMark}',
+                  style: AppText.title.copyWith(
+                    color: AppColors.quoteMark,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       ),

@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/app_foreground_notifier.dart';
+import '../../data/services/scan_feedback_service.dart';
 import '../../ui/home/view_models/home_viewmodel.dart';
 import '../../ui/home/widgets/home_screen.dart';
 import '../../ui/location_check/view_models/location_check_viewmodel.dart';
@@ -14,6 +16,14 @@ import '../../ui/scan/widgets/mobile_scanner_preview.dart';
 import '../../ui/scan/widgets/scan_screen.dart';
 import '../route_helpers.dart';
 import '../routes.dart';
+
+T? _readOptional<T>(BuildContext context) {
+  try {
+    return Provider.of<T>(context, listen: false);
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
 
 /// The two pages of the location integrity gate. Owner: the Home and scan
 /// track. The router redirect in `router.dart` forces one of them while the
@@ -79,6 +89,9 @@ GoRoute homeRoute({
           viewModel: vm,
           previewBuilder: ctx.read<QrScannerPreviewBuilder>(),
           foregroundNotifier: ctx.read<AppForegroundNotifier>(),
+          feedbackService:
+              _readOptional<ScanFeedbackService>(ctx) ??
+              MethodChannelScanFeedbackService(),
         ),
       ),
     ),

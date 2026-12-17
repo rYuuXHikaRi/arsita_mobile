@@ -1,4 +1,6 @@
 import 'package:arsita_mobile/domain/models/attendance.dart';
+import 'package:arsita_mobile/ui/home/daily_quotes.dart';
+import 'package:arsita_mobile/ui/home/home_strings.dart';
 import 'package:arsita_mobile/ui/home/view_models/home_viewmodel.dart';
 import 'package:arsita_mobile/ui/scan/view_models/scan_viewmodel.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
@@ -169,5 +171,99 @@ void main() {
         expect(vm.cooldownSeconds, 20);
       },
     );
+  });
+
+  group('DailyQuotes', () {
+    test('picks greeting by WIB hour (04-11, 11-15, 15-18, 18-04)', () {
+      expect(
+        DailyQuotes.forContext(
+          nowInstant: WibTime.parse('2026-12-14T08:00:00'),
+          userName: 'Siti',
+          shiftNumber: 1,
+          checkedOut: false,
+        ).greeting,
+        'Selamat pagi, Siti',
+      );
+      expect(
+        DailyQuotes.forContext(
+          nowInstant: WibTime.parse('2026-12-14T12:00:00'),
+          userName: 'Siti',
+          shiftNumber: 1,
+          checkedOut: false,
+        ).greeting,
+        'Selamat siang, Siti',
+      );
+      expect(
+        DailyQuotes.forContext(
+          nowInstant: WibTime.parse('2026-12-14T16:00:00'),
+          userName: 'Siti',
+          shiftNumber: 2,
+          checkedOut: false,
+        ).greeting,
+        'Selamat sore, Siti',
+      );
+      expect(
+        DailyQuotes.forContext(
+          nowInstant: WibTime.parse('2026-12-14T22:00:00'),
+          userName: 'Siti',
+          shiftNumber: 3,
+          checkedOut: false,
+        ).greeting,
+        'Selamat malam, Siti',
+      );
+    });
+
+    test('resolves shift from shiftNames map, then check-in time fallback', () {
+      expect(HomeStrings.shiftNames, {1: 'Pagi', 2: 'Sore', 3: 'Malam'});
+      expect(
+        DailyQuotes.resolveShiftKey(
+          nowInstant: WibTime.parse('2026-12-14T15:00:00'),
+          shiftNumber: 2,
+        ),
+        'sore',
+      );
+      expect(
+        DailyQuotes.resolveShiftKey(
+          nowInstant: WibTime.parse('2026-12-14T16:00:00'),
+          shiftNumber: null,
+          checkInTime: WibTime.parse('2026-12-14T07:20:00'),
+        ),
+        'pagi',
+      );
+      expect(
+        DailyQuotes.resolveShiftKey(
+          nowInstant: WibTime.parse('2026-12-14T20:00:00'),
+          shiftNumber: null,
+          checkInTime: WibTime.parse('2026-12-14T14:25:00'),
+        ),
+        'sore',
+      );
+      expect(
+        DailyQuotes.resolveShiftKey(
+          nowInstant: WibTime.parse('2026-12-14T23:00:00'),
+          shiftNumber: null,
+          checkInTime: WibTime.parse('2026-12-14T21:15:00'),
+        ),
+        'malam',
+      );
+    });
+
+    test('detects late check-in and supports national holiday quote pool', () {
+      expect(
+        DailyQuotes.isLateCheckIn(
+          checkInTime: WibTime.parse('2026-12-14T07:45:00'),
+          scheduledStart: WibTime.parse('2026-12-14T07:30:00'),
+        ),
+        isTrue,
+      );
+      final holidayEntry = DailyQuotes.forContext(
+        nowInstant: WibTime.parse('2026-12-25T08:00:00'),
+        userName: 'Budi',
+        shiftNumber: 1,
+        checkedOut: false,
+        isHoliday: true,
+      );
+      expect(holidayEntry.quote, isIn(DailyQuotes.holidayMasukQuotes));
+    });
   });
 }
