@@ -8,23 +8,32 @@ import 'package:provider/provider.dart';
 import '../../routing/routes.dart';
 import '../../utils/wib_time.dart';
 import '../core/themes/app_colors.dart';
+import '../core/themes/app_motion.dart';
+import '../core/themes/app_radii.dart';
+import '../core/themes/app_sizes.dart';
+import '../core/themes/app_spacing.dart';
+import '../core/themes/app_text.dart';
+import '../core/themes/app_theme.dart';
+import 'shell_strings.dart';
 
 /// Shared application shell wrapping [child] with the ARSITA header and 5-item bottom navigation.
 class ArsitaShell extends StatelessWidget {
-  const ArsitaShell({super.key, required this.child, this.userName = 'User'});
+  const ArsitaShell({
+    super.key,
+    required this.child,
+    this.userName = ShellStrings.fallbackUserName,
+  });
 
   final Widget child;
   final String userName;
 
   @override
   Widget build(BuildContext context) {
-    final serverClock = context.watch<ServerClock>();
-
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       body: Column(
         children: [
-          _ShellHeader(userName: userName, serverClock: serverClock),
+          _ShellHeader(userName: userName),
           Expanded(child: child),
           const _ShellBottomNav(),
         ],
@@ -34,16 +43,20 @@ class ArsitaShell extends StatelessWidget {
 }
 
 class _ShellHeader extends StatefulWidget {
-  const _ShellHeader({required this.userName, required this.serverClock});
+  const _ShellHeader({required this.userName});
 
   final String userName;
-  final ServerClock serverClock;
 
   @override
   State<_ShellHeader> createState() => _ShellHeaderState();
 }
 
 class _ShellHeaderState extends State<_ShellHeader> {
+  static final RegExp _leadingPersonEmoji = RegExp(
+    r'^\s*\u{1F464}(?:\uFE0F)?\s*',
+    unicode: true,
+  );
+
   Timer? _ticker;
 
   @override
@@ -62,142 +75,156 @@ class _ShellHeaderState extends State<_ShellHeader> {
     super.dispose();
   }
 
+  String _sanitizeUserName(String raw) {
+    // web scan.html:14529-14541 `rapikanHeaderUser()`
+    final cleaned = raw.replaceFirst(_leadingPersonEmoji, '').trim();
+    return cleaned.isEmpty ? ShellStrings.fallbackUserName : cleaned;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final nowInstant = widget.serverClock.now();
-    final formattedClock = WibTime.formatHeaderDateTime(nowInstant);
-    final displayName = widget.userName.trim().isEmpty
-        ? 'User'
-        : widget.userName.trim();
+    final serverClock = context.watch<ServerClock>();
+    final ext =
+        Theme.of(context).extension<ArsitaTheme>() ?? ArsitaTheme.standard;
+    final formattedClock = WibTime.formatHeaderDateTime(serverClock.now());
+    final displayName = _sanitizeUserName(widget.userName);
 
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         color: AppColors.headerNavBase,
-        image: DecorationImage(
+        image: const DecorationImage(
           image: AssetImage('assets/images/bg-arsita.jpg'),
           fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
           colorFilter: ColorFilter.mode(
             AppColors.headerNavBase,
             BlendMode.multiply,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: ext.headerShadow,
       ),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surfaceCream, width: 2),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primaryDark,
-                    border: Border.all(color: AppColors.avatarBorder, width: 2),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.headerHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s10,
+              vertical: AppSpacing.s6,
+            ),
+            child: Row(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints.tightFor(
+                    width: AppSizes.avatar,
+                    height: AppSizes.avatar,
                   ),
-                  child: const Center(
-                    child: FaIcon(
-                      FontAwesomeIcons.user,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w900,
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.s2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.surfaceCream,
+                        width: 2,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.headerAvatarBg,
+                        border: Border.all(
+                          color: AppColors.avatarBorder,
+                          width: 2,
+                        ),
+                      ),
+                      child: const Center(
+                        child: FaIcon(
+                          FontAwesomeIcons.user,
+                          color: AppColors.white,
+                          size: AppSizes.headerAvatarIcon,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.heading.copyWith(
+                          color: AppColors.white,
+                          letterSpacing: 0.05,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.s4),
+                      // web scan.html:8147-8151 `.header-meta-line` includes WIB badge inside pill.
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.s6,
+                          vertical: AppSpacing.s2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.headerMetaBg,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          border: Border.all(color: AppColors.onDarkBorder),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FaIcon(
+                              FontAwesomeIcons.clock,
+                              color: AppColors.white.withValues(alpha: 0.86),
+                              size: AppText.captionSize,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const FaIcon(
-                                  FontAwesomeIcons.clock,
-                                  color: Colors.white,
-                                  size: 11,
-                                ),
-                                const SizedBox(width: 5),
-                                Flexible(
-                                  child: Text(
-                                    formattedClock,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                            const SizedBox(width: AppSpacing.s4),
+                            Flexible(
+                              child: Text(
+                                formattedClock,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.caption.copyWith(
+                                  color: AppColors.white.withValues(
+                                    alpha: 0.94,
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            'WIB',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
+                            const SizedBox(width: AppSpacing.s4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.s4,
+                                vertical: AppSpacing.s2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.onDarkFill,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.pill,
+                                ),
+                              ),
+                              child: Text(
+                                ShellStrings.wibBadge,
+                                style: AppText.caption.copyWith(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.0,
+                                  letterSpacing: 0.35,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -219,27 +246,27 @@ class _NavItemSpec {
 
 const List<_NavItemSpec> _navItems = [
   _NavItemSpec(
-    label: 'Riwayat',
+    label: ShellStrings.navRiwayat,
     icon: FontAwesomeIcons.calendarDays,
     route: Routes.riwayat,
   ),
   _NavItemSpec(
-    label: 'Jadwal',
+    label: ShellStrings.navJadwal,
     icon: FontAwesomeIcons.calendarCheck,
     route: Routes.jadwal,
   ),
   _NavItemSpec(
-    label: 'Akun',
+    label: ShellStrings.navAkun,
     icon: FontAwesomeIcons.circleUser,
     route: Routes.akun,
   ),
   _NavItemSpec(
-    label: 'Pengajuan',
+    label: ShellStrings.navPengajuan,
     icon: FontAwesomeIcons.filePen,
     route: Routes.pengajuan,
   ),
   _NavItemSpec(
-    label: 'Slip Gaji',
+    label: ShellStrings.navSlipGaji,
     icon: FontAwesomeIcons.fileInvoiceDollar,
     route: Routes.slipGaji,
   ),
@@ -250,11 +277,14 @@ class _ShellBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
+    final ext =
+        Theme.of(context).extension<ArsitaTheme>() ?? ArsitaTheme.standard;
+    final currentLocation = GoRouter.maybeOf(context)?.state.matchedLocation;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
         color: AppColors.headerNavBase,
-        image: DecorationImage(
+        image: const DecorationImage(
           image: AssetImage('assets/images/bg-arsita.jpg'),
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
@@ -262,14 +292,29 @@ class _ShellBottomNav extends StatelessWidget {
             BlendMode.multiply,
           ),
         ),
-        border: Border(top: BorderSide(color: AppColors.navDivider, width: 1)),
+        border: const Border(
+          top: BorderSide(color: AppColors.navDivider, width: 1),
+        ),
+        boxShadow: ext.bottomNavShadow,
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: _navItems
-              .map((item) => Expanded(child: _NavButton(item: item)))
-              .toList(),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.bottomNavHeight,
+          ),
+          child: Row(
+            children: _navItems
+                .map(
+                  (item) => Expanded(
+                    child: _NavButton(
+                      item: item,
+                      isActive: currentLocation == item.route,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
         ),
       ),
     );
@@ -277,9 +322,10 @@ class _ShellBottomNav extends StatelessWidget {
 }
 
 class _NavButton extends StatefulWidget {
-  const _NavButton({required this.item});
+  const _NavButton({required this.item, required this.isActive});
 
   final _NavItemSpec item;
+  final bool isActive;
 
   @override
   State<_NavButton> createState() => _NavButtonState();
@@ -292,39 +338,51 @@ class _NavButtonState extends State<_NavButton> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      selected: widget.isActive,
       label: widget.item.label,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () => context.go(widget.item.route),
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedScale(
-          scale: _pressed ? 0.95 : 1.0,
-          duration: const Duration(milliseconds: 80),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  FaIcon(widget.item.icon, color: Colors.white, size: 18),
-                  const SizedBox(height: 3),
-                  Text(
-                    widget.item.label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
+      onTap: () => context.go(widget.item.route),
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: () => context.go(widget.item.route),
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedScale(
+            scale: _pressed ? 0.95 : 1.0,
+            duration: AppMotion.of(context, AppMotion.quick),
+            curve: AppMotion.curve,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.bottomNavHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s2,
+                  vertical: AppSpacing.s6,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FaIcon(
+                      widget.item.icon,
+                      color: AppColors.white,
+                      size: AppSizes.navIcon,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.s2),
+                    Text(
+                      widget.item.label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.white,
+                        height: 1.1,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

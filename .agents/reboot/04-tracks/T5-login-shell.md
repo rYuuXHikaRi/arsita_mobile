@@ -29,22 +29,22 @@ change request.
 
 ## Tasks
 
-- [ ] T5.1 Fill `02-audit/login.md` and `shell.md`.
-- [ ] T5.2 Login parity: badge, title and subtitle, 6 PIN dots, keypad (real buttons with semantics, 48 dp
+- [x] T5.1 Fill `02-audit/login.md` and `shell.md`.
+- [x] T5.2 Login parity: badge, title and subtitle, 6 PIN dots, keypad (real buttons with semantics, 48 dp
       targets), error card text per code (`INVALID_PIN`, `PIN_LIMIT` countdown, `DEVICE_MISMATCH`), loading
       state. No platform-gate screen (`ui-design.md`).
-- [ ] T5.3 Header parity: size, gradient, avatar circle (icon only: no photo API), name from the profile,
+- [x] T5.3 Header parity: size, gradient, avatar circle (icon only: no photo API), name from the profile,
       date and time in WIB from `ServerClock` (format as the web: day, date, month, year, `HH:MM:SS`), WIB
       badge. Update once per second without rebuilding the whole shell.
-- [ ] T5.4 Bottom navigation parity: five items, order and icons as the web, active state, press feedback,
+- [x] T5.4 Bottom navigation parity: five items, order and icons as the web, active state, press feedback,
       48 dp targets, safe-area handling. Each item opens its route (Riwayat, Jadwal, Akun, Pengajuan,
       Slip Gaji). Route targets are owned by T2–T4; until they land the placeholder still opens.
-- [ ] T5.5 Session UX: restoring screen text and state, expiry reminder, offline notice position (these are
+- [x] T5.5 Session UX: restoring screen text and state, expiry reminder, offline notice position (these are
       already built; compare with the web and fix gaps only).
-- [ ] T5.6 Migrate `lib/ui/login`, `lib/ui/shell`, `lib/app.dart` to tokens and strings.
-- [ ] T5.7 Tests: login view model and screen, shell header time with a fake clock, nav item taps and
+- [x] T5.6 Migrate `lib/ui/login`, `lib/ui/shell`, `lib/app.dart` to tokens and strings.
+- [x] T5.7 Tests: login view model and screen, shell header time with a fake clock, nav item taps and
       semantics, small-screen tests (320x568 and 360x640 at 1.3). Existing session and router tests unchanged.
-- [ ] T5.8 `06-reports/T5-report.md`.
+- [x] T5.8 `06-reports/T5-report.md`.
 
 ## Out of scope
 

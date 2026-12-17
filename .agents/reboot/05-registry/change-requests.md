@@ -54,8 +54,23 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Wanted change (done): 18 new `ApiErrorCode` constants and their Indonesian sentences, `READ_ONLY` now has its own
   sentence. **Every new sentence is "pending approval" by the human**; the two photo sentences come from `js/account.js:563`
   and `:630`. Test `error_messages_test.dart` covers all codes.
-- Workaround meanwhile: none needed.
+- Workaround meanwhile: none needed. Nothing was changed in other tracks' files.
 - Status: done (uncommitted); wording open for the human
+
+### CR-T5-1: Login and shell tokens missing from the frozen kit
+- Track: T5   Date: 2026-12-17
+- Need: `index.html` and `scan.html` define exact login and shell values that are not yet in `AppColors`, `AppText`,
+  `AppRadii`, `AppSpacing`, `AppSizes`, or `ArsitaTheme` (`border-radius: 30px`, `padding: 22px`, logo `100px`, card max
+  width `366px`, loader `30px`, header avatar icon `12px`, badge `36px/700` `letter-spacing: 2.5px`, prompt `16px/700`,
+  login/header translucent colours and header/bottom-nav shadows).
+- Evidence: `02-audit/login.md` rows L-02, L-03, L-04, L-06, L-08, L-11; `02-audit/shell.md` rows S-02, S-03, S-05, S-06
+- Wanted change: add `AppRadii.r30`; `AppSpacing.s22`; `AppSizes.loginLogo` (`100`), `loginCardMaxWidth` (`366`),
+  `loginLoader` (`30`), `headerAvatarIcon` (`12`); `AppText.loginBadge` (`36/w700`, `letterSpacing: 2.5`),
+  `loginPrompt` (`16/w700`); `AppColors.loginScrim`, `loginCardBg`, `loginCardBorder`, `headerMetaBg`,
+  `headerAvatarBg`; `ArsitaTheme.headerShadow`, `bottomNavShadow`. All additive, each with a web citation.
+- Workaround meanwhile: `lib/ui/login/widgets/login_screen.dart` and `lib/ui/shell/arsita_shell.dart` used closest
+  existing kit tokens marked `TODO(kit-request CR-T5-1)`; swapped to `kit-v1.1` tokens in follow-up.
+- Status: done (kit-v1.1)
 
 
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
