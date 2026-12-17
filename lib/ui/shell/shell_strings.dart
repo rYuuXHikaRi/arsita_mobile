@@ -20,7 +20,4 @@ abstract final class ShellStrings {
 
   /// web scan.html:8838 "<span>Slip Gaji</span>"
   static const String navSlipGaji = 'Slip Gaji';
-
-  /// Temporary placeholder label until T2-T4 replace all overlay targets.
-  static const String placeholderMessage = 'Segera hadir';
 }

@@ -4,6 +4,7 @@ import '../../data/repositories/schedule/schedule_repository.dart';
 import '../../utils/wib_time.dart';
 import '../models/attendance.dart';
 import '../models/leave.dart';
+import '../../utils/iso_date.dart';
 
 /// Attendance status of a day that has at least one check-in session.
 enum AttendanceDayStatus {
@@ -207,7 +208,7 @@ class BuildAttendanceMonthUseCase {
 
     for (var day = 1; day <= daysInMonth; day++) {
       final date = DateTime(year, month, day);
-      final isoDate = '$monthPrefix-${day.toString().padLeft(2, '0')}';
+      final isoDate = IsoDate.of(date);
       final isToday = isoDate == todayIso;
       final isFuture = isoDate.compareTo(todayIso) > 0;
       final isSunday = date.weekday == DateTime.sunday;

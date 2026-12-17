@@ -1,0 +1,74 @@
+# Device test script (human, on a phone)
+
+Run in `~/arsita-wt/verify-main` (or the repository folder after the INT merge). Tick each line, write what you saw
+next to anything that is not exactly as described. **Compare every screen with `../Web/client_web/scan.html` open on
+the same size of screen.**
+
+Demo build (fakes, DEMO banner, no server needed). Any 6-digit PIN signs in:
+
+    tool/flutterw run -t lib/main_development.dart
+
+Real-server build (later, needs your own uncommitted `env/dev.json` with the server address):
+
+    tool/flutterw run --dart-define-from-file=env/dev.json
+
+Write results at the bottom. **Not tested yet by anyone**: Android 5.0 (API 21), a small phone, the scan sound,
+a real fake-GPS app, any real-server call.
+
+## 1. Login and session
+- [ ] Login screen: logo, "ARSITA" badge, subtitle, "Masukkan PIN", six dots, keypad. Wrong length is refused.
+- [ ] A 6-digit PIN signs in and opens Beranda.
+- [ ] Kill the app and reopen: you stay signed in (a short "restoring" state is fine).
+- [ ] Akun > Logout asks to confirm; "Ya" returns to login; "Batal" stays.
+
+## 2. Header and bottom navigation
+- [ ] Header: avatar, name, date and time with WIB badge. The clock moves every second.
+- [ ] Bottom nav order: Riwayat, Jadwal, Akun, Pengajuan, Slip Gaji. Each opens a screen and closes again.
+- [ ] Android back button closes an open overlay first, and does not exit the app.
+
+## 3. Beranda and scan (demo scan is simulated)
+- [ ] Status card, scan button, tiles box, daily quote look like the web.
+- [ ] Scan: camera preview opens, frame corners and laser move, "Kembali" works.
+- [ ] After a simulated scan the success card appears, then the home state updates (Masuk time filled).
+- [ ] A second scan within 30 seconds shows the countdown on the button.
+- [ ] **Sound and vibration (not tested yet):** success and error must sound clearly different. Test with
+      ringer on, on vibrate and on silent. Note the phone model.
+
+## 4. Riwayat and Jadwal
+- [ ] Month bar changes month; today is marked; future days are not tappable in Riwayat.
+- [ ] Legend colours match the web (incomplete day is blue). Empty cells before day 1 are dashed boxes.
+- [ ] Tap a day: detail dialog (Masuk, Pulang, status, leave or holiday note).
+- [ ] A national holiday and a joint leave day show their notes. HUT Sitanala (the web's date) shows its banner.
+- [ ] Jadwal shows the shift per day and approved leave laid over it.
+
+## 5. Pengajuan
+- [ ] Chooser: "Cuti / Izin", "Manual", "Batal".
+- [ ] Manual shows the information dialog only ("hubungi Admin SDM"), nothing is sent.
+- [ ] Cuti form: types come from the app (not typed by you); end date before start date is refused with the web's text.
+- [ ] Double tap on submit sends once. The request appears in the history with "Menunggu".
+- [ ] Detail: only a "Menunggu" request can be cancelled; cancel asks to confirm.
+
+## 6. Akun
+- [ ] Menu shows name, Edit Profil, Reset PIN, Akses SIMRS, Logout (as in the web).
+- [ ] Edit Profil: fields filled; dropdowns have choices; "Simpan Data" shows success or an honest refusal.
+- [ ] Foto Profil: the picker opens the gallery. Pick a large photo: it is shrunk under 200 KB before upload.
+      Remove photo asks to confirm. In demo mode nothing leaves the phone.
+- [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out.
+- [ ] Akses SIMRS: landing; unbuilt steps say "Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP."
+
+## 7. Slip Gaji
+- [ ] NIP is read only; month and year picker; then the PIN step with the keypad; the PIN is cleared after each try.
+- [ ] While the server is not ready the message is "Slip gaji belum tersedia".
+- [ ] After a successful request: "Permintaan slip gaji periode ... berhasil, tetapi pratinjau PDF belum tersedia."
+
+## 8. Hard cases
+- [ ] Airplane mode: every screen shows an honest message, no crash, no endless spinner.
+- [ ] Fake GPS app on (developer option "mock location"): the app moves to the blocked screen and says why.
+- [ ] Text size set to the largest in Android settings: nothing is cut off on Beranda, Riwayat and the dialogs.
+- [ ] Small phone (320 x 568 or similar) if you have one.
+- [ ] Rotate the phone: nothing breaks (the app may stay portrait).
+
+## Results
+Phone model, Android version, build used, date:
+
+Differences from the web (screen, what you saw, what the web does):
