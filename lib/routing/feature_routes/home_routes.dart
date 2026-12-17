@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/app_foreground_notifier.dart';
+import '../../data/repositories/holiday/holiday_repository.dart';
 import '../../data/services/scan_feedback_service.dart';
+import '../../ui/home/view_models/holiday_day_lookup.dart';
 import '../../ui/home/view_models/home_viewmodel.dart';
 import '../../ui/home/widgets/home_screen.dart';
 import '../../ui/location_check/view_models/location_check_viewmodel.dart';
@@ -67,12 +69,20 @@ GoRoute homeRoute({
   path: Routes.home,
   builder: (context, state) => RouteViewModelHost<HomeViewModel>(
     key: state.pageKey,
-    create: (ctx) => HomeViewModel(
-      attendanceRepository: ctx.read(),
-      profileRepository: ctx.read(),
-      sessionRepository: ctx.read(),
-      serverClock: ctx.read(),
-    ),
+    create: (ctx) {
+      // Holiday quotes need the Riwayat and Jadwal track's repository. Without
+      // it (a test with fewer providers) the day is never a holiday.
+      final holidays = _readOptional<HolidayRepository>(ctx);
+      return HomeViewModel(
+        attendanceRepository: ctx.read(),
+        profileRepository: ctx.read(),
+        sessionRepository: ctx.read(),
+        serverClock: ctx.read(),
+        isHolidayLookup: holidays == null
+            ? null
+            : HolidayDayLookup(holidays).contains,
+      );
+    },
     builder: (_, vm) => HomeScreen(viewModel: vm),
   ),
   routes: [

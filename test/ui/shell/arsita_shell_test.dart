@@ -4,13 +4,17 @@ import 'package:arsita_mobile/app.dart';
 import 'package:arsita_mobile/config/app_foreground_notifier.dart';
 import 'package:arsita_mobile/config/dependencies.dart';
 import 'package:arsita_mobile/data/repositories/attendance/attendance_repository.dart';
+import 'package:arsita_mobile/data/repositories/holiday/holiday_repository.dart';
 import 'package:arsita_mobile/data/repositories/integrity/integrity_repository.dart';
+import 'package:arsita_mobile/data/repositories/leave/leave_repository.dart';
 import 'package:arsita_mobile/data/repositories/location/location_repository.dart';
 import 'package:arsita_mobile/data/repositories/profile/profile_repository.dart';
+import 'package:arsita_mobile/data/repositories/schedule/schedule_repository.dart';
 import 'package:arsita_mobile/data/repositories/session/session_repository.dart';
 import 'package:arsita_mobile/domain/models/device_signals.dart';
 import 'package:arsita_mobile/domain/models/location_fix.dart';
 import 'package:arsita_mobile/domain/models/location_verdict.dart';
+import 'package:arsita_mobile/domain/use_cases/build_attendance_month_use_case.dart';
 import 'package:arsita_mobile/domain/use_cases/check_location_use_case.dart';
 import 'package:arsita_mobile/domain/use_cases/verify_integrity_use_case.dart';
 import 'package:arsita_mobile/routing/router.dart';
@@ -27,8 +31,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import '../../../testing/fakes/fake_attendance_repository.dart';
+import '../../../testing/fakes/fake_holiday_repository.dart';
+import '../../../testing/fakes/fake_leave_repository.dart';
 import '../../../testing/fakes/fake_location_repository.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
+import '../../../testing/fakes/fake_schedule_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
 
 Widget _buildShellApp({
@@ -57,6 +64,14 @@ Widget _buildShellApp({
         create: (_) => FakeProfileRepository(),
       ),
       Provider<AttendanceRepository>(create: (_) => FakeAttendanceRepository()),
+      Provider<LeaveRepository>(create: (_) => FakeLeaveRepository()),
+      // Fakes, not the asset-backed holiday repository: real file IO would make
+      // pumpAndSettle flaky.
+      Provider<ScheduleRepository>(create: (_) => FakeScheduleRepository()),
+      Provider<HolidayRepository>(create: (_) => FakeHolidayRepository()),
+      Provider<BuildAttendanceMonthUseCase>(
+        create: (_) => const BuildAttendanceMonthUseCase(),
+      ),
       ChangeNotifierProvider<IntegrityRepository>.value(value: integrityRepo),
       Provider<LocationRepository>(create: (_) => FakeLocationRepository()),
       Provider<CheckLocationUseCase>(
@@ -204,8 +219,8 @@ void main() {
       await tester.pumpAndSettle();
 
       const items = [
-        ('Riwayat', 'Riwayat Presensi', 'Segera hadir'),
-        ('Jadwal', 'Jadwal Kerja', 'Segera hadir'),
+        ('Riwayat', 'Riwayat Presensi', 'Rekap Kehadiran'),
+        ('Jadwal', 'Jadwal Kerja', 'Tidak Ada Jadwal'),
         ('Akun', 'Pengaturan Akun', 'Logout'),
         ('Pengajuan', 'Pengajuan', 'Segera hadir'),
         ('Slip Gaji', 'Slip Gaji', 'Segera hadir'),
@@ -215,12 +230,13 @@ void main() {
         await tester.tap(find.text(navLabel).last);
         await tester.pumpAndSettle();
 
+        // Jadwal Kerja is also a legend label, so the title may match twice.
         expect(
           find.descendant(
             of: find.byType(ArsitaDialog),
             matching: find.text(dialogTitle),
           ),
-          findsOneWidget,
+          findsWidgets,
         );
         expect(find.text(bodyText), findsOneWidget);
 
@@ -276,7 +292,7 @@ void main() {
 
         await tester.tap(find.text('Jadwal'));
         await tester.pumpAndSettle();
-        expect(find.text('Jadwal Kerja'), findsOneWidget);
+        expect(find.text('Jadwal Kerja'), findsWidgets);
 
         integrityRepo.reportVerdict(
           LocationVerdict.rejected(
