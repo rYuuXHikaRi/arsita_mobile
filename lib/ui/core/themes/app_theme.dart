@@ -21,6 +21,8 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
     required this.dialogShadow,
     required this.buttonShadow,
     required this.plainDialogShadow,
+    required this.headerShadow,
+    required this.bottomNavShadow,
     required this.scrimColor,
   });
 
@@ -41,6 +43,12 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
 
   /// Shadow of the plain dialog card (no brown header).
   final List<BoxShadow> plainDialogShadow;
+
+  /// Shadow under the shell header (kit-v1.1, CR-T5-1).
+  final List<BoxShadow> headerShadow;
+
+  /// Shadow above the bottom navigation bar (kit-v1.1, CR-T5-1).
+  final List<BoxShadow> bottomNavShadow;
   final Color scrimColor;
 
   static const ArsitaTheme standard = ArsitaTheme(
@@ -76,6 +84,18 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
         offset: Offset(0, 18),
       ),
     ],
+    headerShadow: [
+      // web scan.html:373 "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1)"
+      BoxShadow(color: Color(0x1A000000), blurRadius: 6, offset: Offset(0, 2)),
+    ],
+    bottomNavShadow: [
+      // web scan.html:1235 "box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08)"
+      BoxShadow(
+        color: Color(0x14000000),
+        blurRadius: 10,
+        offset: Offset(0, -2),
+      ),
+    ],
     scrimColor: AppColors.scrim,
   );
 
@@ -96,6 +116,8 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
     List<BoxShadow>? dialogShadow,
     List<BoxShadow>? buttonShadow,
     List<BoxShadow>? plainDialogShadow,
+    List<BoxShadow>? headerShadow,
+    List<BoxShadow>? bottomNavShadow,
     Color? scrimColor,
   }) {
     return ArsitaTheme(
@@ -114,6 +136,8 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
       dialogShadow: dialogShadow ?? this.dialogShadow,
       buttonShadow: buttonShadow ?? this.buttonShadow,
       plainDialogShadow: plainDialogShadow ?? this.plainDialogShadow,
+      headerShadow: headerShadow ?? this.headerShadow,
+      bottomNavShadow: bottomNavShadow ?? this.bottomNavShadow,
       scrimColor: scrimColor ?? this.scrimColor,
     );
   }

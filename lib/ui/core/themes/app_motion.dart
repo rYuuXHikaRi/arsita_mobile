@@ -40,4 +40,28 @@ abstract final class AppMotion {
   static Duration of(BuildContext context, Duration duration) {
     return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
   }
+
+  /// Home scan card hides after a completed scan.
+  /// web scan.html:14114 "}, 1800);"
+  static const Duration scanCompleteHide = Duration(milliseconds: 1800);
+
+  /// Scan screen closes after a successful scan.
+  /// web scan.html:16139 "}, 1150);"
+  static const Duration scanSuccessClose = Duration(milliseconds: 1150);
+
+  /// Scan screen closes after a failed scan.
+  /// web scan.html:16244 "}, 1700);"
+  static const Duration scanErrorClose = Duration(milliseconds: 1700);
+
+  /// One sweep of the laser line.
+  /// web scan.html:6453 "animation: arsitaScanLine 2s ease-in-out infinite alternate"
+  static const Duration scanLaserSweep = Duration(milliseconds: 2000);
+
+  /// Barcode backdrop opening transition.
+  /// web scan.html:7271 "arsitaBarcodeBackdrop .92s cubic-bezier(.22, 1, .36, 1)"
+  static const Duration scanOpenTransition = Duration(milliseconds: 920);
+
+  /// Pulse of the submitting dot.
+  /// web scan.html:7794 "arsitaSubmitDot 1s ease-in-out infinite"
+  static const Duration scanFeedbackPulse = Duration(milliseconds: 1000);
 }

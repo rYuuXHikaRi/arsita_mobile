@@ -57,3 +57,21 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Workaround meanwhile: none needed.
 - Status: done (uncommitted); wording open for the human
 
+
+## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
+
+The human reviewed each open kit request one by one and accepted CR-T1-1, CR-T2-1, CR-T2-2, CR-T2-3 and CR-T5-1.
+The main session added them to the kit (additive, each token with its web line; the three login values that have no
+web equivalent are marked `UNSOURCED(kept)`). Tag `kit-v1.1`.
+
+- New in `AppColors`: holiday and Sitanala colours, `calendarGrayBorder`, `statusLeavePending*`,
+  `statusLeaveCancelled*`, `statusSuccessStart`, `loginScrim`, `loginCardBg`, `loginCardBorder`, `headerMetaBg`,
+  `headerAvatarBg`. **Changed:** `statusIncompleteBg` and `statusIncompleteText` are now blue (`#dbeafe`, `#1e40af`),
+  the web's final override (`scan.html:3751-3754`).
+- New elsewhere: `AppRadii.r30`, `AppSpacing.s22`, `AppSizes.loginLogo`, `loginCardMaxWidth`, `loginLoader`,
+  `headerAvatarIcon`, `AppText.loginBadge`, `loginPrompt`, six `AppMotion.scan*` durations,
+  `ArsitaTheme.headerShadow` and `bottomNavShadow`, and `MonthCalendarGrid.leadingBlankBuilder`.
+- Not part of the kit, done by the main session at merge time: CR-T1-2 (pass the holiday lookup into the Home view
+  model) and CR-T2-4 (update `arsita_shell_test.dart` once T2 merges).
+- Each seat swaps its `TODO(kit-request CR-...)` stand-ins for the new tokens. Instruction file:
+  `seats/KIT-V1.1.md`. Set your own CR blocks to `Status: done (kit-v1.1)` when finished.

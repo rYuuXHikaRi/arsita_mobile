@@ -46,4 +46,8 @@ abstract final class AppSpacing {
 
   /// web css/account.css:77-85 "padding: 22px 24px 19px"
   static const double s24 = 24;
+
+  /// Login card padding.
+  /// web index.html:60 "padding: 22px"
+  static const double s22 = 22;
 }

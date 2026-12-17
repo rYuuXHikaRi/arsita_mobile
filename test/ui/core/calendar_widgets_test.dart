@@ -80,6 +80,24 @@ void main() {
       expect((first - tuesday).abs(), lessThan(first - sunday));
     });
 
+    testWidgets('leadingBlankBuilder fills only the cells before day 1', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        MonthCalendarGrid<String>(
+          year: 2026,
+          month: 12,
+          dataFor: (date) => null,
+          cellBuilder: (context, date, data) => Text('${date.day}'),
+          leadingBlankBuilder: (context) =>
+              const SizedBox(key: Key('leading-blank')),
+        ),
+      );
+      // 1 December 2026 is a Tuesday, so two cells come before it.
+      expect(find.byKey(const Key('leading-blank')), findsNWidgets(2));
+    });
+
     testWidgets('tap reports the date', (tester) async {
       DateTime? tapped;
       await pumpKit(tester, _grid(onDayTap: (d) => tapped = d));

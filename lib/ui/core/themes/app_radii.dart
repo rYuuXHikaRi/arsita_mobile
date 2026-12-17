@@ -40,4 +40,8 @@ abstract final class AppRadii {
   /// Fully rounded pill or badge.
   /// web scan.html:3120 "border-radius: 999px"
   static const double pill = 999;
+
+  /// Login card corners.
+  /// web index.html:59 "border-radius: 30px"
+  static const double r30 = 30;
 }

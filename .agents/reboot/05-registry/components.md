@@ -83,3 +83,8 @@ Screen text of a feature goes in that feature's own `*_strings.dart` (the guard 
 `home_screen.dart`; `_LoginErrorCard` in `login_screen.dart`; `_AccountActionTile` in `account_overlay.dart`;
 `_ShellHeader`, `_ShellBottomNav` in `arsita_shell.dart`. Keep a widget private only if exactly one screen
 uses it and it is already composed from kit parts.
+
+## kit-v1.1 additions (2026-12-17)
+
+Tokens from CR-T1-1, CR-T2-1, CR-T2-2, CR-T5-1 (see `change-requests.md`, NOTICE-1) and one widget option:
+`MonthCalendarGrid.leadingBlankBuilder` (CR-T2-3). `StatusBadge.attendance(incomplete)` is now blue.

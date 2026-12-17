@@ -276,4 +276,20 @@ abstract final class AppText {
     fontWeight: FontWeight.w700,
     height: 1,
   );
+
+  /// "ARSITA" badge on the login card.
+  /// web index.html:156 "font-size: 36px", 155 "font-weight: 700",
+  /// 159 "letter-spacing: 2.5px"
+  static const TextStyle loginBadge = TextStyle(
+    fontSize: 36,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 2.5,
+  );
+
+  /// "Masukkan PIN" prompt on the login card.
+  /// web index.html:172 "font-size: 16px"; h3 is bold by default (700)
+  static const TextStyle loginPrompt = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+  );
 }

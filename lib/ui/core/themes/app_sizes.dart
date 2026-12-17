@@ -131,4 +131,20 @@ abstract final class AppSizes {
   /// Glyph size of an account action row.
   /// web css/account.css:194-197 "font-size: 21px"
   static const double accountActionIcon = 21;
+
+  /// Login logo, width and height.
+  /// web index.html:47 "width: 100px"
+  static const double loginLogo = 100;
+
+  /// Login card outer width: 320 + 2 x 22 padding + 2 x 1 border.
+  /// web index.html:54 "width: 320px", 60 "padding: 22px", 65 "border: 1px"
+  static const double loginCardMaxWidth = 366;
+
+  /// Login loader circle.
+  /// web index.html:121 "width: 30px"
+  static const double loginLoader = 30;
+
+  /// Person icon in the header avatar.
+  /// web scan.html:515 "font-size: 12px"
+  static const double headerAvatarIcon = 12;
 }

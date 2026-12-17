@@ -188,11 +188,13 @@ abstract final class AppColors {
   /// web scan.html:1495-1498 "color: #9a3412"
   static const Color statusLateText = Color(0xFF9A3412);
 
-  /// web scan.html:1500-1503 "background: #fee2e2"
-  static const Color statusIncompleteBg = Color(0xFFFEE2E2);
+  /// web scan.html:3751-3754 "background: #dbeafe !important" (overrides
+  /// 1500-1503 "#fee2e2"; kit-v1.1 CR-T2-2)
+  static const Color statusIncompleteBg = Color(0xFFDBEAFE);
 
-  /// web scan.html:1500-1503 "color: #991b1b"
-  static const Color statusIncompleteText = destructiveStart;
+  /// web scan.html:3751-3754 "color: #1e40af !important" (overrides
+  /// 1500-1503 "#991b1b"; kit-v1.1 CR-T2-2)
+  static const Color statusIncompleteText = Color(0xFF1E40AF);
 
   /// web scan.html:1505-1508 "background: #efe7df"
   static const Color statusEmptyBg = softFillAlt;
@@ -455,4 +457,110 @@ abstract final class AppColors {
   static const List<BoxShadow> accountDialogShadow = [
     BoxShadow(color: Color(0x40331C0D), blurRadius: 70, offset: Offset(0, 22)),
   ];
+
+  // ---- kit-v1.1: CR-T2-1 Riwayat holiday, Sitanala and leave pills ----
+
+  /// Riwayat holiday cell, gradient start.
+  /// web scan.html:3353 "background: linear-gradient(135deg, #fff1f2"
+  static const Color holidayCellStart = Color(0xFFFFF1F2);
+
+  /// Riwayat holiday cell, gradient end.
+  /// web scan.html:3580 "#ffe4e6"
+  static const Color holidayCellEnd = Color(0xFFFFE4E6);
+
+  /// Riwayat holiday cell border (selected).
+  /// web scan.html:3582 "border: 1.5px solid rgba(225, 29, 72, .34)"
+  static const Color holidayCellBorder = Color(0x57E11D48);
+
+  /// Holiday banner, gradient end.
+  /// web scan.html:3324 "linear-gradient(135deg, #fff, #fff7f7)"
+  static const Color holidayBannerEnd = Color(0xFFFFF7F7);
+
+  /// Holiday banner border.
+  /// web scan.html:3322 "border: 1px solid rgba(190, 24, 93, .15)"
+  static const Color holidayBannerBorder = Color(0x26BE185D);
+
+  /// Holiday title and today border in dark red.
+  /// web scan.html:3369 "#7f1d1d"
+  static const Color holidayTitleDark = Color(0xFF7F1D1D);
+
+  /// Holiday note, gradient end.
+  /// web scan.html:3804 "linear-gradient(135deg, #fff1f2, #fff8f5)"
+  static const Color holidayNoteEnd = Color(0xFFFFF8F5);
+
+  /// Holiday note on a day with attendance, gradient end.
+  /// web scan.html:3812 "linear-gradient(135deg, #fff7ed, #fffdf8)"
+  static const Color holidayNoteAttendanceEnd = Color(0xFFFFFDF8);
+
+  /// Cuti bersama (joint leave) row fill.
+  /// web scan.html:3477 "background: #fffaf3"
+  static const Color holidayJointBg = Color(0xFFFFFAF3);
+
+  /// Cuti bersama date and name text.
+  /// web scan.html:3518 "color: #b45309"
+  static const Color holidayJointDate = Color(0xFFB45309);
+
+  /// Holiday detail icon backgrounds per theme.
+  /// web scan.html:3766-3795 ".detail-libur-item.theme-NAME .detail-libur-icon"
+  static const Color holidayIconIslam = Color(0xFFECFDF5);
+  static const Color holidayIconChristian = Color(0xFFEFF6FF);
+  static const Color holidayIconHindu = Color(0xFFFFF7ED);
+  static const Color holidayIconBuddhist = Color(0xFFFFFBEB);
+  static const Color holidayIconChinese = Color(0xFFFFF1F2);
+  static const Color holidayIconNational = Color(0xFFFEF2F2);
+  static const Color holidayIconNewYear = Color(0xFFFAF5FF);
+  static const Color holidayIconJoint = Color(0xFFF8FAFC);
+
+  /// HUT Sitanala banner, gradient end.
+  /// web scan.html:3968 "linear-gradient(135deg, #fff, #fff8ee)"
+  static const Color sitanalaBannerEnd = Color(0xFFFFF8EE);
+
+  /// HUT Sitanala banner border.
+  /// web scan.html:3908 "border: 1px solid rgba(234, 88, 12, .17)"
+  static const Color sitanalaBorder = Color(0x2BEA580C);
+
+  /// Dashed border of an empty (gray) calendar cell.
+  /// web scan.html:1429 "border: 1px dashed #d5c5b6"
+  static const Color calendarGrayBorder = Color(0xFFD5C5B6);
+
+  /// Leave status pill, pending ("Menunggu").
+  /// web scan.html:2711 "background: #fef3c7" and "color: #92400e"
+  static const Color statusLeavePendingBg = Color(0xFFFEF3C7);
+  static const Color statusLeavePendingText = Color(0xFF92400E);
+
+  /// Leave status pill, cancelled ("Dibatalkan").
+  /// web scan.html:2721 "background: #e2e8f0" and "color: #475569"
+  static const Color statusLeaveCancelledBg = Color(0xFFE2E8F0);
+  static const Color statusLeaveCancelledText = Color(0xFF475569);
+
+  // ---- kit-v1.1: CR-T1-1 ----
+
+  /// Scan status card (success), gradient start.
+  /// web scan.html:317 "linear-gradient(135deg, #f0fdf4, #ecfdf5)"
+  static const Color statusSuccessStart = Color(0xFFF0FDF4);
+
+  // ---- kit-v1.1: CR-T5-1 login and header ----
+
+  /// Dim layer on the login background photo.
+  /// UNSOURCED(kept): the web has no dark overlay (index.html:21-24). The app
+  /// dims the photo at 35 % of [scrim] instead of blurring it (ui-design.md:23).
+  static const Color loginScrim = Color(0x5923140C);
+
+  /// Login card fill.
+  /// UNSOURCED(kept): web index.html:55 "rgba(255, 255, 255, 0.25)" with
+  /// blur(10px); the app has no blur, so it uses 88 % white (ui-design.md:23).
+  static const Color loginCardBg = Color(0xE0FFFFFF);
+
+  /// Login card border.
+  /// UNSOURCED(kept): web index.html:65 "rgba(255, 255, 255, 0.3)"; 60 % white
+  /// to match [loginCardBg].
+  static const Color loginCardBorder = Color(0x99FFFFFF);
+
+  /// Header date and time pill.
+  /// web scan.html:456 "background: rgba(0, 0, 0, .14)"
+  static const Color headerMetaBg = Color(0x24000000);
+
+  /// Header avatar circle fill.
+  /// web scan.html:405 "background: rgba(255, 255, 255, .16)"
+  static const Color headerAvatarBg = Color(0x29FFFFFF);
 }

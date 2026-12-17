@@ -48,6 +48,7 @@ class MonthCalendarGrid<T> extends StatelessWidget {
     this.onDayTap,
     this.isDayTappable,
     this.semanticLabelFor,
+    this.leadingBlankBuilder,
   });
 
   final int year;
@@ -57,6 +58,12 @@ class MonthCalendarGrid<T> extends StatelessWidget {
   final T? Function(DateTime date) dataFor;
   final MonthCellBuilder<T> cellBuilder;
   final ValueChanged<DateTime>? onDayTap;
+
+  /// Builds the cells before day 1. The web draws dashed gray boxes there
+  /// (`scan.html:10417-10420`, class `calendar-day gray`). Null leaves them
+  /// empty. Cells after the last day stay empty, as in the web (kit-v1.1,
+  /// CR-T2-3).
+  final WidgetBuilder? leadingBlankBuilder;
 
   /// Tells which days react to a tap. Null means all days when [onDayTap] is
   /// set.
@@ -93,6 +100,9 @@ class MonthCalendarGrid<T> extends StatelessWidget {
 
     Widget cell(int row, int column) {
       final day = row * DateTime.daysPerWeek + column - blanks + 1;
+      if (day < 1 && leadingBlankBuilder != null) {
+        return leadingBlankBuilder!(context);
+      }
       if (day < 1 || day > days) return const SizedBox.shrink();
       final date = DateTime(year, month, day);
       final data = dataFor(date);
