@@ -111,7 +111,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `scan.html:13853-13971`, `02-audit/home.md` placeholder table
 - Wanted change: At integration (`INT`), after T2 merges `HolidayRepository`, pass `isHolidayLookup` from `HolidayRepository` into `HomeViewModel` inside `lib/routing/feature_routes/home_routes.dart`.
 - Workaround meanwhile: `HomeViewModel` defaults `isHolidayLookup` to `null` (`false`).
-- Status: open
+- Status: done (main session, commit 456e83f: HolidayDayLookup in home_routes.dart)
 
 ### CR-T2-1: Missing AppColors tokens for Riwayat holiday, Sitanala, dashed border, and leave status pills
 - Track: T2   Date: 2026-12-17
@@ -147,7 +147,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `test/ui/shell/arsita_shell_test.dart:L30-72, L117-136`; full `tool/flutterw test` output (437 passed, 3 failed in `arsita_shell_test.dart`).
 - Wanted change: In `test/ui/shell/arsita_shell_test.dart` (T5 or INT): include `...recordsProvidersDevelopment()` and a `FakeLeaveRepository` in `_buildShellApp`, and update the `Riwayat`/`Jadwal` assertions away from `'Segera hadir'`.
 - Workaround meanwhile: None needed in T2 files (`lib/routing/feature_routes/records_routes.dart` is verified by `test/ui/records/records_wiring_test.dart`); reported in `06-reports/T2-report.md`.
-- Status: open
+- Status: done (main session, commit 456e83f)
 
 ### CR-T3-1: Update arsita_shell_test.dart after T3 replaces Pengajuan placeholder
 - Track: T3   Date: 2026-12-17
@@ -155,7 +155,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `test/ui/shell/arsita_shell_test.dart:L30-72, L121`; `lib/routing/feature_routes/leave_routes.dart`; `02-audit/pengajuan.md` row P-01.
 - Wanted change: At integration (`INT`), add `...leaveProvidersDevelopment()` (or `Provider<LeaveRepository>(create: (_) => FakeLeaveRepository())`) to `_buildShellApp` in `test/ui/shell/arsita_shell_test.dart` and update the `'Pengajuan'` row expectation from `'Segera hadir'` to `'Pilih Pengajuan'`.
 - Workaround meanwhile: Keep `test/ui/shell/arsita_shell_test.dart` untouched in T3 (human-approved 2026-12-17); verify T3 wiring with dedicated tests in `test/ui/leave/`.
-- Status: open
+- Status: done (main session, commit 916d14c)
 
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
 
