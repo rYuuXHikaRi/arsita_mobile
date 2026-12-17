@@ -26,7 +26,7 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 
 ## S4: T5 Login and shell, then T3 Pengajuan
 - state: done
-- task: kit-v1.1 swap complete; awaiting Gate G3 review/merge
+- task: T3 complete (see 06-reports/T3-report.md; CR-T3-1 open for INT)
 - blocked on: -
 - heavy run: no
 - last checkpoint: -
