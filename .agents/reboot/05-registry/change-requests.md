@@ -63,7 +63,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `00-README.md:79`, `.agents/docs/compatibility.md:32`, `02-audit/akun.md` rows A-39 to A-40, `api-contract.md:159`.
 - Wanted change: Main session adds `image_picker: 1.2.1` (and checks transitive `image_picker_android` API 21 compatibility via `tool/verify.sh`), and decides whether to bundle `assets/images/icon_cewe.png` and `assets/images/icon_cowo.png` in `pubspec.yaml` (or accept a themed `Icons.person` fallback).
 - Workaround meanwhile: Edit Profil Data Diri tab, Reset PIN, and Slip Gaji period/PIN steps do not depend on `image_picker` and can be built first; Foto Profil avatar preview can use an `Icons.person` fallback until assets are decided.
-- Status: open
+- Status: partly done: `image_picker` 1.2.1 added to `pubspec.yaml` (2026-12-17, needs the human's `tool/verify.sh` API 21 check); default avatar: the human chose the themed person icon (FontAwesome user, as in the header), no new assets
 
 ### CR-T4-5: Ownership / lease for `SimrsRepository` and `simrs_dto.dart` (Akses SIMRS `GET /v1/simrs/access/me`)
 - Track: T4   Date: 2026-12-17
@@ -71,7 +71,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `05-registry/ownership.md:48-56, 78-82`, `api-contract.md:40`, `02-audit/akun.md` rows A-45 to A-48.
 - Wanted change: Grant T4 a lease in `05-registry/ownership.md` for `lib/data/repositories/simrs/**`, `lib/data/services/api/models/simrs_dto.dart`, `test/data/repositories/simrs/**`, and `testing/fakes/fake_simrs_repository.dart` (plus `lib/domain/models/simrs_access.dart`), OR confirm that T4 should keep `simrs` data models inside `lib/ui/account/` until INT.
 - Workaround meanwhile: none for the remote `GET /v1/simrs/access/me` call; T4 can proceed with T4.3 (Data Diri), T4.4 (Reset PIN), T4.5 (Logout), and T4.6 (Slip Gaji).
-- Status: open
+- Status: done (lease in `ownership.md`, 2026-12-17)
 
 ### CR-T4-6: Update `test/ui/shell/arsita_shell_test.dart` for real Slip Gaji overlay
 - Track: T4   Date: 2026-12-17

@@ -80,3 +80,13 @@ Any path, but only to apply accepted change requests and the INT tasks in `04-tr
 `lib/ui/core/**`, `lib/ui/core/themes/**`, `lib/routing/router.dart`, `lib/config/dependencies.dart`,
 `lib/data/services/api/**`, `pubspec.yaml`, `pubspec.lock`, `tool/**`, `assets/**`, `testing/fakes/**`
 (a track may **add** its own fake under `testing/fakes/<feature>_*.dart` for a repository it owns).
+
+## Leases (granted by the main session, removed when the work is merged)
+
+- 2026-12-17, CR-T4-5: the Akun track (T4) may add and edit, for Akses SIMRS (`GET /v1/simrs/access/me`):
+  `lib/data/repositories/simrs/**`, `lib/data/services/api/models/simrs_dto.dart` (the second file a track may add
+  inside the frozen API folder, after `payslip_dto.dart`), `lib/domain/models/simrs_access.dart`,
+  `test/data/repositories/simrs/**` and `testing/fakes/fake_simrs_repository.dart`. Wiring goes in the existing
+  `account_providers.dart`. Ends when T4's SIMRS work is merged.
+- 2026-12-17, CR-T4-4: `pubspec.yaml` and `pubspec.lock` got `image_picker: 1.2.1` from the main session. T4 does not
+  edit them. A Foto Profil that needs a permission in `AndroidManifest.xml` is a change request.
