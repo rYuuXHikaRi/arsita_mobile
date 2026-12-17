@@ -15,6 +15,7 @@ import '../../core/themes/app_colors.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
+import '../../core/widgets/info_tile.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../scan/view_models/scan_viewmodel.dart';
@@ -388,22 +389,22 @@ class _AttendanceTilesBox extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _TimeTile(
+                child: InfoTile(
                   label: 'Jam Masuk',
                   value: jamMasuk ?? 'Belum presensi',
-                  icon: FontAwesomeIcons.rightToBracket,
+                  icon: const FaIcon(FontAwesomeIcons.rightToBracket),
                   iconColor: AppColors.successStart,
-                  iconBg: AppColors.masukTileBg,
+                  iconBackground: AppColors.masukTileBg,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _TimeTile(
+                child: InfoTile(
                   label: 'Jam Pulang',
                   value: jamPulang ?? 'Belum presensi',
-                  icon: FontAwesomeIcons.rightFromBracket,
+                  icon: const FaIcon(FontAwesomeIcons.rightFromBracket),
                   iconColor: AppColors.incompleteStart,
-                  iconBg: AppColors.pulangTileBg,
+                  iconBackground: AppColors.pulangTileBg,
                 ),
               ),
             ],
@@ -427,74 +428,6 @@ class _AttendanceTilesBox extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TimeTile extends StatelessWidget {
-  const _TimeTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceWarm,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.softBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 31,
-            height: 31,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Center(child: FaIcon(icon, color: iconColor, size: 14)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.mutedText,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

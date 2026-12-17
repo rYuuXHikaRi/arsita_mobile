@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Result', () {
     test('ok wraps value and matches Ok', () {
-      const result = Result.ok(42);
+      final Result<int> result = Result.ok(42);
 
       expect(result, isA<Ok<int>>());
       switch (result) {

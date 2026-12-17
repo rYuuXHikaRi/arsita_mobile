@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../themes/app_colors.dart';
+import '../themes/app_spacing.dart';
 import '../themes/app_theme.dart';
 
 /// Shared themed card matching ARSITA rounded warm surfaces and shadows.
@@ -8,7 +9,7 @@ class ArsitaCard extends StatelessWidget {
   const ArsitaCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(AppSpacing.s14),
     this.gradient,
     this.backgroundColor,
     this.borderColor,

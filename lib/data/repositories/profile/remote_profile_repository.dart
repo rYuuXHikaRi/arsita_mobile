@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../../domain/models/employee_profile.dart';
+import '../../../domain/models/profile_photo.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/models/profile_dto.dart';
@@ -40,23 +43,74 @@ class RemoteProfileRepository extends ProfileRepository {
 
     switch (result) {
       case Ok<MeResponseDto>(:final value):
-        final loaded = EmployeeProfile(
-          id: value.id,
-          name: value.name,
-          nip: value.nip,
-          active: value.active,
-          divisionId: value.division.id,
-          divisionName: value.division.name,
-          deviceBound: value.device.bound,
-          boundDeviceId: value.device.id,
-        );
-        _profile = loaded;
+        _profile = value.profile;
         notifyListeners();
-        return Result.ok(loaded);
+        return Result.ok(value.profile);
       case Error<MeResponseDto>(:final error):
         notifyListeners();
         return Result.error(error);
     }
+  }
+
+  @override
+  Future<Result<EmployeeProfile>> updateProfile(
+    Map<String, Object?> changes,
+  ) async {
+    final result = await _apiClient.patch(
+      '/v1/me',
+      body: changes,
+      fromJson: MeResponseDto.fromJson,
+    );
+    switch (result) {
+      case Ok<MeResponseDto>(:final value):
+        _profile = value.profile;
+        notifyListeners();
+        return Result.ok(value.profile);
+      case Error<MeResponseDto>(:final error):
+        return Result.error(error);
+    }
+  }
+
+  @override
+  Future<Result<ProfilePhoto>> loadPhoto() async {
+    final result = await _apiClient.get(
+      '/v1/profile/photo',
+      fromJson: PhotoResponseDto.fromJson,
+    );
+    return _photo(result);
+  }
+
+  @override
+  Future<Result<Uint8List>> fetchPhotoBytes() {
+    return _apiClient.getBytes('/v1/profile/photo/file');
+  }
+
+  @override
+  Future<Result<ProfilePhoto>> uploadPhoto(Uint8List jpeg) async {
+    final result = await _apiClient.postFile(
+      '/v1/profile/photo',
+      field: 'photo',
+      bytes: jpeg,
+      filename: 'profile.jpg',
+      fromJson: PhotoResponseDto.fromJson,
+    );
+    return _photo(result);
+  }
+
+  @override
+  Future<Result<ProfilePhoto>> deletePhoto() async {
+    final result = await _apiClient.delete(
+      '/v1/profile/photo',
+      fromJson: PhotoResponseDto.fromJson,
+    );
+    return _photo(result);
+  }
+
+  Result<ProfilePhoto> _photo(Result<PhotoResponseDto> result) {
+    return switch (result) {
+      Ok<PhotoResponseDto>(:final value) => Result.ok(value.photo),
+      Error<PhotoResponseDto>(:final error) => Result.error(error),
+    };
   }
 
   @override

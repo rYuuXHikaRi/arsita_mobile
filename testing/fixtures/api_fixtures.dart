@@ -37,6 +37,90 @@ abstract final class ApiFixtures {
     'device': {'bound': true, 'id': 'DEV-TEST-001'},
   };
 
+  /// `GET /v1/me` as the server sends it today (README §Kontrak HTTP and
+  /// `src/profile.rs` `view`). Invented values; the shape is the server's.
+  static const Map<String, dynamic> meFull = {
+    'id': 101,
+    'name': 'Budi Santoso, S.Kom',
+    'real_name': 'Budi Santoso',
+    'email': 'budi@example.test',
+    'phone': '0812-0000-0000',
+    'birth_date': '1990-01-31',
+    'gender': 'L',
+    'position': 'Staf IT',
+    'nip': '199001012020121001',
+    'nik': '3201000000000001',
+    'employment_status': 'BLU',
+    'division': {'id': 12, 'name': 'Instalasi Gawat Darurat'},
+    'employee_type': {'id': 1, 'name': 'Dokter'},
+    'sip': {
+      'required': true,
+      'number': 'SIP-0001',
+      'valid_until': '2027-06-30',
+    },
+    'active': true,
+    'device': {'id': 'DEV-TEST-001', 'bound': true},
+    'options': {
+      'divisions': [
+        {'id': 12, 'name': 'Instalasi Gawat Darurat'},
+        {'id': 13, 'name': 'Instalasi Farmasi'},
+      ],
+      'employee_types': [
+        {'id': 1, 'name': 'Dokter'},
+      ],
+      'employment_statuses': ['PNS', 'BLU'],
+    },
+  };
+
+  /// A new employee: every optional text is `null`, the type table is missing
+  /// so `employee_types` is empty (the develop server today).
+  static const Map<String, dynamic> meSparse = {
+    'id': 102,
+    'name': null,
+    'real_name': null,
+    'email': null,
+    'phone': null,
+    'birth_date': null,
+    'gender': null,
+    'position': null,
+    'nip': null,
+    'nik': null,
+    'employment_status': null,
+    'division': {'id': null, 'name': null},
+    'employee_type': {'id': null, 'name': null},
+    'sip': {'required': false, 'number': null, 'valid_until': null},
+    'active': true,
+    'device': {'id': 'DEV-TEST-001', 'bound': true},
+    'options': {
+      'divisions': [
+        {'id': 12, 'name': 'Instalasi Gawat Darurat'},
+      ],
+      'employee_types': [],
+      'employment_statuses': ['PNS'],
+    },
+  };
+
+  static const Map<String, dynamic> photoNone = {
+    'user_photo': null,
+    'has_photo': false,
+    'photo_url': null,
+    'default_photo': 'icon_cowo.png',
+  };
+
+  static const Map<String, dynamic> photoUploaded = {
+    'user_photo': 'abc.jpg',
+    'has_photo': true,
+    'photo_url': '/v1/profile/photo/file',
+    'default_photo': 'icon_cewe.png',
+    'message': 'Foto profil berhasil diperbarui.',
+  };
+
+  static const Map<String, dynamic> pinChanged = {
+    'status': 'ok',
+    'message': 'PIN berhasil diperbarui',
+    'revoked_other_sessions': 2,
+  };
+
   static const Map<String, dynamic> schedule = {
     'days': [
       {

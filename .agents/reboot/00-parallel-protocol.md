@@ -2,6 +2,11 @@
 
 How several Antigravity sessions work at the same time without breaking each other.
 
+> **Current plan: four sessions plus the main session.** Seats, worktrees, status board, interruptions and
+> merge order are in `00-four-session-protocol.md`. Where it differs from the "Phases" table and "Setup"
+> below (five worktrees T1 to T5, INT as a separate session), the four-session file wins. Ownership, change
+> requests, rules while running, gates and stop conditions below still apply.
+
 ## Principles
 
 - **One session = one track = one git worktree = one branch.** Sessions never share a working directory.

@@ -17,4 +17,43 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 
 ## Requests
 
-(none yet)
+### CR-T4-1: Tokens and a barrier colour for the Akun dialogs
+- Track: T4   Date: 2026-12-17
+- Need: `css/account.css` styles the Akun dialogs on their own (scrim `rgba(39,24,15,.48)`, border `#a87954`, radius 20,
+  title 19 sp, 440 wide, close button fill and border, 19 px header padding). The kit had none of these values, and
+  `ArsitaOverlayPage` could not take another scrim colour.
+- Evidence: `02-audit/akun.md` rows A-06 to A-20
+- Wanted change: `AppColors.accountScrim`, `accountDialogBorder`, `accountCloseFill`, `accountCloseBorder`,
+  `accountDialogShadow`; `AppRadii.r20`; `AppSpacing.s19`; `AppSizes.accountDialogMaxWidth`, `accountOverlayPadding`,
+  `accountActionIconColumn`, `accountActionIcon`; `AppText.accountTitle`, `accountDescription`, `accountName`,
+  `accountActionTitle`, `accountActionDescription`, `accountCloseGlyph`; optional `barrierColor` on
+  `ArsitaOverlayPage.build`. All additive, each with a web citation.
+- Workaround meanwhile: none needed.
+- Status: done (added by the F0 session before `kit-v1`, uncommitted, because the kit is not frozen yet and the same
+  worktree is used; please review with the kit at G2)
+
+### CR-T4-2: The Rust API moved; contract and error codes updated (notice for T1 to T3)
+- Track: T4   Date: 2026-12-17
+- Need: `api-contract.md` was written against an older API. The Rust team's README and `src/main.rs` now have profile
+  edit, photo, PIN change, partial SIMRS, a signed-link payslip and more.
+- Evidence: `Rust_REST-API/source/README.md` §Kontrak HTTP and `src/main.rs` routes; summary in
+  `06-reports/T4-handoff-backend-findings.md`
+- Wanted change (all done in the docs): `api-contract.md` revised with a citation per row and "unverified" marks;
+  `api-requirements.md` revised and questions 10 to 15 added. **Other tracks please check these** before relying on the old
+  contract: `GET /v1/me` has more fields (T1 header, T2); `POST /v1/leave/{id}/cancel` now **deletes** the request, so the
+  row disappears from `GET /v1/leave` instead of showing `Dibatalkan` (T3); `GET /v1/attendance/monthly?month=YYYY-MM`
+  exists, and `/v1/attendance/today` and `/v1/attendance/daily` are the new names of `schedule/today` and
+  `attendance/summary` (T1, T2); `POST /v1/login` also returns `profile_missing_fields` (T5).
+- Workaround meanwhile: none needed. Nothing was changed in other tracks' files.
+- Status: done (docs only, uncommitted)
+
+### CR-T4-3: New API error codes in F0-owned files
+- Track: T4   Date: 2026-12-17
+- Need: the profile, photo, PIN and payslip answers carry codes the app did not know.
+- Evidence: `api-contract.md` error table; `lib/data/services/api/api_exception.dart`, `lib/ui/core/strings/error_messages.dart`
+- Wanted change (done): 18 new `ApiErrorCode` constants and their Indonesian sentences, `READ_ONLY` now has its own
+  sentence. **Every new sentence is "pending approval" by the human**; the two photo sentences come from `js/account.js:563`
+  and `:630`. Test `error_messages_test.dart` covers all codes.
+- Workaround meanwhile: none needed.
+- Status: done (uncommitted); wording open for the human
+

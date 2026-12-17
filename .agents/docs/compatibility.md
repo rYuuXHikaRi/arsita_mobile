@@ -31,9 +31,14 @@ Built together into a release APK on 2026-12-14: it declares minSdk 21 and passe
 | `geolocator` | 14.0.2 | |
 | `image_picker` | 1.2.1 | |
 | `url_launcher` | 6.3.2 | |
+| `package_info_plus` | **9.0.1** | pin (decision D9, app version on Profil). Android part declares minSdk 19 and needs only the Kotlin stdlib. It was already in `pubspec.lock` through `geolocator_linux`; F0.14a made it a direct dependency. **Not yet built into an APK**: the human runs `tool/verify.sh` |
 
 Pin native plugins exactly (no `^`), and commit `pubspec.lock`. Transitive Android packages can also move:
 after any `pub` change run `tool/verify.sh`.
+
+## Bundled data
+`assets/data/holidays-id.json` is a byte-for-byte copy of `../Web/client_web/data/holidays-id.json` (national
+holidays 2025 to 2027, decision D2). Copy it again, do not edit it, when the web file changes.
 
 ## Still to check on a real Android 5.x device
 Install and launch, camera scanning, location, secure storage, HTTPS to the API, opening a PDF.

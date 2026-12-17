@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../strings/app_strings.dart';
 import '../themes/app_colors.dart';
+import '../themes/app_radii.dart';
+import '../themes/app_sizes.dart';
+import '../themes/app_spacing.dart';
+import '../themes/app_text.dart';
 import '../themes/app_theme.dart';
 import 'arsita_button.dart';
 
@@ -11,7 +16,7 @@ class ArsitaConfirmDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = 'Batal',
+    this.cancelLabel = AppStrings.cancel,
     this.icon = Icons.help_outline,
     this.destructive = false,
     this.cancelAboveConfirm = false,
@@ -31,7 +36,7 @@ class ArsitaConfirmDialog extends StatelessWidget {
     required String title,
     required String message,
     required String confirmLabel,
-    String cancelLabel = 'Batal',
+    String cancelLabel = AppStrings.cancel,
     IconData icon = Icons.help_outline,
     bool destructive = false,
     bool cancelAboveConfirm = false,
@@ -76,19 +81,24 @@ class ArsitaConfirmDialog extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
+        constraints: const BoxConstraints(maxWidth: AppSizes.confirmMaxWidth),
         child: Material(
           color: Colors.transparent,
           child: Container(
-            margin: const EdgeInsets.all(20),
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            margin: const EdgeInsets.all(AppSpacing.s20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s20,
+              AppSpacing.s24,
+              AppSpacing.s20,
+              AppSpacing.s20,
+            ),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.white, AppColors.surfaceCream],
+                colors: [AppColors.white, AppColors.surfaceCream],
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadii.r24),
               boxShadow: ext.dialogShadow,
             ),
             child: SingleChildScrollView(
@@ -96,41 +106,43 @@ class ArsitaConfirmDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 76,
-                    height: 76,
+                    width: AppSizes.confirmIconCircle,
+                    height: AppSizes.confirmIconCircle,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: accent, width: 4),
+                      border: Border.all(
+                        color: accent,
+                        width: AppSizes.confirmIconRing,
+                      ),
                     ),
-                    child: Icon(icon, size: 36, color: accent),
+                    child: Icon(
+                      icon,
+                      size: AppSizes.confirmIcon,
+                      color: accent,
+                    ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.s16),
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                    style: AppText.titleLarge.copyWith(
                       color: AppColors.primaryDark,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.s8),
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.bodyInk,
-                    ),
+                    style: AppText.bodyLarge.copyWith(color: AppColors.bodyInk),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.s20),
                   if (cancelAboveConfirm) ...[
                     cancelBtn,
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.s10),
                     confirmBtn,
                   ] else ...[
                     confirmBtn,
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.s10),
                     cancelBtn,
                   ],
                 ],

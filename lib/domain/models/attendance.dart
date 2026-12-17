@@ -123,3 +123,31 @@ final class ScanResult {
   final String message;
   final int? retryAfterSeconds;
 }
+
+/// One day with attendance in `GET /v1/attendance/summary`.
+final class AttendanceSummaryDay {
+  const AttendanceSummaryDay({
+    required this.date,
+    required this.firstIn,
+    required this.scheduledEnd,
+  });
+
+  /// `YYYY-MM-DD`.
+  final String date;
+
+  /// First check-in of the day.
+  final DateTime firstIn;
+
+  /// End of the scheduled shift, or null when the day has no schedule.
+  final DateTime? scheduledEnd;
+}
+
+/// Attendance days between two dates, from `GET /v1/attendance/summary`.
+final class AttendanceSummary {
+  const AttendanceSummary({required this.days, required this.daysPresent});
+
+  final List<AttendanceSummaryDay> days;
+
+  /// Number of days with attendance. Two shifts in one day count once.
+  final int daysPresent;
+}

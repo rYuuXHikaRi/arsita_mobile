@@ -1,6 +1,7 @@
 import '../../../domain/models/attendance.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
+import '../../services/api/api_exception.dart';
 import '../../services/api/models/attendance_dto.dart';
 import '../../services/api/models/schedule_dto.dart';
 import 'attendance_repository.dart';
@@ -76,6 +77,92 @@ class RemoteAttendanceRepository implements AttendanceRepository {
               .toList(),
         );
       case Error<AttendanceHistoryResponseDto>(:final error):
+        return Result.error(error);
+    }
+  }
+
+  /// Most pages [monthHistory] reads. A month holds a few hundred scans at
+  /// most, so reaching this means the server keeps answering `has_more`.
+  static const int _maxHistoryPages = 20;
+  static const int _historyPageSize = 100;
+
+  @override
+  Future<Result<List<AttendanceHistoryRecord>>> monthHistory({
+    required int year,
+    required int month,
+  }) async {
+    final lastDay = DateTime(year, month + 1, 0).day;
+    final from = '${_pad(year, 4)}-${_pad(month, 2)}-01';
+    final to = '${_pad(year, 4)}-${_pad(month, 2)}-${_pad(lastDay, 2)}';
+
+    final records = <AttendanceHistoryRecord>[];
+    for (var page = 1; page <= _maxHistoryPages; page++) {
+      final result = await _apiClient.get(
+        '/v1/attendance/history',
+        queryParameters: {
+          'from': from,
+          'to': to,
+          'page': '$page',
+          'per_page': '$_historyPageSize',
+        },
+        fromJson: AttendanceHistoryResponseDto.fromJson,
+      );
+      switch (result) {
+        case Ok<AttendanceHistoryResponseDto>(:final value):
+          records.addAll(
+            value.records.map(
+              (r) => AttendanceHistoryRecord(
+                id: r.id,
+                scannedAt: r.scannedAt,
+                status: r.status,
+                type: r.type,
+                autoClosed: r.autoClosed,
+              ),
+            ),
+          );
+          if (!value.hasMore) {
+            return Result.ok(
+              List<AttendanceHistoryRecord>.unmodifiable(records),
+            );
+          }
+        case Error<AttendanceHistoryResponseDto>(:final error):
+          return Result.error(error);
+      }
+    }
+    return const Result.error(ApiException.unreadableResponse());
+  }
+
+  static String _pad(int value, int width) =>
+      value.toString().padLeft(width, '0');
+
+  @override
+  Future<Result<AttendanceSummary>> summary({
+    required String from,
+    required String to,
+  }) async {
+    final result = await _apiClient.get(
+      '/v1/attendance/summary',
+      queryParameters: {'from': from, 'to': to},
+      fromJson: AttendanceSummaryResponseDto.fromJson,
+    );
+
+    switch (result) {
+      case Ok<AttendanceSummaryResponseDto>(:final value):
+        return Result.ok(
+          AttendanceSummary(
+            days: List<AttendanceSummaryDay>.unmodifiable(
+              value.days.map(
+                (d) => AttendanceSummaryDay(
+                  date: d.date,
+                  firstIn: d.firstIn,
+                  scheduledEnd: d.scheduledEnd,
+                ),
+              ),
+            ),
+            daysPresent: value.daysPresent,
+          ),
+        );
+      case Error<AttendanceSummaryResponseDto>(:final error):
         return Result.error(error);
     }
   }

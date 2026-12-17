@@ -1,0 +1,2 @@
+# Files skipped by tool/check_tokens.sh. Format: <path> | <reason>. A reason is required.
+lib/ui/home/daily_quotes.dart | quote pool copied from the web as content (scan.html:13735-13823); not UI text to tokenise

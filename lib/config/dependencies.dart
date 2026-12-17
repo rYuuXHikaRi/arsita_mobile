@@ -1,33 +1,26 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-import '../data/repositories/attendance/attendance_repository.dart';
-import '../data/repositories/attendance/remote_attendance_repository.dart';
 import '../data/repositories/integrity/integrity_repository.dart';
 import '../data/repositories/location/location_repository.dart';
 import '../data/repositories/location/location_repository_impl.dart';
-import '../data/repositories/profile/profile_repository.dart';
-import '../data/repositories/profile/remote_profile_repository.dart';
-import '../data/repositories/session/remote_session_repository.dart';
-import '../data/repositories/session/session_repository.dart';
+import '../data/repositories/session/remote_session_repository.dart'
+    show ApiAuthBridge;
 import '../data/services/api/api_client.dart';
 import '../data/services/device_id_service.dart';
 import '../data/services/device_signals_service.dart';
 import '../data/services/location_service.dart';
-import '../data/services/qr_capture/live_qr_capture_service.dart';
-import '../data/services/qr_capture/qr_capture_service.dart';
-import '../data/services/qr_capture/simulated_qr_capture_service.dart';
 import '../data/services/secure_store.dart';
 import '../domain/use_cases/check_location_use_case.dart';
-import '../domain/use_cases/submit_attendance_use_case.dart';
 import '../domain/use_cases/verify_integrity_use_case.dart';
-import '../ui/scan/widgets/mobile_scanner_preview.dart';
 import '../utils/wib_time.dart';
 import 'app_config.dart';
 import 'app_foreground_notifier.dart';
-import 'demo_attendance_repository.dart';
-import 'demo_profile_repository.dart';
-import 'demo_session_repository.dart';
+import 'feature_providers/account_providers.dart';
+import 'feature_providers/auth_providers.dart';
+import 'feature_providers/home_providers.dart';
+import 'feature_providers/leave_providers.dart';
+import 'feature_providers/records_providers.dart';
 
 export 'app_config.dart';
 
@@ -62,31 +55,19 @@ List<SingleChildWidget> get _sharedProviders => [
 ];
 
 /// Dependencies using fake/local repositories for development and demos.
+///
+/// Order matters: a provider can only read the ones above it. Infrastructure
+/// first, then each feature's list.
 List<SingleChildWidget> get providersDevelopment => [
   Provider<AppConfig>.value(
     value: AppConfig.fromEnvironment(useFakeRepositories: true),
   ),
   ..._sharedProviders,
-  ChangeNotifierProvider<SessionRepository>(
-    create: (context) =>
-        DemoSessionRepository(serverClock: context.read<ServerClock>()),
-  ),
-  ChangeNotifierProvider<ProfileRepository>(
-    create: (_) => DemoProfileRepository(),
-  ),
-  Provider<QrCaptureService>(create: (_) => const SimulatedQrCaptureService()),
-  Provider<QrScannerPreviewBuilder>.value(value: buildMobileScannerPreview),
-  Provider<AttendanceRepository>(
-    create: (context) =>
-        DemoAttendanceRepository(serverClock: context.read<ServerClock>()),
-  ),
-  Provider<SubmitAttendanceUseCase>(
-    create: (context) => SubmitAttendanceUseCase(
-      checkLocationUseCase: context.read(),
-      integrityRepository: context.read(),
-      attendanceRepository: context.read(),
-    ),
-  ),
+  ...authProvidersDevelopment(),
+  ...accountProvidersDevelopment(),
+  ...homeProvidersDevelopment(),
+  ...recordsProvidersDevelopment(),
+  ...leaveProvidersDevelopment(),
 ];
 
 /// Dependencies using remote API repositories for production.
@@ -118,31 +99,11 @@ List<SingleChildWidget> get providersRemote {
         },
         dispose: (_, client) => client.dispose(),
       ),
-      ChangeNotifierProvider<SessionRepository>(
-        create: (context) => RemoteSessionRepository(
-          apiClient: context.read(),
-          secureStore: context.read(),
-          deviceIdService: context.read(),
-          serverClock: context.read(),
-          authBridge: context.read(),
-        ),
-      ),
-      ChangeNotifierProvider<ProfileRepository>(
-        create: (context) => RemoteProfileRepository(apiClient: context.read()),
-      ),
-      Provider<QrCaptureService>(create: (_) => LiveQrCaptureService()),
-      Provider<QrScannerPreviewBuilder>.value(value: buildMobileScannerPreview),
-      Provider<AttendanceRepository>(
-        create: (context) =>
-            RemoteAttendanceRepository(apiClient: context.read()),
-      ),
-      Provider<SubmitAttendanceUseCase>(
-        create: (context) => SubmitAttendanceUseCase(
-          checkLocationUseCase: context.read(),
-          integrityRepository: context.read(),
-          attendanceRepository: context.read(),
-        ),
-      ),
+      ...authProvidersRemote(),
+      ...accountProvidersRemote(),
+      ...homeProvidersRemote(),
+      ...recordsProvidersRemote(),
+      ...leaveProvidersRemote(),
     ],
   ];
 }

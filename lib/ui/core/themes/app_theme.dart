@@ -20,6 +20,7 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
     required this.cardShadow,
     required this.dialogShadow,
     required this.buttonShadow,
+    required this.plainDialogShadow,
     required this.scrimColor,
   });
 
@@ -37,6 +38,9 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
   final List<BoxShadow> cardShadow;
   final List<BoxShadow> dialogShadow;
   final List<BoxShadow> buttonShadow;
+
+  /// Shadow of the plain dialog card (no brown header).
+  final List<BoxShadow> plainDialogShadow;
   final Color scrimColor;
 
   static const ArsitaTheme standard = ArsitaTheme(
@@ -64,6 +68,14 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
     buttonShadow: [
       BoxShadow(color: Color(0x295A2D12), blurRadius: 16, offset: Offset(0, 7)),
     ],
+    plainDialogShadow: [
+      // web scan.html:1474 "box-shadow: 0 18px 45px rgba(40, 20, 8, .30)"
+      BoxShadow(
+        color: AppColors.plainDialogShadow,
+        blurRadius: 45,
+        offset: Offset(0, 18),
+      ),
+    ],
     scrimColor: AppColors.scrim,
   );
 
@@ -83,6 +95,7 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
     List<BoxShadow>? cardShadow,
     List<BoxShadow>? dialogShadow,
     List<BoxShadow>? buttonShadow,
+    List<BoxShadow>? plainDialogShadow,
     Color? scrimColor,
   }) {
     return ArsitaTheme(
@@ -100,6 +113,7 @@ class ArsitaTheme extends ThemeExtension<ArsitaTheme> {
       cardShadow: cardShadow ?? this.cardShadow,
       dialogShadow: dialogShadow ?? this.dialogShadow,
       buttonShadow: buttonShadow ?? this.buttonShadow,
+      plainDialogShadow: plainDialogShadow ?? this.plainDialogShadow,
       scrimColor: scrimColor ?? this.scrimColor,
     );
   }

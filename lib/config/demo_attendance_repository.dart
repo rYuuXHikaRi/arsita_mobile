@@ -59,6 +59,55 @@ class DemoAttendanceRepository implements AttendanceRepository {
   }
 
   @override
+  Future<Result<List<AttendanceHistoryRecord>>> monthHistory({
+    required int year,
+    required int month,
+  }) async {
+    final inMonth = _records.where((r) {
+      final wall = WibTime.toWibWall(r.scannedAt);
+      return wall.year == year && wall.month == month;
+    });
+    return Result.ok(List<AttendanceHistoryRecord>.unmodifiable(inMonth));
+  }
+
+  @override
+  Future<Result<AttendanceSummary>> summary({
+    required String from,
+    required String to,
+  }) async {
+    // First check-in of each day with a scan, inside [from, to].
+    final firstIn = <String, DateTime>{};
+    for (final record in _records.where((r) => r.isCheckIn)) {
+      final date = WibTime.formatIsoDate(record.scannedAt);
+      if (date.compareTo(from) < 0 || date.compareTo(to) > 0) continue;
+      final known = firstIn[date];
+      if (known == null || record.scannedAt.isBefore(known)) {
+        firstIn[date] = record.scannedAt;
+      }
+    }
+    final dates = firstIn.keys.toList()..sort();
+    return Result.ok(
+      AttendanceSummary(
+        days: [
+          for (final date in dates)
+            AttendanceSummaryDay(
+              date: date,
+              firstIn: firstIn[date]!,
+              // The demo schedule ends at 17:00 WIB (see today()).
+              scheduledEnd: DateTime.utc(
+                int.parse(date.substring(0, 4)),
+                int.parse(date.substring(5, 7)),
+                int.parse(date.substring(8, 10)),
+                17,
+              ).subtract(WibTime.wibOffset),
+            ),
+        ],
+        daysPresent: dates.length,
+      ),
+    );
+  }
+
+  @override
   Future<Result<ScanResult>> submitScan(ScanSubmission submission) async {
     final now = _serverClock.now();
     final nextStatus = _status == TodayAttendanceStatus.sudahMasuk

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../strings/app_strings.dart';
 import '../themes/app_colors.dart';
+import '../themes/app_sizes.dart';
+import '../themes/app_spacing.dart';
 
 /// Shared empty state view with an optional follow-up action.
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
-    this.message = 'Belum ada data.',
+    this.message = AppStrings.emptyDefault,
     this.icon = Icons.inbox_outlined,
     this.action,
   });
@@ -20,12 +23,12 @@ class EmptyView extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.mutedText),
-            const SizedBox(height: 16),
+            Icon(icon, size: AppSizes.stateIcon, color: AppColors.mutedText),
+            const SizedBox(height: AppSpacing.s16),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -33,7 +36,10 @@ class EmptyView extends StatelessWidget {
                 color: AppColors.mutedWarm,
               ),
             ),
-            if (action != null) ...[const SizedBox(height: 16), action!],
+            if (action != null) ...[
+              const SizedBox(height: AppSpacing.s16),
+              action!,
+            ],
           ],
         ),
       ),

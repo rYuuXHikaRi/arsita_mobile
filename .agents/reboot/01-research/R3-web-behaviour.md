@@ -61,7 +61,7 @@ Reading `scan.html` top-to-bottom without tracing the full 8,095-line `<style>` 
 - **Bundled `holidays-id.json` (`2025–2027`) + HUT Sitanala** (`scan.html:L9224-9625`): **adapt** (pending human G0 confirmation of D2) — bundle `holidays-id.json` as an asset with no third-party network calls, and gracefully omit holiday banners for years not present in the JSON.
 - **Platform gate** (`js/platform-gate.js`): **reject** — explicitly forbidden by `.agents/rules/ui-design.md:L22`.
 - **Web-only CDN scripts (`pdf.js` CDN, `qr-scanner.min.js`, `select2`, `sweetalert2`)**: **reject** — native Flutter packages/widgets replace browser JS libraries (see R2 feasibility).
-- **Dead / unbacked web features (`Akses SIMRS`, `Foto Profil`, `Edit Profil`, `Reset PIN`, `Jadwal Libur` legend)**: **reject** as interactive features per D4 and `.agents/rules/ui-design.md:L21, L24` — replace with honest read-only `/v1/me` view, `"Hubungi SDM"` dialogs, or omit (`Libur` legend, `Akses SIMRS`).
+- **(Superseded on 2026-12-17: the human decided to copy the web exactly for the four Akun entries, see D4 in `00-README.md`. The verdicts below for `Akses SIMRS`, `Foto Profil`, `Edit Profil` and `Reset PIN` no longer apply. The `Jadwal Libur` legend verdict stands.)** Dead / unbacked web features (`Akses SIMRS`, `Foto Profil`, `Edit Profil`, `Reset PIN`, `Jadwal Libur` legend): **reject** as interactive features per D4 and `.agents/rules/ui-design.md:L21, L24` — replace with honest read-only `/v1/me` view, `"Hubungi SDM"` dialogs, or omit (`Libur` legend, `Akses SIMRS`).
 
 ## Impact on this project
 

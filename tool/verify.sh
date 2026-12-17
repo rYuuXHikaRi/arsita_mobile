@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Format check, analysis, tests, leak check, and a release APK that declares Android API 21 + INTERNET.
+# Format check, token guard, analysis, tests, leak check, and a release APK that declares Android API 21 + INTERNET.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,6 +22,7 @@ fi
 
 "$flutter" pub get
 "$dart" format --output=none --set-exit-if-changed lib test testing
+"$root/tool/check_tokens.sh"
 "$flutter" analyze
 "$flutter" test
 

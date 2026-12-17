@@ -1,58 +1,133 @@
+import '../../../../domain/models/employee_profile.dart';
+import '../../../../domain/models/profile_photo.dart';
 import 'json_helpers.dart';
 
-final class DivisionDto {
-  const DivisionDto({required this.id, required this.name});
-
-  factory DivisionDto.fromJson(Map<String, dynamic> json) {
-    return DivisionDto(
-      id: JsonHelpers.requireInt(json, 'id'),
-      name: JsonHelpers.requireString(json, 'name'),
-    );
-  }
-
-  final int id;
-  final String name;
-}
-
-final class DeviceBindingDto {
-  const DeviceBindingDto({required this.bound, required this.id});
-
-  factory DeviceBindingDto.fromJson(Map<String, dynamic> json) {
-    return DeviceBindingDto(
-      bound: JsonHelpers.requireBool(json, 'bound'),
-      id: JsonHelpers.optionalString(json, 'id'),
-    );
-  }
-
-  final bool bound;
-  final String? id;
-}
-
+/// `GET /v1/me` and the answer of `PATCH /v1/me` (`src/profile.rs` `view`).
+///
+/// Strict about the fields the app depends on (`id`, `active`, `device`) and
+/// forgiving about everything the server may send as `null`.
 final class MeResponseDto {
-  const MeResponseDto({
-    required this.id,
-    required this.name,
-    required this.nip,
-    required this.active,
-    required this.division,
-    required this.device,
-  });
+  const MeResponseDto(this.profile);
 
   factory MeResponseDto.fromJson(Map<String, dynamic> json) {
+    final division = JsonHelpers.requireMap(json, 'division');
+    final device = JsonHelpers.requireMap(json, 'device');
+    final type = _optionalMap(json, 'employee_type');
+    final sip = _optionalMap(json, 'sip');
+    final options = _optionalMap(json, 'options');
     return MeResponseDto(
-      id: JsonHelpers.requireInt(json, 'id'),
-      name: JsonHelpers.requireString(json, 'name'),
-      nip: JsonHelpers.requireString(json, 'nip'),
-      active: JsonHelpers.requireBool(json, 'active'),
-      division: DivisionDto.fromJson(JsonHelpers.requireMap(json, 'division')),
-      device: DeviceBindingDto.fromJson(JsonHelpers.requireMap(json, 'device')),
+      EmployeeProfile(
+        id: JsonHelpers.requireInt(json, 'id'),
+        name: JsonHelpers.optionalString(json, 'name') ?? '',
+        nip: JsonHelpers.optionalString(json, 'nip') ?? '',
+        active: JsonHelpers.requireBool(json, 'active'),
+        divisionId: JsonHelpers.optionalInt(division, 'id'),
+        divisionName: JsonHelpers.optionalString(division, 'name'),
+        deviceBound: JsonHelpers.requireBool(device, 'bound'),
+        boundDeviceId: JsonHelpers.optionalString(device, 'id'),
+        realName: JsonHelpers.optionalString(json, 'real_name'),
+        email: JsonHelpers.optionalString(json, 'email'),
+        phone: JsonHelpers.optionalString(json, 'phone'),
+        birthDate: _optionalDate(json, 'birth_date'),
+        gender: JsonHelpers.optionalString(json, 'gender'),
+        position: JsonHelpers.optionalString(json, 'position'),
+        nik: JsonHelpers.optionalString(json, 'nik'),
+        employmentStatus: JsonHelpers.optionalString(json, 'employment_status'),
+        employeeTypeId: type == null
+            ? null
+            : JsonHelpers.optionalInt(type, 'id'),
+        employeeTypeName: type == null
+            ? null
+            : JsonHelpers.optionalString(type, 'name'),
+        sipRequired: sip != null && sip['required'] == true,
+        sipNumber: sip == null
+            ? null
+            : JsonHelpers.optionalString(sip, 'number'),
+        sipValidUntil: sip == null ? null : _optionalDate(sip, 'valid_until'),
+        options: options == null ? ProfileOptions.empty : _options(options),
+      ),
     );
   }
 
-  final int id;
-  final String name;
-  final String nip;
-  final bool active;
-  final DivisionDto division;
-  final DeviceBindingDto device;
+  final EmployeeProfile profile;
+
+  static Map<String, dynamic>? _optionalMap(
+    Map<String, dynamic> json,
+    String key,
+  ) {
+    if (json[key] == null) return null;
+    return JsonHelpers.requireMap(json, key);
+  }
+
+  /// `YYYY-MM-DD` as a date-only value. Never goes through a time zone.
+  static DateTime? _optionalDate(Map<String, dynamic> json, String key) {
+    final raw = JsonHelpers.optionalString(json, key);
+    if (raw == null) return null;
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(raw);
+    if (match == null) throw FormatException('Invalid date "$key"');
+    return DateTime(
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+      int.parse(match.group(3)!),
+    );
+  }
+
+  static ProfileOptions _options(Map<String, dynamic> json) {
+    List<ProfileChoice> choices(String key) {
+      if (json[key] == null) return const [];
+      return JsonHelpers.requireObjectList(
+        json,
+        key,
+        (item) => ProfileChoice(
+          id: JsonHelpers.requireInt(item, 'id'),
+          name: JsonHelpers.optionalString(item, 'name') ?? '',
+        ),
+      );
+    }
+
+    return ProfileOptions(
+      divisions: choices('divisions'),
+      employeeTypes: choices('employee_types'),
+      employmentStatuses: json['employment_statuses'] == null
+          ? const []
+          : JsonHelpers.requireStringList(json, 'employment_statuses'),
+    );
+  }
+}
+
+/// Answer of `GET/POST/DELETE /v1/profile/photo` (`src/photo.rs` `body`).
+final class PhotoResponseDto {
+  const PhotoResponseDto(this.photo);
+
+  factory PhotoResponseDto.fromJson(Map<String, dynamic> json) {
+    return PhotoResponseDto(
+      ProfilePhoto(
+        hasPhoto: JsonHelpers.requireBool(json, 'has_photo'),
+        defaultPhoto: JsonHelpers.requireString(json, 'default_photo'),
+        userPhoto: JsonHelpers.optionalString(json, 'user_photo'),
+        message: JsonHelpers.optionalString(json, 'message'),
+      ),
+    );
+  }
+
+  final ProfilePhoto photo;
+}
+
+/// Answer of `POST /v1/pin/change` (`src/auth.rs` `change_pin`).
+final class PinChangeResponseDto {
+  const PinChangeResponseDto(this.result);
+
+  factory PinChangeResponseDto.fromJson(Map<String, dynamic> json) {
+    return PinChangeResponseDto(
+      PinChangeResult(
+        message: JsonHelpers.requireString(json, 'message'),
+        revokedOtherSessions: JsonHelpers.requireInt(
+          json,
+          'revoked_other_sessions',
+        ),
+      ),
+    );
+  }
+
+  final PinChangeResult result;
 }

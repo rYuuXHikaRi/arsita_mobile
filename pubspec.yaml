@@ -19,6 +19,7 @@ dependencies:
   http: 1.7.0
   intl: any
   mobile_scanner: 7.0.1
+  package_info_plus: 9.0.1
   provider: 6.1.6
   uuid: 4.7.0
 
@@ -32,6 +33,7 @@ flutter:
   assets:
     - assets/images/bg-arsita.jpg
     - assets/images/logo-arsita.png
+    - assets/data/holidays-id.json
   fonts:
     - family: Inter
       fonts:

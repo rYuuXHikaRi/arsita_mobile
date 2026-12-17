@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../strings/app_strings.dart';
 import '../themes/app_colors.dart';
+import '../themes/app_sizes.dart';
+import '../themes/app_spacing.dart';
 import 'arsita_button.dart';
 
 /// Shared error state view with an optional retry action.
 class ErrorView extends StatelessWidget {
   const ErrorView({
     super.key,
-    this.message = 'Terjadi kesalahan. Silakan coba lagi.',
+    this.message = AppStrings.errorDefault,
     this.onRetry,
-    this.retryLabel = 'Coba lagi',
+    this.retryLabel = AppStrings.retry,
   });
 
   final String message;
@@ -21,18 +24,20 @@ class ErrorView extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.s24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
+          constraints: const BoxConstraints(
+            maxWidth: AppSizes.errorViewMaxWidth,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
                 Icons.error_outline,
-                size: 48,
+                size: AppSizes.stateIcon,
                 color: AppColors.destructiveStart,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.s16),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -41,7 +46,7 @@ class ErrorView extends StatelessWidget {
                 ),
               ),
               if (onRetry != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.s16),
                 ArsitaButton(
                   label: retryLabel,
                   icon: const Icon(Icons.refresh),

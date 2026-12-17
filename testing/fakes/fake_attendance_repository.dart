@@ -34,16 +34,30 @@ class FakeAttendanceRepository implements AttendanceRepository {
 
   Result<TodayScheduleStatus>? nextTodayResult;
   Result<List<AttendanceHistoryRecord>>? nextHistoryResult;
+  Result<List<AttendanceHistoryRecord>>? nextMonthHistoryResult;
+  Result<AttendanceSummary>? nextSummaryResult;
   Result<ScanResult>? nextScanResult;
   FutureOr<Result<ScanResult>> Function(ScanSubmission submission, int attempt)?
   onSubmitScan;
 
   int todayCalls = 0;
   int historyCalls = 0;
+  int monthHistoryCalls = 0;
+  int summaryCalls = 0;
+  final List<({int year, int month})> monthHistoryRequests = [];
+  final List<({String from, String to})> summaryRequests = [];
+  AttendanceSummary _summary = const AttendanceSummary(
+    days: [],
+    daysPresent: 0,
+  );
   int submitCalls = 0;
 
   void setToday(TodayScheduleStatus today) {
     _today = today;
+  }
+
+  void setSummary(AttendanceSummary summary) {
+    _summary = summary;
   }
 
   void setHistory(List<AttendanceHistoryRecord> records) {
@@ -69,6 +83,27 @@ class FakeAttendanceRepository implements AttendanceRepository {
     if (page > 1) return const Result.ok([]);
     return nextHistoryResult ??
         Result.ok(List<AttendanceHistoryRecord>.unmodifiable(_history));
+  }
+
+  @override
+  Future<Result<List<AttendanceHistoryRecord>>> monthHistory({
+    required int year,
+    required int month,
+  }) async {
+    monthHistoryCalls++;
+    monthHistoryRequests.add((year: year, month: month));
+    return nextMonthHistoryResult ??
+        Result.ok(List<AttendanceHistoryRecord>.unmodifiable(_history));
+  }
+
+  @override
+  Future<Result<AttendanceSummary>> summary({
+    required String from,
+    required String to,
+  }) async {
+    summaryCalls++;
+    summaryRequests.add((from: from, to: to));
+    return nextSummaryResult ?? Result.ok(_summary);
   }
 
   @override

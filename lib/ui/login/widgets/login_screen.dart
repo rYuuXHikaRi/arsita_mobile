@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/themes/app_colors.dart';
 import '../../core/themes/app_theme.dart';
 import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/arsita_toast.dart';
+import '../../core/widgets/pin_keypad.dart';
 import '../view_models/login_viewmodel.dart';
 
 /// 6-digit PIN sign-in screen matching `.agents/Design/01-login/pin-login.md`.
@@ -137,7 +137,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                _PinDotsField(filledCount: vm.pin.length),
+                                PinDots(
+                                  length: LoginViewModel.pinLength,
+                                  filled: vm.pin.length,
+                                ),
                                 if (vm.isSubmitting) ...[
                                   const SizedBox(height: 12),
                                   const Row(
@@ -172,20 +175,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ],
                                 const SizedBox(height: 16),
-                                _PinKeypad(
+                                PinKeypad(
                                   disabled: vm.isKeypadDisabled,
-                                  onDigit: (d) {
-                                    HapticFeedback.selectionClick();
-                                    vm.appendDigit(d);
-                                  },
-                                  onBackspace: () {
-                                    HapticFeedback.selectionClick();
-                                    vm.backspace();
-                                  },
-                                  onClear: () {
-                                    HapticFeedback.selectionClick();
-                                    vm.clearPin();
-                                  },
+                                  onDigit: vm.appendDigit,
+                                  onBackspace: vm.backspace,
+                                  onClear: vm.clearPin,
                                 ),
                               ],
                             );
@@ -199,47 +193,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PinDotsField extends StatelessWidget {
-  const _PinDotsField({required this.filledCount});
-
-  final int filledCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'PIN $filledCount dari ${LoginViewModel.pinLength} digit',
-      child: Container(
-        width: double.infinity,
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: AppColors.loginFieldBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.loginFieldBorder),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(LoginViewModel.pinLength, (index) {
-            final filled = index < filledCount;
-            return Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: filled ? AppColors.primaryDark : Colors.transparent,
-                border: Border.all(
-                  color: filled ? AppColors.primaryDark : AppColors.fieldBorder,
-                  width: 2,
-                ),
-              ),
-            );
-          }),
-        ),
       ),
     );
   }
@@ -311,117 +264,6 @@ class _LoginErrorCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _PinKeypad extends StatelessWidget {
-  const _PinKeypad({
-    required this.disabled,
-    required this.onDigit,
-    required this.onBackspace,
-    required this.onClear,
-  });
-
-  final bool disabled;
-  final ValueChanged<String> onDigit;
-  final VoidCallback onBackspace;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = [
-      ['1', '2', '3'],
-      ['4', '5', '6'],
-      ['7', '8', '9'],
-      ['⌫', '0', 'C'],
-    ];
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: rows.map((row) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            children: row.asMap().entries.map((entry) {
-              final keyLabel = entry.value;
-              final isLast = entry.key == row.length - 1;
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: isLast ? 0 : 10),
-                  child: _KeypadKey(
-                    label: keyLabel,
-                    disabled: disabled,
-                    onPressed: () {
-                      if (keyLabel == '⌫') {
-                        onBackspace();
-                      } else if (keyLabel == 'C') {
-                        onClear();
-                      } else {
-                        onDigit(keyLabel);
-                      }
-                    },
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _KeypadKey extends StatelessWidget {
-  const _KeypadKey({
-    required this.label,
-    required this.disabled,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool disabled;
-  final VoidCallback onPressed;
-
-  String get _semanticLabel {
-    if (label == '⌫') return 'Hapus satu digit';
-    if (label == 'C') return 'Bersihkan PIN';
-    return 'Angka $label';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: !disabled,
-      label: _semanticLabel,
-      child: Opacity(
-        opacity: disabled ? 0.5 : 1.0,
-        child: Material(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: const BorderSide(color: AppColors.loginKeyBorder),
-          ),
-          child: InkWell(
-            onTap: disabled ? null : onPressed,
-            borderRadius: BorderRadius.circular(10),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Center(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: AppColors.loginKeyText,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

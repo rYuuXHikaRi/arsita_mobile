@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../themes/app_colors.dart';
+import '../themes/app_sizes.dart';
+import '../themes/app_spacing.dart';
+import '../themes/app_text.dart';
 import '../themes/app_theme.dart';
 
 /// Visual variants for [ArsitaButton].
@@ -16,9 +19,11 @@ class ArsitaButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.fullWidth = true,
-    this.height = 48,
+    this.height = AppSizes.minTouchTarget,
     this.flatColor,
     this.borderRadius,
+    this.gradient,
+    this.foregroundColor,
   });
 
   final String label;
@@ -31,6 +36,12 @@ class ArsitaButton extends StatelessWidget {
   final Color? flatColor;
   final double? borderRadius;
 
+  /// Replaces the variant's gradient (the period picker confirm button).
+  final Gradient? gradient;
+
+  /// Replaces the variant's text and icon colour.
+  final Color? foregroundColor;
+
   @override
   Widget build(BuildContext context) {
     final ext =
@@ -38,32 +49,34 @@ class ArsitaButton extends StatelessWidget {
     final radius = borderRadius ?? ext.buttonRadius;
     final isDisabled = onPressed == null || isLoading;
 
-    Gradient? gradient;
+    Gradient? effectiveGradient = gradient;
     Color? backgroundColor = flatColor;
-    Color foregroundColor = Colors.white;
+    Color textColor = foregroundColor ?? AppColors.white;
     List<BoxShadow>? shadow;
 
-    if (backgroundColor == null) {
+    if (backgroundColor == null && effectiveGradient == null) {
       switch (variant) {
         case ArsitaButtonVariant.primary:
-          gradient = ext.primaryGradient;
+          effectiveGradient = ext.primaryGradient;
           shadow = ext.buttonShadow;
         case ArsitaButtonVariant.dismiss:
           backgroundColor = AppColors.primary;
         case ArsitaButtonVariant.dismissSoft:
           backgroundColor = AppColors.softFill;
-          foregroundColor = AppColors.primaryDark;
+          textColor = foregroundColor ?? AppColors.primaryDark;
         case ArsitaButtonVariant.destructive:
-          gradient = ext.destructiveGradient;
+          effectiveGradient = ext.destructiveGradient;
         case ArsitaButtonVariant.success:
-          gradient = ext.successGradient;
+          effectiveGradient = ext.successGradient;
       }
+    } else if (effectiveGradient != null) {
+      shadow = ext.buttonShadow;
     }
 
-    if (isDisabled) {
-      foregroundColor = variant == ArsitaButtonVariant.dismissSoft
+    if (isDisabled && foregroundColor == null) {
+      textColor = variant == ArsitaButtonVariant.dismissSoft
           ? AppColors.mutedText
-          : Colors.white;
+          : AppColors.white;
     }
 
     Widget content = Row(
@@ -72,31 +85,27 @@ class ArsitaButton extends StatelessWidget {
       children: [
         if (isLoading) ...[
           SizedBox(
-            width: 18,
-            height: 18,
+            width: AppSizes.buttonSpinner,
+            height: AppSizes.buttonSpinner,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
+              valueColor: AlwaysStoppedAnimation<Color>(textColor),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
         ] else if (icon != null) ...[
           IconTheme(
-            data: IconThemeData(color: foregroundColor, size: 18),
+            data: IconThemeData(color: textColor, size: AppSizes.buttonIcon),
             child: icon!,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.s8),
         ],
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: foregroundColor,
-              fontWeight: FontWeight.w800,
-              fontSize: 14,
-            ),
+            style: AppText.button.copyWith(color: textColor),
           ),
         ),
       ],
@@ -110,14 +119,19 @@ class ArsitaButton extends StatelessWidget {
           onTap: isDisabled ? null : onPressed,
           borderRadius: BorderRadius.circular(radius),
           child: Ink(
-            height: height < 48 ? 48 : height,
+            height: height < AppSizes.minTouchTarget
+                ? AppSizes.minTouchTarget
+                : height,
             width: fullWidth ? double.infinity : null,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s18,
+              vertical: AppSpacing.s10,
+            ),
             decoration: BoxDecoration(
-              color: gradient == null
+              color: effectiveGradient == null
                   ? (backgroundColor ?? AppColors.disabledGrey)
                   : null,
-              gradient: gradient,
+              gradient: effectiveGradient,
               borderRadius: BorderRadius.circular(radius),
               boxShadow: isDisabled ? null : shadow,
             ),

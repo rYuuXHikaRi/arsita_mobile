@@ -30,9 +30,9 @@ void main() {
       expect(statusOk.status, 'ok');
 
       final me = MeResponseDto.fromJson(ApiFixtures.me);
-      expect(me.name, 'Budi Santoso');
-      expect(me.division.name, 'Instalasi Gawat Darurat');
-      expect(me.device.bound, isTrue);
+      expect(me.profile.name, 'Budi Santoso');
+      expect(me.profile.divisionName, 'Instalasi Gawat Darurat');
+      expect(me.profile.deviceBound, isTrue);
 
       final schedule = ScheduleResponseDto.fromJson(ApiFixtures.schedule);
       expect(schedule.days, hasLength(2));

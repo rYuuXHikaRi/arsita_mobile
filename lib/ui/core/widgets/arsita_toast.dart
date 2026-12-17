@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../themes/app_colors.dart';
+import '../themes/app_motion.dart';
+import '../themes/app_radii.dart';
+import '../themes/app_sizes.dart';
+import '../themes/app_spacing.dart';
+import '../themes/app_text.dart';
 
 enum ArsitaToastKind { success, error, info }
 
@@ -31,14 +36,17 @@ class ArsitaToast extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 360),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        constraints: const BoxConstraints(maxWidth: AppSizes.toastMaxWidth),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s12,
+        ),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.r14),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x33000000),
+              color: AppColors.toastShadow,
               blurRadius: 12,
               offset: Offset(0, 4),
             ),
@@ -47,16 +55,12 @@ class ArsitaToast extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
+            Icon(icon, color: AppColors.white, size: AppSizes.toastIcon),
+            const SizedBox(width: AppSpacing.s10),
             Flexible(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: AppText.toast.copyWith(color: AppColors.white),
               ),
             ),
           ],
@@ -71,7 +75,7 @@ void showArsitaToast(
   BuildContext context, {
   required String message,
   ArsitaToastKind kind = ArsitaToastKind.info,
-  Duration duration = const Duration(milliseconds: 2500),
+  Duration duration = AppMotion.toastVisible,
 }) {
   final overlay = Overlay.maybeOf(context);
   if (overlay == null) return;
@@ -79,9 +83,9 @@ void showArsitaToast(
   late OverlayEntry entry;
   entry = OverlayEntry(
     builder: (ctx) => Positioned(
-      top: MediaQuery.paddingOf(ctx).top + 16,
-      left: 16,
-      right: 16,
+      top: MediaQuery.paddingOf(ctx).top + AppSpacing.s16,
+      left: AppSpacing.s16,
+      right: AppSpacing.s16,
       child: IgnorePointer(
         child: Center(
           child: ArsitaToast(message: message, kind: kind),
