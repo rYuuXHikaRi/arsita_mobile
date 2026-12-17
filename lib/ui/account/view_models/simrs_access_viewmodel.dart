@@ -1,18 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/simrs/simrs_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/simrs_access.dart';
 import '../../../utils/result.dart';
 import '../../core/strings/error_messages.dart';
 import '../account_strings.dart';
-import '../simrs/simrs_access_service.dart';
 import 'edit_profile_viewmodel.dart';
 
 /// ViewModel for Akses SIMRS (`scan_simrs.html`, `Design/05-akun/akses-simrs/*`).
 class SimrsAccessViewModel extends ChangeNotifier {
-  SimrsAccessViewModel({required SimrsAccessService service})
-    : _service = service;
+  SimrsAccessViewModel({required SimrsRepository simrsRepository})
+    : _simrsRepository = simrsRepository;
 
-  final SimrsAccessService _service;
+  final SimrsRepository _simrsRepository;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -33,7 +34,7 @@ class SimrsAccessViewModel extends ChangeNotifier {
   String get eligibilityNote => _eligibilityNote;
 
   bool get canScan => !_isLoading && !_isBusy && (_info?.eligible ?? false);
-  bool get isDemoMode => _service.isDemoMode;
+  bool get isDemoMode => _simrsRepository.isDemoMode;
 
   String get primaryButtonLabel => _hasAttempted
       ? AccountStrings.simrsScanAgain
@@ -48,7 +49,7 @@ class SimrsAccessViewModel extends ChangeNotifier {
     _eligibilityNote = AccountStrings.simrsPreparing;
     notifyListeners();
 
-    final result = await _service.fetchAccessInfo();
+    final result = await _simrsRepository.fetchAccessInfo();
     if (_disposed) return;
 
     _isLoading = false;
@@ -90,7 +91,7 @@ class SimrsAccessViewModel extends ChangeNotifier {
     _hasAttempted = true;
     notifyListeners();
 
-    final result = await _service.runReservedAction();
+    final result = await _simrsRepository.runReservedAction();
     if (_disposed) {
       return const AccountFeedback(
         isSuccess: false,
@@ -110,7 +111,7 @@ class SimrsAccessViewModel extends ChangeNotifier {
           message: value,
         );
       case Error<String>(:final error):
-        final message = _service.isDemoMode
+        final message = _simrsRepository.isDemoMode
             ? (error is ApiException
                   ? error.message
                   : AccountStrings.simrsDemoFailed)
@@ -126,8 +127,8 @@ class SimrsAccessViewModel extends ChangeNotifier {
   }
 
   Future<AccountFeedback> openHistory() async {
-    if (_service.isDemoMode) {
-      final result = await _service.runReservedAction();
+    if (_simrsRepository.isDemoMode) {
+      final result = await _simrsRepository.runReservedAction();
       return switch (result) {
         Ok<String>(:final value) => AccountFeedback(
           isSuccess: true,

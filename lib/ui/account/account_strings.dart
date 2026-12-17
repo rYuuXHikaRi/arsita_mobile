@@ -283,6 +283,19 @@ abstract final class AccountStrings {
   static const String photoPickerPending =
       'Pemilih foto belum tersedia pada build ini.';
 
+  /// APP-ONLY(D4, js/account.js:235-243): native source chooser for Foto Profil.
+  static const String photoSourceTitle = 'Pilih Sumber Foto';
+
+  /// web js/account.js:238 capture="user"
+  static const String photoSourceCamera = 'Ambil Selfie';
+
+  /// web js/account.js:235-241 file picker
+  static const String photoSourceGallery = 'Pilih dari Galeri';
+
+  /// APP-ONLY: shown if ImagePicker throws a PlatformException (camera/gallery denied).
+  static const String photoPickFailed =
+      'Foto tidak dapat diambil. Periksa izin kamera atau galeri lalu coba lagi.';
+
   /// web js/account.js:630
   static const String photoTooLarge =
       'Foto tidak dapat dikompres di bawah 200 KB. Coba foto lain.';
