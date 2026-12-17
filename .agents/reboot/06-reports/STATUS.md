@@ -11,8 +11,8 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 - last checkpoint: -
 
 ## S2: T2 Riwayat and Jadwal
-- state: not started
-- task: -
+- state: done
+- task: T2 complete + kit-v1.1 swap done (CR-T2-4 open for merge)
 - blocked on: -
 - heavy run: no
 - last checkpoint: -
