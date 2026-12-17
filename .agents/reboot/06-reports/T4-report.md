@@ -51,10 +51,12 @@ The proposed Indonesian sentences for pending/reserved states and `CR-T4-3` erro
 - Targeted T4 tests (`test/ui/account/edit_profile_dialog_test.dart`, `account_overlay_test.dart`, `reset_pin_and_simrs_test.dart`, `test/ui/payslip/payslip_dialog_test.dart`, `test/data/repositories/payslip/remote_payslip_repository_test.dart`, `test/data/repositories/profile/remote_profile_repository_test.dart`, `test/config/demo_profile_repository_test.dart`): 78/78 passed.
 - `test/ui/shell/arsita_shell_test.dart` updated per human approval (2026-12-17) to provide `FakePayslipRepository` and expect `'Pilih periode slip gaji yang ingin diunduh'` on Slip Gaji; 6/6 passed.
 - Full `tool/flutterw test` (after `arsita_shell_test.dart` update): **458/458 All tests passed!**
+- **Post-`kit-v1.1` rebase (`02da9de`):** Confirmed 0 `TODO(kit-request` stand-ins in `lib/` and `test/`. Re-ran `dart format --output=none --set-exit-if-changed lib test testing`, `tool/check_tokens.sh`, `tool/flutterw analyze` (`No issues found!`), and T4 + shell tests (`test/ui/account`, `test/ui/payslip`, `test/data/repositories/payslip`, `test/data/repositories/profile`, `test/config/demo_profile_repository_test.dart`, `test/ui/shell/arsita_shell_test.dart`): **84/84 passed**, nothing broke.
 
 ## Not checked / open change requests
 
-- `tool/verify.sh` & release APK build: **passed (run and reported by the human, 2026-12-17)**: `OK: /home/ryuumasuta/arsita-wt/s1/build/app/outputs/flutter-apk/app-release.apk supports Android API 21+, declares INTERNET, and passed all checks.` Real Android 5.0–13 device comparison remains open (human gate G3).
+- `tool/verify.sh` & release APK build on `kit-v1.1` rebase: not re-run by agent (earlier pre-rebase `tool/verify.sh` passed as reported by the human, 2026-12-17). Real Android 5.0–13 device comparison remains open (human gate G3).
+- Full non-T4 test suite after `kit-v1.1` rebase: only T4 + `arsita_shell_test.dart` (84 tests) were run per `KIT-V1.1.md`.
 - **`CR-T4-4` (open for main/INT):** `image_picker: 1.2.1` is not yet in `pubspec.yaml` (`EditProfileViewModel.pickPhoto` has an injectable `PhotoBytesPicker` hook ready for it).
 - **`CR-T4-5` (deferred to INT per human 2026-12-17):** `SimrsAccessService` stays inside `lib/ui/account/simrs/` now and moves to `lib/data/repositories/simrs/` at INT if desired.
 - **`CR-T4-6` (done in `track/t4-account` per human 2026-12-17):** `test/ui/shell/arsita_shell_test.dart` updated in S1; coordinate during T4 rebase over T5.
