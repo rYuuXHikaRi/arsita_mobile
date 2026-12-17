@@ -413,9 +413,9 @@ abstract final class AccountStrings {
   /// web scan_simrs.html:56 "Akses SIMRS disetujui"
   static const String simrsApprovedTitle = 'Akses SIMRS disetujui';
 
-  /// PENDING APPROVAL: honest pending message when server lacks SIMRS scan/history/doctor login.
+  /// APPROVED 2026-12-17: honest pending message when server lacks SIMRS scan/history/doctor login.
   static const String simrsPendingNotice =
-      'Pemindaian QR SIMRS, login dokter, dan riwayat akses belum tersedia di server. Silakan gunakan web ARSITA atau hubungi SDM.';
+      'Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP.';
 
   /// APP-ONLY(D4 demo): simulated SIMRS failure text.
   static const String simrsDemoFailed =

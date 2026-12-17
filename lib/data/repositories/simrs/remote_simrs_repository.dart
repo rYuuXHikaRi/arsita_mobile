@@ -36,7 +36,7 @@ class RemoteSimrsRepository implements SimrsRepository {
     return const Result.error(
       ApiException(
         code: ApiErrorCode.simrsUnavailable,
-        message: 'Fitur ini belum tersedia di server. Silakan hubungi SDM.',
+        message: 'Fitur ini belum tersedia di server. Silakan hubungi Tim EDP.',
         httpStatus: 503,
       ),
     );

@@ -42,7 +42,7 @@ abstract final class ErrorMessages {
     // contract: "Explain that the account is bound to another phone".
     // Sentence reused from login_viewmodel.dart.
     ApiErrorCode.deviceMismatch:
-        'Akun ini terikat pada perangkat lain. Silakan hubungi SDM.',
+        'Akun ini terikat pada perangkat lain. Silakan hubungi Tim EDP.',
     // contract: "QR is not an ARSITA code, allow rescan"
     ApiErrorCode.invalidQr: 'QR ini bukan kode ARSITA. Silakan scan ulang.',
     // contract: "Ask to move closer"
@@ -52,7 +52,7 @@ abstract final class ErrorMessages {
     ApiErrorCode.locationInactive: 'Lokasi presensi ini sedang tidak aktif.',
     // contract: "Show message, contact SDM"
     ApiErrorCode.gpsBlocked:
-        'Lokasi Anda tidak dapat diterima. Silakan hubungi SDM.',
+        'Lokasi Anda tidak dapat diterima. Silakan hubungi Tim EDP.',
     // contract: "Refresh the list"
     ApiErrorCode.leaveNotPending:
         'Pengajuan ini sudah diproses dan tidak bisa dibatalkan. Muat ulang daftar.',
@@ -81,14 +81,14 @@ abstract final class ErrorMessages {
     // contract: "Show message, allow retry"
     ApiErrorCode.unavailable: _unavailable,
     // contract: READ_ONLY means the server has writes off, so a save is
-    // refused (PENDING APPROVAL, was the generic _unavailable sentence).
+    // refused (approved by the human 2026-12-17; was the generic _unavailable sentence).
     ApiErrorCode.readOnly:
         'Server sedang tidak menerima perubahan. Silakan coba lagi nanti.',
     ApiErrorCode.txDeadlock: _unavailable,
     ApiErrorCode.leaveSchemaPending: _unavailable,
 
     // ---- Added 2026-12-17 for T4 (profile, photo, PIN, payslip, SIMRS).
-    // PENDING APPROVAL: every sentence below is proposed by the app team; the
+    // APPROVED by the human 2026-12-17 (server-side problems say "Tim EDP", employee-data problems say "SDM"); the
     // web shows the server's message and has no per-code copy. Sentences that
     // come from the web carry a cite.
     // contract: "Show the message at that field". The server's own message
@@ -101,14 +101,15 @@ abstract final class ErrorMessages {
     ApiErrorCode.notEligible: 'Akun Anda tidak aktif. Silakan hubungi SDM.',
     // contract: "Show message" (the server table is missing on develop)
     ApiErrorCode.profileSchemaPending:
-        'Data ini belum dapat disimpan di server. Silakan hubungi SDM.',
+        'Data ini belum dapat disimpan di server. Silakan hubungi Tim EDP.',
     // contract: "Ask for another PIN"
     ApiErrorCode.pinUnavailable:
         'PIN baru tidak dapat dipakai. Pilih PIN lain.',
     // contract: "Stay on the form, do not sign out"
-    ApiErrorCode.oldPinMismatch: 'PIN lama salah.',
+    ApiErrorCode.oldPinMismatch:
+        'PIN lama yang Anda masukkan salah. Periksa lalu coba lagi.',
     ApiErrorCode.pinSchemaPending:
-        'Penggantian PIN belum tersedia di server. Silakan hubungi SDM.',
+        'Penggantian PIN belum tersedia di server. Silakan hubungi Tim EDP.',
     // contract: "Pick another photo"
     ApiErrorCode.photoRequired: 'Pilih foto terlebih dahulu.',
     // web js/account.js:630 "Foto tidak dapat dikompres di bawah 200 KB. Coba foto lain."
@@ -132,9 +133,10 @@ abstract final class ErrorMessages {
     ApiErrorCode.slipUnavailable: 'Slip gaji belum tersedia',
     // contract: "Needs the SIMRS database, not available"
     ApiErrorCode.simrsUnavailable:
-        'Fitur ini belum tersedia di server. Silakan hubungi SDM.',
+        'Fitur ini belum tersedia di server. Silakan hubungi Tim EDP.',
     // contract: "Manual attendance is off"
-    ApiErrorCode.manualDisabled: 'Presensi manual dinonaktifkan.',
+    ApiErrorCode.manualDisabled:
+        'Presensi manual tidak tersedia. Silakan hubungi Admin SDM.',
   };
 
   /// Text shown when the countdown is unknown but the message needs one.

@@ -38,12 +38,12 @@ abstract final class PayslipStrings {
   /// web js/account.js:758 "OK"
   static const String ok = 'OK';
 
-  /// PENDING APPROVAL(D5): reserved preview title when ticket succeeds.
+  /// APPROVED 2026-12-17(D5): reserved preview title when ticket succeeds.
   static const String previewReservedTitle = 'Pratinjau Belum Tersedia';
 
-  /// PENDING APPROVAL(D5): reserved preview message (no PHP host call).
+  /// APPROVED 2026-12-17(D5): reserved preview message (no PHP host call).
   static String previewReservedMessage(String monthName, int year) =>
-      'Tiket slip gaji periode $monthName $year telah terverifikasi, tetapi pratinjau dan unduh PDF belum diaktifkan pada versi ini.';
+      'Permintaan slip gaji periode $monthName $year berhasil, tetapi pratinjau PDF belum tersedia.';
 
   /// Formats `YYYY-MM` period payload (`api-contract.md:51`).
   static String formatPeriodCode(int year, int month) =>
