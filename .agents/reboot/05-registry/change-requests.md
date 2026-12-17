@@ -68,7 +68,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
   - `calendarGrayBorder` (`0xFFD5C5B6`) for `.gray` / `.no-jadwal` dashed border.
   - `statusLeavePendingBg` (`0xFFFEF3C7`), `statusLeavePendingText` (`0xFF92400E`), `statusLeaveCancelledBg` (`0xFFE2E8F0`), `statusLeaveCancelledText` (`0xFF475569`).
 - Workaround meanwhile: Map to closest existing `AppColors` tokens (`softFillAlt`, `calendarEmptyBorder`, `summaryStart`, `surfaceWarm`, `chipPendingBg`, `chipPendingText`, `stoppedEnd`, `holidayRose`, `destructiveStart`) marked `TODO(kit-request CR-T2-1)`.
-- Status: open
+- Status: done (kit-v1.1)
 
 ### CR-T2-2: Update StatusBadge.attendance(incomplete) colours to match final web CSS override
 - Track: T2   Date: 2026-12-17
@@ -76,7 +76,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `02-audit/riwayat.md` row R-13; `scan.html:L3751-3754` (`".status-belum { background: #dbeafe !important; color: #1e40af !important; }"`).
 - Wanted change: Update `AppColors.statusIncompleteBg` to `0xFFDBEAFE` and `AppColors.statusIncompleteText` to `0xFF1E40AF` (citing `scan.html:L3751-3754`) in `lib/ui/core/themes/app_colors.dart`.
 - Workaround meanwhile: Use `StatusBadge` custom constructor with `AppColors.pulangTileBg` / `AppColors.incompleteStart` marked `TODO(kit-request CR-T2-2)`.
-- Status: open
+- Status: done (kit-v1.1)
 
 ### CR-T2-3: Optional leading blank cell builder on MonthCalendarGrid
 - Track: T2   Date: 2026-12-17
@@ -84,7 +84,7 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Evidence: `02-audit/riwayat.md` row R-08; `02-audit/jadwal.md` row J-06; `scan.html:L10417-10421`, `L11439-11443`.
 - Wanted change: Add an optional `WidgetBuilder? leadingBlankBuilder` parameter to `MonthCalendarGrid` in `lib/ui/core/widgets/month_calendar_grid.dart` (defaulting to `SizedBox.shrink()` so existing callers do not change).
 - Workaround meanwhile: Use `MonthCalendarGrid<T>` as-is with `SizedBox.shrink()` leading blanks marked `TODO(kit-request CR-T2-3)`.
-- Status: open
+- Status: done (kit-v1.1)
 
 ### CR-T2-4: Update arsita_shell_test.dart after T2 replaces Riwayat/Jadwal placeholders
 - Track: T2   Date: 2026-12-17

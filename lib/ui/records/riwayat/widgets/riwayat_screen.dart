@@ -176,11 +176,11 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.s6),
-        // TODO(kit-request CR-T2-3): leading blanks render SizedBox.shrink()
         MonthCalendarGrid<AttendanceMonthDay>(
           year: vm.year,
           month: vm.month,
           dataFor: monthData.dayForDate,
+          leadingBlankBuilder: (_) => const CalendarGrayBlankCell(),
           isDayTappable: (date) =>
               monthData.dayForDate(date)?.isTappable ?? false,
           onDayTap: (date) {
@@ -324,17 +324,19 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           case LeaveStatus.unknown:
             dashedBorderColor = AppColors.warningEnd;
           case LeaveStatus.ditolak:
-            // TODO(kit-request CR-T2-1): #7f1d1d border
-            solidBorderColor = AppColors.destructiveStart;
+            solidBorderColor = AppColors.holidayTitleDark;
           case LeaveStatus.dibatalkan:
             dashedBorderColor = AppColors.stoppedEnd;
           case LeaveStatus.disetujui:
             break;
         }
       case CalendarCellKind.holiday:
-        // TODO(kit-request CR-T2-1): #fff1f2 -> #ffe4e6 & rose border
-        backgroundColor = AppColors.chipRejectedBg;
-        solidBorderColor = AppColors.chipRejectedBorder;
+        gradient = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.holidayCellStart, AppColors.holidayCellEnd],
+        );
+        solidBorderColor = AppColors.holidayCellBorder;
         numberColor = AppColors.holidayRose;
       case CalendarCellKind.sitanala:
         // web scan.html:L4491-4508: white card + #5a2d12 text
@@ -342,20 +344,12 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         solidBorderColor = AppColors.hairline;
         numberColor = AppColors.primaryDark;
       case CalendarCellKind.sunday:
-        if (day.isFuture) {
-          backgroundColor = AppColors.calendarSundayBg;
-          // TODO(kit-request CR-T2-1): soft red border
-          solidBorderColor = AppColors.chipRejectedBorder;
-          numberColor = AppColors.sundayRed;
-        } else {
-          backgroundColor = AppColors.calendarSundayBg;
-          solidBorderColor = AppColors.chipRejectedBorder;
-          numberColor = AppColors.sundayRed;
-        }
+        backgroundColor = AppColors.calendarSundayBg;
+        solidBorderColor = AppColors.holidayCellBorder;
+        numberColor = AppColors.sundayRed;
       case CalendarCellKind.future:
-        // TODO(kit-request CR-T2-1): #d5c5b6 dashed border
         backgroundColor = AppColors.softFillAlt;
-        dashedBorderColor = AppColors.calendarEmptyBorder;
+        dashedBorderColor = AppColors.calendarGrayBorder;
         numberColor = AppColors.calendarFutureText;
       case CalendarCellKind.emptyPast:
         backgroundColor = AppColors.surfaceWarm;
@@ -657,7 +651,6 @@ class _HolidaySummaryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(kit-request CR-T2-1): #fff7f7 end & #7f1d1d title tokens
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -673,10 +666,10 @@ class _HolidaySummaryBanner extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.white, AppColors.chipRejectedBg],
+              colors: [AppColors.white, AppColors.holidayBannerEnd],
             ),
             borderRadius: BorderRadius.circular(AppRadii.r12),
-            border: Border.all(color: AppColors.chipRejectedBorder),
+            border: Border.all(color: AppColors.holidayBannerBorder),
           ),
           child: Row(
             children: [
@@ -684,9 +677,9 @@ class _HolidaySummaryBanner extends StatelessWidget {
                 width: AppSizes.tileIcon,
                 height: AppSizes.tileIcon,
                 decoration: BoxDecoration(
-                  color: AppColors.chipRejectedBg,
+                  color: AppColors.holidayCellStart,
                   borderRadius: BorderRadius.circular(AppRadii.r10),
-                  border: Border.all(color: AppColors.chipRejectedBorder),
+                  border: Border.all(color: AppColors.holidayBannerBorder),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -702,7 +695,7 @@ class _HolidaySummaryBanner extends StatelessWidget {
                     Text(
                       RecordsStrings.holidaySummaryTitle(count),
                       style: AppText.caption.copyWith(
-                        color: AppColors.destructiveStart,
+                        color: AppColors.holidayTitleDark,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -756,7 +749,6 @@ class _SitanalaSummaryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(kit-request CR-T2-1): #fff8ee & orange border tokens
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -772,10 +764,10 @@ class _SitanalaSummaryBanner extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.white, AppColors.summaryStart],
+              colors: [AppColors.white, AppColors.sitanalaBannerEnd],
             ),
             borderRadius: BorderRadius.circular(AppRadii.r12),
-            border: Border.all(color: AppColors.summaryBorder),
+            border: Border.all(color: AppColors.sitanalaBorder),
           ),
           child: Row(
             children: [

@@ -147,14 +147,11 @@ class RiwayatDayDetailDialog extends StatelessWidget {
       );
     }
     if (holidayOnly) {
-      // TODO(kit-request CR-T2-2): web uses .status-belum (#dbeafe / #1e40af)
-      return StatusBadge(
+      return StatusBadge.attendance(
+        AttendanceBadgeKind.incomplete,
         label: day.holiday!.isJoint
             ? RecordsStrings.jointLeaveTitle
             : RecordsStrings.holidayTitle,
-        background: AppColors.pulangTileBg,
-        foreground: AppColors.incompleteStart,
-        style: AppText.statusLabel,
       );
     }
     if (leaveOnly) {
@@ -179,12 +176,9 @@ class RiwayatDayDetailDialog extends StatelessWidget {
         AttendanceBadgeKind.late,
         label: RecordsStrings.statusLate,
       ),
-      AttendanceDayStatus.incomplete => StatusBadge(
-        // TODO(kit-request CR-T2-2): #dbeafe / #1e40af from scan.html:L3751-3754
+      AttendanceDayStatus.incomplete => StatusBadge.attendance(
+        AttendanceBadgeKind.incomplete,
         label: RecordsStrings.statusIncomplete,
-        background: AppColors.pulangTileBg,
-        foreground: AppColors.incompleteStart,
-        style: AppText.statusLabel,
       ),
       AttendanceDayStatus.incompleteLate => StatusBadge.attendance(
         AttendanceBadgeKind.late,
@@ -207,17 +201,21 @@ class RiwayatDayDetailDialog extends StatelessWidget {
         LeaveBadgeKind.approved,
         label: label,
       ),
-      LeaveStatus.menunggu || LeaveStatus.unknown => StatusBadge.leave(
-        LeaveBadgeKind.pending,
+      LeaveStatus.menunggu || LeaveStatus.unknown => StatusBadge(
         label: label,
+        background: AppColors.statusLeavePendingBg,
+        foreground: AppColors.statusLeavePendingText,
+        style: AppText.statusLabel,
       ),
       LeaveStatus.ditolak => StatusBadge.leave(
         LeaveBadgeKind.rejected,
         label: label,
       ),
-      LeaveStatus.dibatalkan => StatusBadge.leave(
-        LeaveBadgeKind.cancelled,
+      LeaveStatus.dibatalkan => StatusBadge(
         label: label,
+        background: AppColors.statusLeaveCancelledBg,
+        foreground: AppColors.statusLeaveCancelledText,
+        style: AppText.statusLabel,
       ),
     };
   }
@@ -350,7 +348,6 @@ class _HolidayNoteCard extends StatelessWidget {
         ? RecordsStrings.holidayNotePresent
         : RecordsStrings.holidayNoteAbsent;
 
-    // TODO(kit-request CR-T2-1): holiday note gradient & border tokens
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s10),
       decoration: BoxDecoration(
@@ -358,14 +355,17 @@ class _HolidayNoteCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: hasAttendance
-              ? const [AppColors.summaryStart, AppColors.surfaceWarm]
-              : const [AppColors.chipRejectedBg, AppColors.surfaceWarm],
+              ? const [
+                  AppColors.summaryStart,
+                  AppColors.holidayNoteAttendanceEnd,
+                ]
+              : const [AppColors.holidayCellStart, AppColors.holidayNoteEnd],
         ),
         borderRadius: BorderRadius.circular(AppRadii.r14),
         border: Border.all(
           color: hasAttendance
-              ? AppColors.summaryBorder
-              : AppColors.chipRejectedBorder,
+              ? AppColors.sitanalaBorder
+              : AppColors.holidayCellBorder,
         ),
       ),
       child: Column(
@@ -394,7 +394,7 @@ class _HolidayNoteCard extends StatelessWidget {
                       style: AppText.caption.copyWith(
                         color: hasAttendance
                             ? AppColors.statusLateText
-                            : AppColors.destructiveStart,
+                            : AppColors.holidayTitleDark,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -444,17 +444,16 @@ class _SitanalaNoteCard extends StatelessWidget {
         ? RecordsStrings.sitanalaNotePresent
         : RecordsStrings.sitanalaNoteAbsent;
 
-    // TODO(kit-request CR-T2-1): sitanala note tokens
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s10),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.summaryStart, AppColors.surfaceWarm],
+          colors: [AppColors.summaryStart, AppColors.holidayNoteAttendanceEnd],
         ),
         borderRadius: BorderRadius.circular(AppRadii.r14),
-        border: Border.all(color: AppColors.summaryBorder),
+        border: Border.all(color: AppColors.sitanalaBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

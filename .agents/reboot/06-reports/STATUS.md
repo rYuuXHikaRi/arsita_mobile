@@ -12,7 +12,7 @@ Each seat edits **only its own block**, at the start and end of every task. At m
 
 ## S2: T2 Riwayat and Jadwal
 - state: done
-- task: T2.1–T2.9 complete; T2-report.md written (CR-T2-1..4 open)
+- task: T2 complete + kit-v1.1 swap done (CR-T2-4 open for merge)
 - blocked on: -
 - heavy run: no
 - last checkpoint: -

@@ -45,10 +45,10 @@ Every UI element, rule, and string traces to:
 - **Reused kit components:** `ArsitaDialog` (plain style), `ArsitaOverlayPage`, `ArsitaCard`, `CalendarMonthBar`, `PeriodPickerDialog`, `MonthCalendarGrid<T>`, `LegendRow`, `StatusBadge`, `LabeledValueRow`, `LeaveTypeStyle` (`LeaveSurface.riwayat` and `LeaveSurface.jadwal`), `AsyncStateBody`, `EmptyView`, `RouteViewModelHost`, `AppColors`, `AppText`, `AppSpacing`, `AppRadii`, `AppSizes`, `AppStrings`, `ErrorMessages`, `WibTime`.
 - **Created in `lib/ui/records/`:** `RecordsStrings` (feature strings file), `DashedCellBox` (shared dashed-border cell wrapper for Riwayat & Jadwal, composed from `AppColors`/`AppRadii`), `RiwayatScreen`, `RiwayatDayDetailDialog`, `RiwayatHolidayDetailDialog`, `JadwalScreen`, `JadwalDayDetailDialog`, `RiwayatViewModel`, `JadwalViewModel`.
 - **Change requests filed (`05-registry/change-requests.md`):**
-  - `CR-T2-1` (`open`): missing `AppColors` tokens for holiday/Sitanala/dashed-border/leave-status pills.
-  - `CR-T2-2` (`open`): update `StatusBadge.attendance(incomplete)` from `#FEE2E2/#991B1B` (`scan.html:L1500-1503`) to final CSS `#DBEAFE/#1E40AF` (`scan.html:L3751-3754`).
-  - `CR-T2-3` (`open`): optional `leadingBlankBuilder` on `MonthCalendarGrid` for `.calendar-day.gray` leading boxes.
-  - `CR-T2-4` (`open`): update `test/ui/shell/arsita_shell_test.dart` (owned by T5) for the replaced `/riwayat` and `/jadwal` placeholders and required providers.
+  - `CR-T2-1` (`done (kit-v1.1)`): `holiday*`, `sitanala*`, `calendarGrayBorder`, `statusLeavePending*`, `statusLeaveCancelled*` tokens added in `AppColors` and swapped into `riwayat_screen.dart`, `riwayat_day_detail_dialog.dart`, `riwayat_holiday_detail_dialog.dart`, `jadwal_screen.dart`, `dashed_cell_box.dart`, and `records_strings.dart`.
+  - `CR-T2-2` (`done (kit-v1.1)`): `StatusBadge.attendance(incomplete)` updated to blue (`#DBEAFE/#1E40AF`, `scan.html:L3751-3754`) in kit; local override removed from `riwayat_day_detail_dialog.dart`.
+  - `CR-T2-3` (`done (kit-v1.1)`): `MonthCalendarGrid.leadingBlankBuilder` added in kit; `RiwayatScreen` and `JadwalScreen` now render `CalendarGrayBlankCell` for leading blank slots (verified in widget tests).
+  - `CR-T2-4` (`open` — handled at merge time per `NOTICE-1`): update `test/ui/shell/arsita_shell_test.dart` (owned by T5) for the replaced `/riwayat` and `/jadwal` placeholders and required providers.
 
 ## Decisions confirmed / defaulted
 
@@ -59,17 +59,17 @@ Every UI element, rule, and string traces to:
 
 ## Verified (commands actually run)
 
-- `/home/ryuumasuta/develop/flutter-3.32.8/bin/dart format` on all 28 T2 files (`13 changed`).
-- After final edit:
+- After `kit-v1.1` swap (`2026-12-17`):
+  - `grep -rn "TODO(kit-request" lib/ test/`: zero matches (`ZERO_TODOS`).
+  - `/home/ryuumasuta/develop/flutter-3.32.8/bin/dart format lib/ui/records/ test/ui/records/`: `Formatted 14 files (0 changed)` on final check.
   - `tool/check_tokens.sh`: `OK: token guard passed (12 files with baseline violations).` (`0` violations in all T2 files).
-  - `tool/flutterw analyze`: `No issues found! (ran in 2.3s)`
-  - `tool/flutterw test test/data/repositories/schedule/ test/data/repositories/holiday/ test/domain/use_cases/build_attendance_month_use_case_test.dart test/ui/records/`: **38 passed, 0 failed** (`All tests passed!`), including `320x568` at text scale `1.3` tests for both `RiwayatScreen` and `JadwalScreen`.
-- Before formatting (same logic, before removing 7 unused imports and `dart format`):
-  - Full `tool/flutterw test`: **437 passed, 3 failed** — all 3 failures were in T5-owned `test/ui/shell/arsita_shell_test.dart` (`ProviderNotFoundException` + `'Segera hadir'` assertions for `/riwayat` and `/jadwal`, filed as `CR-T2-4`).
+  - `tool/flutterw analyze`: `No issues found! (ran in 2.4s)`
+  - `tool/flutterw test test/data/repositories/schedule/ test/data/repositories/holiday/ test/domain/use_cases/build_attendance_month_use_case_test.dart test/ui/records/`: **38 passed, 0 failed** (`All tests passed!`), including `CalendarGrayBlankCell` assertions and `320x568` at text scale `1.3` tests for both `RiwayatScreen` and `JadwalScreen`.
+- Earlier full-suite baseline (before `kit-v1.1` rebase):
+  - Full `tool/flutterw test`: **437 passed, 3 failed** — all 3 failures were in T5-owned `test/ui/shell/arsita_shell_test.dart` (`ProviderNotFoundException` + `'Segera hadir'` assertions for `/riwayat` and `/jadwal`, tracked in `CR-T2-4`).
 
 ## Not verified / needs human (gate G3)
 
-- `tool/verify.sh` and release APK build (forbidden to agents).
-- Comparing a real month of a test account against the web / Rust API on a physical device or emulator.
-- Visual review of CR workarounds (`CR-T2-1`, `CR-T2-2`, `CR-T2-3`) and whether to accept those CRs before/during INT.
-- Re-running the full `tool/flutterw test` suite once `CR-T2-4` is applied to `test/ui/shell/arsita_shell_test.dart`.
+- `tool/verify.sh` and release APK build (forbidden to agents; `arsita_shell_test.dart` needs `CR-T2-4` at merge time for full `flutter test` to pass).
+- Visual comparison of `kit-v1.1` holiday, Sitanala, blue `status-belum` badge, and dashed gray leading cells on a phone/emulator against the web / screenshots (`history.png`, `schedule.png`).
+- Comparing a real month of a test account against the web / Rust API.

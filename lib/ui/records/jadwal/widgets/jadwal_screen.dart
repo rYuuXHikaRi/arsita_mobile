@@ -145,11 +145,11 @@ class _JadwalScreenState extends State<JadwalScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.s8),
-        // TODO(kit-request CR-T2-3): leading blanks render SizedBox.shrink()
         MonthCalendarGrid<JadwalCalendarDay>(
           year: vm.year,
           month: vm.month,
           dataFor: monthData.dayForDate,
+          leadingBlankBuilder: (_) => const CalendarGrayBlankCell(),
           isDayTappable: (date) =>
               monthData.dayForDate(date)?.isTappable ?? false,
           onDayTap: (date) {
@@ -244,9 +244,8 @@ class _JadwalScreenState extends State<JadwalScreen> {
           ),
         );
       case JadwalCellKind.none:
-        // TODO(kit-request CR-T2-1): #d5c5b6 dashed border
         return DashedCellBox(
-          borderColor: AppColors.calendarEmptyBorder,
+          borderColor: AppColors.calendarGrayBorder,
           borderRadius: AppRadii.r12,
           backgroundColor: AppColors.softFillAlt,
           child: Center(

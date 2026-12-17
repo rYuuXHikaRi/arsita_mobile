@@ -5,6 +5,7 @@ import 'package:arsita_mobile/ui/core/strings/app_strings.dart';
 import 'package:arsita_mobile/ui/records/jadwal/view_models/jadwal_viewmodel.dart';
 import 'package:arsita_mobile/ui/records/jadwal/widgets/jadwal_screen.dart';
 import 'package:arsita_mobile/ui/records/records_strings.dart';
+import 'package:arsita_mobile/ui/records/widgets/dashed_cell_box.dart';
 import 'package:arsita_mobile/utils/result.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,7 @@ void main() {
           find.text('CS'),
           findsNWidgets(2),
         ); // Dec 8 & Dec 9 approved Sakit
+        expect(find.byType(CalendarGrayBlankCell), findsNWidgets(2));
         expect(tester.takeException(), isNull);
 
         // Tap day 1 -> Shift 1 07:30 - 14:30

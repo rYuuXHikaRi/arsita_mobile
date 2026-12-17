@@ -61,14 +61,13 @@ class RiwayatHolidayDetailDialog extends StatelessWidget {
         children: [
           Row(
             children: [
-              // TODO(kit-request CR-T2-1): #fff1f2 fill & rose border
               Container(
                 width: AppSizes.statusIcon,
                 height: AppSizes.statusIcon,
                 decoration: BoxDecoration(
-                  color: AppColors.chipRejectedBg,
+                  color: AppColors.holidayCellStart,
                   borderRadius: BorderRadius.circular(AppRadii.r14),
-                  border: Border.all(color: AppColors.chipRejectedBorder),
+                  border: Border.all(color: AppColors.holidayBannerBorder),
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -129,16 +128,18 @@ class _HolidayItemCard extends StatelessWidget {
       isJoint: entry.isJoint,
     );
 
-    // TODO(kit-request CR-T2-1): #fffaf3 / #b45309 for cuti bersama
-    final cardColor = entry.isJoint ? AppColors.surfaceWarm : AppColors.white;
+    final cardColor = entry.isJoint
+        ? AppColors.holidayJointBg
+        : AppColors.white;
     final borderColor = entry.isJoint
-        ? AppColors.summaryBorder
-        : AppColors.chipRejectedBorder;
-    final iconBg = entry.isJoint
-        ? AppColors.summaryStart
-        : AppColors.chipRejectedBg;
+        ? AppColors.sitanalaBorder
+        : AppColors.holidayBannerBorder;
+    final iconBg = RecordsStrings.holidayThemeIconBg(
+      entry.name,
+      isJoint: entry.isJoint,
+    );
     final dateColor = entry.isJoint
-        ? AppColors.amberText
+        ? AppColors.holidayJointDate
         : AppColors.holidayRose;
 
     return Container(

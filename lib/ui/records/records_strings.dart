@@ -1,6 +1,9 @@
+import 'package:flutter/painting.dart';
+
 import '../../domain/models/leave.dart';
 import '../core/strings/app_strings.dart';
 import '../core/strings/leave_types.dart';
+import '../core/themes/app_colors.dart';
 
 /// User-facing Indonesian strings for Riwayat Presensi and Jadwal Kerja.
 ///
@@ -199,5 +202,42 @@ abstract final class RecordsStrings {
     if (value.contains('tahun baru')) return '🎆';
     if (isJoint || value.contains('cuti bersama')) return '🧳';
     return '📅';
+  }
+
+  /// Theme icon backgrounds matching `scan.html:L9185-9222` & `L3766-3795`.
+  static Color holidayThemeIconBg(String name, {required bool isJoint}) {
+    final value = name.toLowerCase();
+    if (value.contains('yesus') ||
+        value.contains('isa almasih') ||
+        value.contains('isa al masih') ||
+        value.contains('jumat agung') ||
+        value.contains('paskah') ||
+        value.contains('natal')) {
+      return AppColors.holidayIconChristian;
+    }
+    if (value.contains('idul') ||
+        value.contains('lebaran') ||
+        value.contains('maulid') ||
+        value.contains('isra') ||
+        value.contains('miraj') ||
+        value.contains('mikraj') ||
+        value.contains("mi'raj") ||
+        value.contains('muharam') ||
+        value.contains('hijriah')) {
+      return AppColors.holidayIconIslam;
+    }
+    if (value.contains('nyepi')) return AppColors.holidayIconHindu;
+    if (value.contains('waisak')) return AppColors.holidayIconBuddhist;
+    if (value.contains('imlek')) return AppColors.holidayIconChinese;
+    if (value.contains('kemerdekaan') ||
+        value.contains('pancasila') ||
+        value.contains('buruh')) {
+      return AppColors.holidayIconNational;
+    }
+    if (value.contains('tahun baru')) return AppColors.holidayIconNewYear;
+    if (isJoint || value.contains('cuti bersama')) {
+      return AppColors.holidayIconJoint;
+    }
+    return AppColors.holidayIconNational;
   }
 }

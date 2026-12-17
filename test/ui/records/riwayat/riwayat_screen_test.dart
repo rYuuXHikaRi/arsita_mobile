@@ -7,6 +7,7 @@ import 'package:arsita_mobile/ui/core/strings/app_strings.dart';
 import 'package:arsita_mobile/ui/records/records_strings.dart';
 import 'package:arsita_mobile/ui/records/riwayat/view_models/riwayat_viewmodel.dart';
 import 'package:arsita_mobile/ui/records/riwayat/widgets/riwayat_screen.dart';
+import 'package:arsita_mobile/ui/records/widgets/dashed_cell_box.dart';
 import 'package:arsita_mobile/utils/result.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,6 +115,7 @@ void main() {
           find.text(RecordsStrings.holidaySummaryTitle(1)),
           findsOneWidget,
         );
+        expect(find.byType(CalendarGrayBlankCell), findsNWidgets(2));
         expect(tester.takeException(), isNull);
 
         // Open holiday detail modal

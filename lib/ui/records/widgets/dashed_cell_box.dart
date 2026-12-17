@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/themes/app_colors.dart';
+import '../../core/themes/app_radii.dart';
+
 /// Rounded box with a dashed outline for calendar future/no-schedule cells
 /// and pending/cancelled leave markers (`scan.html:L1429, L1831, L2603, L2614`).
 class DashedCellBox extends StatelessWidget {
@@ -96,4 +99,22 @@ class _DashedBorderPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth ||
       oldDelegate.dashLength != dashLength ||
       oldDelegate.gapLength != gapLength;
+}
+
+/// Leading blank calendar placeholder matching web `.calendar-day.gray`
+/// (`scan.html:L10417-10421`, `L11439-11443`).
+class CalendarGrayBlankCell extends StatelessWidget {
+  const CalendarGrayBlankCell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: DashedCellBox(
+        borderColor: AppColors.calendarGrayBorder,
+        borderRadius: AppRadii.r12,
+        backgroundColor: AppColors.softFillAlt,
+        child: const SizedBox.shrink(),
+      ),
+    );
+  }
 }
