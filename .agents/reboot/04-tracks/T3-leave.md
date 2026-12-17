@@ -30,24 +30,24 @@ lacks something the form needs, file a change request.
 
 ## Tasks
 
-- [ ] T3.1 Fill `02-audit/pengajuan.md`.
-- [ ] T3.2 Chooser: "Cuti / Izin", "Manual", "Batal" exactly as the web (labels from the web's code).
-- [ ] T3.3 Manual attendance: information dialog only (web 8448–8465), no request is sent.
-- [ ] T3.4 Form: types from the server (never a typed list), start and end date (past allowed, end not before
+- [x] T3.1 Fill `02-audit/pengajuan.md`.
+- [x] T3.2 Chooser: "Cuti / Izin", "Manual", "Batal" exactly as the web (labels from the web's code).
+- [x] T3.3 Manual attendance: information dialog only (web 8448–8465), no request is sent.
+- [x] T3.4 Form: types from the server (never a typed list), start and end date (past allowed, end not before
       start), reason; "Ajukan" is the primary button and "Lihat Riwayat Pengajuan" secondary. Validation
       messages from the strings file. Disable buttons while sending.
-- [ ] T3.5 Submit safety: one submit per tap; **never resubmit automatically**. After a timeout reload the
+- [x] T3.5 Submit safety: one submit per tap; **never resubmit automatically**. After a timeout reload the
       list and tell the user to check before trying again. `LEAVE_OVERLAP` keeps the form filled;
       `LEAVE_NOT_PENDING` reloads the list. Error text only through `ErrorMessages` from the kit.
-- [ ] T3.6 History: year filter, cards with `StatusBadge` for `Menunggu`, `Disetujui`, `Ditolak`, `Dibatalkan`,
+- [x] T3.6 History: year filter, cards with `StatusBadge` for `Menunggu`, `Disetujui`, `Ditolak`, `Dibatalkan`,
       empty and error states.
-- [ ] T3.7 Detail: type, dates, status, reason, rejection reason; "Batalkan Pengajuan" only for `Menunggu`,
+- [x] T3.7 Detail: type, dates, status, reason, rejection reason; "Batalkan Pengajuan" only for `Menunggu`,
       with confirmation.
-- [ ] T3.8 Wiring in `leave_routes.dart` and `leave_providers.dart` (remote and demo with a fake that never
+- [x] T3.8 Wiring in `leave_routes.dart` and `leave_providers.dart` (remote and demo with a fake that never
       leaves memory).
-- [ ] T3.9 Tests: validation, each error code, double tap submits once, cancel flow, long reason text, empty
+- [x] T3.9 Tests: validation, each error code, double tap submits once, cancel flow, long reason text, empty
       and error, small screen with the keyboard open (320x568, text scale 1.3).
-- [ ] T3.10 Migrate your folders to tokens and strings; `06-reports/T3-report.md`.
+- [x] T3.10 Migrate your folders to tokens and strings; `06-reports/T3-report.md`.
 
 ## Out of scope
 

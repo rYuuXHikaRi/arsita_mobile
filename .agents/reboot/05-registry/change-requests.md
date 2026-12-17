@@ -149,6 +149,14 @@ Statuses: `open`, `accepted`, `done (<commit or tag>)`, `rejected (<reason>)`.
 - Workaround meanwhile: None needed in T2 files (`lib/routing/feature_routes/records_routes.dart` is verified by `test/ui/records/records_wiring_test.dart`); reported in `06-reports/T2-report.md`.
 - Status: open
 
+### CR-T3-1: Update arsita_shell_test.dart after T3 replaces Pengajuan placeholder
+- Track: T3   Date: 2026-12-17
+- Need: `test/ui/shell/arsita_shell_test.dart` (owned by T5 per `05-registry/ownership.md:65`) lacks `Provider<LeaveRepository>` in `_buildShellApp` and asserts `'Segera hadir'` when tapping `'Pengajuan'` (`arsita_shell_test.dart:L30-72, L121`). Replacing `PlaceholderOverlayScreen('Pengajuan')` in `leave_routes.dart` (T3.8) causes those shell overlay tests to fail without updating `arsita_shell_test.dart`.
+- Evidence: `test/ui/shell/arsita_shell_test.dart:L30-72, L121`; `lib/routing/feature_routes/leave_routes.dart`; `02-audit/pengajuan.md` row P-01.
+- Wanted change: At integration (`INT`), add `...leaveProvidersDevelopment()` (or `Provider<LeaveRepository>(create: (_) => FakeLeaveRepository())`) to `_buildShellApp` in `test/ui/shell/arsita_shell_test.dart` and update the `'Pengajuan'` row expectation from `'Segera hadir'` to `'Pilih Pengajuan'`.
+- Workaround meanwhile: Keep `test/ui/shell/arsita_shell_test.dart` untouched in T3 (human-approved 2026-12-17); verify T3 wiring with dedicated tests in `test/ui/leave/`.
+- Status: open
+
 ## NOTICE-1 (2026-12-17, main session): kit-v1.1 applied
 
 The human reviewed each open kit request one by one and accepted CR-T1-1, CR-T2-1, CR-T2-2, CR-T2-3 and CR-T5-1.
