@@ -2,16 +2,21 @@ import 'package:arsita_mobile/data/services/api/api_exception.dart';
 import 'package:arsita_mobile/domain/models/employee_profile.dart';
 import 'package:arsita_mobile/ui/core/strings/error_messages.dart';
 import 'package:arsita_mobile/ui/core/themes/app_theme.dart';
+import 'package:arsita_mobile/ui/core/themes/app_colors.dart';
 import 'package:arsita_mobile/ui/core/widgets/arsita_overlay_page.dart';
 import 'package:arsita_mobile/ui/core/widgets/pin_keypad.dart';
+import 'package:arsita_mobile/ui/payslip/payslip_preview_request.dart';
 import 'package:arsita_mobile/ui/payslip/payslip_strings.dart';
+import 'package:arsita_mobile/ui/payslip/view_models/payslip_preview_viewmodel.dart';
 import 'package:arsita_mobile/ui/payslip/view_models/payslip_viewmodel.dart';
 import 'package:arsita_mobile/ui/payslip/widgets/payslip_dialog.dart';
+import 'package:arsita_mobile/ui/payslip/widgets/payslip_preview_dialog.dart';
 import 'package:arsita_mobile/utils/result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../testing/fakes/fake_pdf_services.dart';
 import '../../../testing/fakes/fake_profile_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
 import '../../../testing/fakes/payslip_fake_repository.dart';
@@ -26,6 +31,14 @@ const _employee = EmployeeProfile(
   deviceBound: true,
 );
 
+/// The services behind the preview route of the test router.
+class _PreviewEnv {
+  final render = FakePdfRenderService();
+  final save = FakePdfSaveService();
+  final security = FakeScreenSecurityService();
+  PayslipPreviewViewModel? previewViewModel;
+}
+
 Future<PayslipViewModel> _pumpPayslip(
   WidgetTester tester, {
   required FakePayslipRepository payslipRepo,
@@ -33,7 +46,9 @@ Future<PayslipViewModel> _pumpPayslip(
   FakeSessionRepository? sessionRepo,
   Size size = const Size(390, 844),
   double textScale = 1.0,
+  _PreviewEnv? preview,
 }) async {
+  final env = preview ?? _PreviewEnv();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -60,6 +75,22 @@ Future<PayslipViewModel> _pumpPayslip(
               key: state.pageKey,
               child: PayslipDialog(viewModel: vm),
             ),
+          ),
+          GoRoute(
+            path: 'slip-gaji-preview',
+            pageBuilder: (context, state) {
+              final previewVm = env.previewViewModel = PayslipPreviewViewModel(
+                request: state.extra! as PayslipPreviewRequest,
+                renderService: env.render,
+                saveService: env.save,
+                screenSecurity: env.security,
+              );
+              return ArsitaOverlayPage.build(
+                key: state.pageKey,
+                barrierColor: AppColors.previewScrim,
+                child: PayslipPreviewDialog(viewModel: previewVm),
+              );
+            },
           ),
         ],
       ),
@@ -127,11 +158,16 @@ void main() {
       },
     );
 
-    testWidgets('PIN step submits POST /v1/payslip and reserves preview', (
+    testWidgets('a correct PIN fetches the PDF and opens the preview', (
       tester,
     ) async {
       final payslipRepo = FakePayslipRepository();
-      final vm = await _pumpPayslip(tester, payslipRepo: payslipRepo);
+      final env = _PreviewEnv();
+      final vm = await _pumpPayslip(
+        tester,
+        payslipRepo: payslipRepo,
+        preview: env,
+      );
 
       await tester.tap(find.text(PayslipStrings.viewPayslip));
       await tester.pumpAndSettle();
@@ -144,21 +180,117 @@ void main() {
 
       await _enterSixDigits(tester, '123456');
 
-      expect(payslipRepo.calls, [(period: '2026-12', pin: '123456')]);
-      // PIN cleared in memory after attempt.
+      // One request with period and PIN; the old ticket call is not used.
+      expect(payslipRepo.documentCalls, [(period: '2026-12', pin: '123456')]);
+      expect(payslipRepo.calls, isEmpty);
+      // PIN cleared in memory after the attempt.
       expect(vm.pin, isEmpty);
-      // Reserved preview alert shown, no PDF fetch.
-      expect(find.text(PayslipStrings.previewReservedTitle), findsOneWidget);
-      await tester.tap(find.text('OK'));
+      // The dialog gave way to the preview, which shows the page.
+      expect(find.byType(PayslipDialog), findsNothing);
+      expect(find.byType(PayslipPreviewDialog), findsOneWidget);
+      expect(find.text('Periode Desember 2026'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(env.security.isSecure, isTrue);
+      // The preview got the bytes; the dialog's view model kept no copy.
+      expect(env.render.opened, hasLength(1));
+      expect(vm.consumePreview(), isNull);
+    });
+
+    testWidgets('closing the preview drops the payslip and the protection', (
+      tester,
+    ) async {
+      final env = _PreviewEnv();
+      await _pumpPayslip(
+        tester,
+        payslipRepo: FakePayslipRepository(),
+        preview: env,
+      );
+      await tester.tap(find.text(PayslipStrings.viewPayslip));
       await tester.pumpAndSettle();
-      expect(vm.step, PayslipStep.period);
+      await _enterSixDigits(tester, '123456');
+      expect(find.byType(PayslipPreviewDialog), findsOneWidget);
+
+      await tester.tap(find.text('Tutup'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PayslipPreviewDialog), findsNothing);
+      expect(env.security.calls, [true, false]);
+      expect(env.previewViewModel!.pageImage(0), isNull);
+      expect(env.render.session!.closed, isTrue);
+    });
+
+    testWidgets('an answer that is not a payslip opens "not found"', (
+      tester,
+    ) async {
+      final payslipRepo = FakePayslipRepository()
+        ..nextDocumentResult = const Result.error(
+          ApiException.notADocument(httpStatus: 200),
+        );
+      final env = _PreviewEnv();
+      await _pumpPayslip(tester, payslipRepo: payslipRepo, preview: env);
+      await tester.tap(find.text(PayslipStrings.viewPayslip));
+      await tester.pumpAndSettle();
+      await _enterSixDigits(tester, '123456');
+
+      expect(find.byType(PayslipPreviewDialog), findsOneWidget);
+      expect(find.text('Slip gaji tidak ditemukan'), findsOneWidget);
+      expect(find.text('Download Slip Gaji'), findsNothing);
+      expect(env.render.opened, isEmpty);
+      expect(env.security.calls, isEmpty);
+    });
+
+    testWidgets('SLIP_NOT_FOUND opens the preview in its "not found" state', (
+      tester,
+    ) async {
+      final payslipRepo = FakePayslipRepository()
+        ..nextDocumentResult = const Result.error(
+          ApiException(
+            code: ApiErrorCode.slipNotFound,
+            message: 'server msg',
+            httpStatus: 404,
+          ),
+        );
+      final env = _PreviewEnv();
+      final vm = await _pumpPayslip(
+        tester,
+        payslipRepo: payslipRepo,
+        preview: env,
+      );
+      await tester.tap(find.text(PayslipStrings.viewPayslip));
+      await tester.pumpAndSettle();
+      await _enterSixDigits(tester, '123456');
+
+      expect(find.byType(PayslipPreviewDialog), findsOneWidget);
+      expect(find.text('Slip gaji tidak ditemukan'), findsOneWidget);
+      expect(find.text('Download Slip Gaji'), findsNothing);
+      expect(find.text('server msg'), findsNothing);
+      expect(vm.pin, isEmpty);
+      expect(env.render.opened, isEmpty);
+    });
+
+    testWidgets('the PIN never reaches the preview', (tester) async {
+      final env = _PreviewEnv();
+      await _pumpPayslip(
+        tester,
+        payslipRepo: FakePayslipRepository(),
+        preview: env,
+      );
+      await tester.tap(find.text(PayslipStrings.viewPayslip));
+      await tester.pumpAndSettle();
+      await _enterSixDigits(tester, '123456');
+
+      final previewVm = env.previewViewModel!;
+      expect(previewVm.toString(), isNot(contains('123456')));
+      expect(find.textContaining('123456'), findsNothing);
+      final document = env.render.opened.single;
+      expect(String.fromCharCodes(document), isNot(contains('123456')));
     });
 
     testWidgets(
       'INVALID_PIN stays on PIN step, clears dots, and keeps session',
       (tester) async {
         final payslipRepo = FakePayslipRepository()
-          ..nextResult = const Result.error(
+          ..nextDocumentResult = const Result.error(
             ApiException(
               code: ApiErrorCode.invalidPin,
               message: 'PIN salah',
@@ -209,7 +341,7 @@ void main() {
 
     testWidgets('PIN_LIMIT disables keypad and clears PIN', (tester) async {
       final payslipRepo = FakePayslipRepository()
-        ..nextResult = const Result.error(
+        ..nextDocumentResult = const Result.error(
           ApiException(
             code: ApiErrorCode.pinLimit,
             message: 'Terlalu banyak',
@@ -232,6 +364,8 @@ void main() {
     for (final code in [
       ApiErrorCode.slipSchemaPending,
       ApiErrorCode.slipUnavailable,
+      ApiErrorCode.slipUpstreamRefused,
+      ApiErrorCode.slipUpstreamFailed,
       ApiErrorCode.payrollPending,
       ApiErrorCode.nipMissing,
       ApiErrorCode.slipNotVerified,
@@ -242,7 +376,7 @@ void main() {
         'error $code returns to period step, clears PIN, shows message',
         (tester) async {
           final payslipRepo = FakePayslipRepository()
-            ..nextResult = Result.error(
+            ..nextDocumentResult = Result.error(
               ApiException(code: code, message: 'server msg'),
             );
           final vm = await _pumpPayslip(tester, payslipRepo: payslipRepo);

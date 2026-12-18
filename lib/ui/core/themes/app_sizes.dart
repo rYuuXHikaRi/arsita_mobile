@@ -144,6 +144,12 @@ abstract final class AppSizes {
   /// web index.html:121 "width: 30px"
   static const double loginLoader = 30;
 
+  /// Footer buttons of the payslip preview stay side by side only when the
+  /// width, divided by the text scale, is at least this many dp. Below it they
+  /// stack, so "Download Slip Gaji" is never cut.
+  /// APP-ONLY: the web footer is a fixed 278 + 78 px row.
+  static const double previewFooterRowMinWidth = 270;
+
   /// Person icon in the header avatar.
   /// web scan.html:515 "font-size: 12px"
   static const double headerAvatarIcon = 12;

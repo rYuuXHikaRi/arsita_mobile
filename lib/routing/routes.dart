@@ -20,4 +20,6 @@ abstract final class Routes {
   static const String pengajuan = '/pengajuan';
   static const String slipGajiRelative = 'slip-gaji';
   static const String slipGaji = '/slip-gaji';
+  static const String slipGajiPreviewRelative = 'slip-gaji-preview';
+  static const String slipGajiPreview = '/slip-gaji-preview';
 }

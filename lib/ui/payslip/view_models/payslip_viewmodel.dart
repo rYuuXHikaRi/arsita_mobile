@@ -5,16 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/payslip/payslip_repository.dart';
 import '../../../data/repositories/profile/profile_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/payslip_document.dart';
 import '../../../utils/result.dart';
 import '../../../utils/wib_time.dart';
 import '../../core/strings/app_strings.dart';
 import '../../core/strings/error_messages.dart';
+import '../payslip_preview_request.dart';
 import '../payslip_strings.dart';
 
 /// Current step of the Slip Gaji flow (`scan.html:8551-8650`).
 enum PayslipStep { period, pin }
 
-/// Alert emitted when a payslip request finishes (error or reserved preview).
+/// Alert emitted when a payslip request fails.
 final class PayslipFeedback {
   const PayslipFeedback({
     required this.isError,
@@ -27,7 +29,8 @@ final class PayslipFeedback {
   final String message;
 }
 
-/// ViewModel for Slip Gaji (period step + 6-digit PIN step, D5 preview reserved).
+/// ViewModel for Slip Gaji (period step + 6-digit PIN step). After a correct PIN
+/// it fetches the PDF and hands it to the preview ([consumePreview]).
 ///
 /// The PIN lives only in [_pin] during entry and is cleared after every
 /// submission attempt, when returning to the period step, and on close/dispose.
@@ -85,8 +88,15 @@ class PayslipViewModel extends ChangeNotifier {
 
   bool get isKeypadDisabled => _isSubmitting || _lockoutSecondsRemaining > 0;
 
-  PayslipTicket? _lastReservedTicket;
-  PayslipTicket? get lastReservedTicket => _lastReservedTicket;
+  PayslipPreviewRequest? _pendingPreview;
+
+  /// The preview to open now, once. The dialog moves to the preview route and
+  /// the payslip bytes travel with it; this view model keeps no copy.
+  PayslipPreviewRequest? consumePreview() {
+    final request = _pendingPreview;
+    _pendingPreview = null;
+    return request;
+  }
 
   PayslipFeedback? _pendingFeedback;
   PayslipFeedback? consumeFeedback() {
@@ -191,8 +201,9 @@ class PayslipViewModel extends ChangeNotifier {
     _pinErrorMessage = null;
     notifyListeners();
 
-    final result = await _payslipRepository.requestTicket(
-      period: periodCode,
+    final period = periodCode;
+    final result = await _payslipRepository.fetchDocument(
+      period: period,
       pin: submittedPin,
     );
     if (_disposed || generation != _attemptGeneration) {
@@ -202,17 +213,24 @@ class PayslipViewModel extends ChangeNotifier {
 
     _isSubmitting = false;
     switch (result) {
-      case Ok<PayslipTicket>(:final value):
-        _lastReservedTicket = value;
+      case Ok<PayslipDocument>(:final value):
         _step = PayslipStep.period;
-        // TODO(D5): Link fetch (`value.url`) and PDF preview are reserved.
-        _pendingFeedback = PayslipFeedback(
-          isError: false,
-          title: PayslipStrings.previewReservedTitle,
-          message: PayslipStrings.previewReservedMessage(monthName, _year),
+        _pendingPreview = PayslipPreviewRequest(
+          period: period,
+          document: value,
         );
-      case Error<PayslipTicket>(:final error):
-        _applyError(error);
+      case Error<PayslipDocument>(:final error):
+        if (error is ApiException && _meansNoPayslip(error.code)) {
+          // No payslip for that period, or an answer that is not one: the
+          // preview says so.
+          _step = PayslipStep.period;
+          _pendingPreview = PayslipPreviewRequest(
+            period: period,
+            document: null,
+          );
+        } else {
+          _applyError(error);
+        }
     }
     notifyListeners();
   }
@@ -250,6 +268,11 @@ class PayslipViewModel extends ChangeNotifier {
     );
   }
 
+  /// Codes after which the preview opens in its "not found" state instead of
+  /// the error alert.
+  static bool _meansNoPayslip(String code) =>
+      code == ApiErrorCode.notADocument || code == ApiErrorCode.slipNotFound;
+
   void _startLockoutTimer(int seconds) {
     _lockoutTimer?.cancel();
     _lockoutSecondsRemaining = seconds > 0 ? seconds : 0;
@@ -278,6 +301,7 @@ class PayslipViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _pendingPreview = null;
     _forgetPin();
     _lockoutTimer?.cancel();
     _profileRepository.removeListener(_onProfileChanged);

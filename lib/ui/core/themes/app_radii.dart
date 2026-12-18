@@ -11,6 +11,10 @@ abstract final class AppRadii {
   /// web scan.html:2891 "border-radius: 3px"
   static const double r3 = 3;
 
+  /// A payslip page in the preview.
+  /// Design/07-slip-gaji/preview.md "page white, radius 6px"
+  static const double r6 = 6;
+
   /// web css/style.css:44 "border-radius: 8px"
   static const double r8 = 8;
 
