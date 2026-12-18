@@ -35,3 +35,8 @@ Do these in order and STOP after each numbered step for my review:
 Run tool/verify.sh after steps 2 and 3. Do not commit. The repo is public: no addresses, secrets, real PINs or
 employee data. Report what you could not check (real phone, mobile data, live Rust route).
 ```
+
+## Working rule
+
+Test against the local simulation only (see `env/README.md` for the local-simulation env file). Do not contact or change any real
+server, and do not suggest deploying. The owner decides when a deployment happens.
