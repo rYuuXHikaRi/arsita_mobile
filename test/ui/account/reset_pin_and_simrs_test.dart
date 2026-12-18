@@ -106,6 +106,35 @@ void main() {
       expect(repo.calls, isEmpty);
     });
 
+    testWidgets('refuses a new PIN longer than 6 digits and sends nothing', (
+      tester,
+    ) async {
+      final repo = FakePinRepository();
+      final vm = await _pumpResetPin(tester, pinRepo: repo);
+
+      vm.oldPinController.text = '123456';
+      vm.newPinController.text = '1234567';
+      vm.confirmPinController.text = '1234567';
+      await tester.tap(find.text(AccountStrings.pinSubmit));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AccountStrings.pinMaxLength), findsWidgets);
+      expect(repo.calls, isEmpty);
+    });
+
+    testWidgets('the new and confirm fields stop at 6 digits', (tester) async {
+      final vm = await _pumpResetPin(tester, pinRepo: FakePinRepository());
+
+      await tester.enterText(find.byType(TextField).at(1), '12345678');
+      await tester.enterText(find.byType(TextField).at(2), '12345678');
+      await tester.enterText(find.byType(TextField).at(0), '12345678');
+
+      expect(vm.newPinController.text, '123456');
+      expect(vm.confirmPinController.text, '123456');
+      // The old PIN may be longer: it can be a PIN set before this rule.
+      expect(vm.oldPinController.text, '12345678');
+    });
+
     testWidgets(
       'OLD_PIN_MISMATCH stays on form; VALIDATION_ERROR routes to new_pin',
       (tester) async {
@@ -142,8 +171,8 @@ void main() {
             httpStatus: 400,
           ),
         );
-        vm.newPinController.text = '123456789';
-        vm.confirmPinController.text = '123456789';
+        vm.newPinController.text = '123456';
+        vm.confirmPinController.text = '123456';
         await tester.tap(find.text(AccountStrings.pinSubmit));
         await tester.pumpAndSettle();
         expect(vm.newPinError, 'PIN harus 6 sampai 8 digit');

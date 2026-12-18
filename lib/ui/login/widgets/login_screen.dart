@@ -6,6 +6,9 @@ import '../../core/themes/app_sizes.dart';
 import '../../core/themes/app_spacing.dart';
 import '../../core/themes/app_text.dart';
 import '../../core/themes/app_theme.dart';
+import '../../../data/services/api/api_exception.dart';
+import '../../core/strings/error_messages.dart';
+import '../../core/widgets/arsita_button.dart';
 import '../../core/widgets/arsita_card.dart';
 import '../../core/widgets/arsita_toast.dart';
 import '../../core/widgets/pin_keypad.dart';
@@ -166,6 +169,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                 ],
+                                if (vm.serverState ==
+                                        ServerCheckState.unreachable ||
+                                    vm.serverState ==
+                                        ServerCheckState.readOnly) ...[
+                                  const SizedBox(height: AppSpacing.s12),
+                                  _ServerNotice(
+                                    isReadOnly:
+                                        vm.serverState ==
+                                        ServerCheckState.readOnly,
+                                    onRecheck: vm.checkServer,
+                                  ),
+                                ],
                                 if (vm.errorMessage != null) ...[
                                   const SizedBox(height: AppSpacing.s12),
                                   _LoginErrorCard(
@@ -250,6 +265,37 @@ class _LoginErrorCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The server checker's notice: server unreachable, or reachable but read-only.
+class _ServerNotice extends StatelessWidget {
+  const _ServerNotice({required this.isReadOnly, required this.onRecheck});
+
+  final bool isReadOnly;
+  final VoidCallback onRecheck;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _LoginErrorCard(
+          title: isReadOnly
+              ? LoginStrings.serverReadOnlyTitle
+              : LoginStrings.serverUnreachableTitle,
+          message: isReadOnly
+              ? ErrorMessages.forCode(ApiErrorCode.readOnly)
+              : LoginStrings.serverUnreachableMessage,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        ArsitaButton(
+          label: LoginStrings.serverRecheck,
+          variant: ArsitaButtonVariant.dismissSoft,
+          onPressed: onRecheck,
+        ),
+      ],
     );
   }
 }

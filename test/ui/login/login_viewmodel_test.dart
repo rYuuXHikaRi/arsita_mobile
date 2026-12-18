@@ -7,6 +7,7 @@ import 'package:arsita_mobile/ui/login/view_models/login_viewmodel.dart';
 import 'package:arsita_mobile/utils/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../testing/fakes/fake_server_status_repository.dart';
 import '../../../testing/fakes/fake_session_repository.dart';
 
 class _ControlledSessionRepository extends FakeSessionRepository {
@@ -148,6 +149,67 @@ void main() {
         vm.errorMessage,
         ErrorMessages.forCode(ApiErrorCode.deviceMismatch),
       );
+    });
+
+    group('server checker', () {
+      test('is ready, with no call, when no checker is given', () {
+        final vm = LoginViewModel(sessionRepository: FakeSessionRepository());
+        addTearDown(vm.dispose);
+        expect(vm.serverState, ServerCheckState.ready);
+      });
+
+      test(
+        'checks when the screen opens and stays ready on writes on',
+        () async {
+          final status = FakeServerStatusRepository();
+          final vm = LoginViewModel(
+            sessionRepository: FakeSessionRepository(),
+            serverStatusRepository: status,
+          );
+          addTearDown(vm.dispose);
+          expect(vm.serverState, ServerCheckState.checking);
+          await Future<void>.delayed(Duration.zero);
+          expect(vm.serverState, ServerCheckState.ready);
+          expect(status.checkCalls, 1);
+        },
+      );
+
+      test('reports unreachable, and recovers on a new check', () async {
+        final status = FakeServerStatusRepository()..setUnreachable();
+        final vm = LoginViewModel(
+          sessionRepository: FakeSessionRepository(),
+          serverStatusRepository: status,
+        );
+        addTearDown(vm.dispose);
+        await Future<void>.delayed(Duration.zero);
+        expect(vm.serverState, ServerCheckState.unreachable);
+
+        status.next = FakeServerStatusRepository().next;
+        await vm.checkServer();
+        expect(vm.serverState, ServerCheckState.ready);
+      });
+
+      test('reports read-only when the server has writes off', () async {
+        final status = FakeServerStatusRepository()..setReadOnly();
+        final vm = LoginViewModel(
+          sessionRepository: FakeSessionRepository(),
+          serverStatusRepository: status,
+        );
+        addTearDown(vm.dispose);
+        await Future<void>.delayed(Duration.zero);
+        expect(vm.serverState, ServerCheckState.readOnly);
+      });
+
+      test('never disables the keypad', () async {
+        final status = FakeServerStatusRepository()..setUnreachable();
+        final vm = LoginViewModel(
+          sessionRepository: FakeSessionRepository(),
+          serverStatusRepository: status,
+        );
+        addTearDown(vm.dispose);
+        await Future<void>.delayed(Duration.zero);
+        expect(vm.isKeypadDisabled, isFalse);
+      });
     });
   });
 }

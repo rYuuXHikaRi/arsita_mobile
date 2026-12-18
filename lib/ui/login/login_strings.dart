@@ -21,6 +21,13 @@ abstract final class LoginStrings {
   /// web js/app.js:123 "title: \"Login Gagal\""
   static const String errorTitleDefault = 'Login Gagal';
 
+  /// Server checker (approved 2026-12-18). Shown when `GET /health` fails.
+  static const String serverUnreachableTitle = 'Server Tidak Terjangkau';
+  static const String serverUnreachableMessage =
+      'Tidak dapat terkoneksi dengan server';
+  static const String serverReadOnlyTitle = 'Server Belum Siap';
+  static const String serverRecheck = 'Periksa Ulang';
+
   static const String errorTitlePinLimit = 'Terlalu Banyak Percobaan';
   static const String errorTitleDeviceMismatch = 'Perangkat Tidak Cocok';
   static const String errorTitleSessionExpired = 'Sesi Berakhir';

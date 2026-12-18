@@ -352,6 +352,11 @@ abstract final class AccountStrings {
   /// web scan.html:10833 "PIN minimal 6 digit"
   static const String pinMinLength = 'PIN minimal 6 digit';
 
+  /// Not in the web (approved 2026-12-18). The login keypad of the web and of
+  /// the app stops at 6 digits, so a longer new PIN would lock the user out.
+  static const String pinTooLongTitle = 'PIN Terlalu Panjang';
+  static const String pinMaxLength = 'PIN maksimal 6 digit';
+
   /// web scan.html:10841 "Konfirmasi Salah"
   static const String pinMismatchTitle = 'Konfirmasi Salah';
 

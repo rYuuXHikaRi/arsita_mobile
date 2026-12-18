@@ -2,22 +2,58 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/repositories/server_status/server_status_repository.dart';
 import '../../../data/repositories/session/session_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/server_health.dart';
 import '../../../utils/result.dart';
 import '../../core/strings/error_messages.dart';
 import '../login_strings.dart';
 
+/// What the server checker found before the user types the PIN.
+enum ServerCheckState { checking, ready, unreachable, readOnly }
+
 /// ViewModel driving [LoginScreen] (6-digit PIN entry, error states, and PIN lockout countdown).
 class LoginViewModel extends ChangeNotifier {
-  LoginViewModel({required SessionRepository sessionRepository})
-    : _sessionRepository = sessionRepository {
+  LoginViewModel({
+    required SessionRepository sessionRepository,
+    ServerStatusRepository? serverStatusRepository,
+  }) : _sessionRepository = sessionRepository,
+       _serverStatusRepository = serverStatusRepository {
     _hydrateSessionLostReason();
+    if (serverStatusRepository != null) unawaited(checkServer());
   }
 
   static const int pinLength = 6;
 
   final SessionRepository _sessionRepository;
+  final ServerStatusRepository? _serverStatusRepository;
+
+  ServerCheckState _serverState = ServerCheckState.ready;
+
+  /// Result of the last server check. Stays `ready` when there is no checker.
+  ServerCheckState get serverState => _serverState;
+
+  /// Asks `GET /health` whether the server is reachable and accepts writes.
+  /// Runs when the screen opens, on "Periksa Ulang" and after a login attempt
+  /// that failed to reach the server. Never blocks the keypad: a wrong
+  /// answer here must not stop someone from trying to sign in.
+  Future<void> checkServer() async {
+    final repository = _serverStatusRepository;
+    if (repository == null || _disposed) return;
+    _serverState = ServerCheckState.checking;
+    notifyListeners();
+    final result = await repository.check();
+    if (_disposed) return;
+    _serverState = switch (result) {
+      Ok<ServerHealth>(:final value) =>
+        value.writesEnabled
+            ? ServerCheckState.ready
+            : ServerCheckState.readOnly,
+      Error<ServerHealth>() => ServerCheckState.unreachable,
+    };
+    notifyListeners();
+  }
 
   String _pin = '';
   String get pin => _pin;
@@ -105,6 +141,7 @@ class LoginViewModel extends ChangeNotifier {
         _pin = '';
         if (error is ApiException) {
           _applyApiError(error);
+          if (error.isNetworkFailure) unawaited(checkServer());
         } else {
           _errorTitle = LoginStrings.errorTitleDefault;
           _errorMessage = ErrorMessages.generic;

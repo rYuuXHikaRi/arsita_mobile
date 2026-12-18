@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 
 /// Keeps a route-scoped view model alive across GoRouter rebuilds while the
 /// route stays on the stack; the child screen remains responsible for disposal.
@@ -45,4 +46,14 @@ class _RouteViewModelHostState<T> extends State<RouteViewModelHost<T>> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context, _viewModel);
+}
+
+/// Reads [T] from the providers, or null when no provider of [T] exists (a test
+/// with fewer providers).
+T? readOptional<T>(BuildContext context) {
+  try {
+    return Provider.of<T>(context, listen: false);
+  } on ProviderNotFoundException {
+    return null;
+  }
 }

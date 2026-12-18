@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -19,14 +18,6 @@ import '../../ui/scan/widgets/mobile_scanner_preview.dart';
 import '../../ui/scan/widgets/scan_screen.dart';
 import '../route_helpers.dart';
 import '../routes.dart';
-
-T? _readOptional<T>(BuildContext context) {
-  try {
-    return Provider.of<T>(context, listen: false);
-  } on ProviderNotFoundException {
-    return null;
-  }
-}
 
 /// The two pages of the location integrity gate. Owner: the Home and scan
 /// track. The router redirect in `router.dart` forces one of them while the
@@ -73,7 +64,7 @@ GoRoute homeRoute({
     create: (ctx) {
       // Holiday quotes need the Riwayat and Jadwal track's repository. Without
       // it (a test with fewer providers) the day is never a holiday.
-      final holidays = _readOptional<HolidayRepository>(ctx);
+      final holidays = readOptional<HolidayRepository>(ctx);
       return HomeViewModel(
         attendanceRepository: ctx.read(),
         profileRepository: ctx.read(),
@@ -86,7 +77,7 @@ GoRoute homeRoute({
     },
     builder: (ctx, vm) => HomeScreen(
       viewModel: vm,
-      outcomeInbox: _readOptional<ScanOutcomeInbox>(ctx),
+      outcomeInbox: readOptional<ScanOutcomeInbox>(ctx),
     ),
   ),
   routes: [
@@ -103,9 +94,9 @@ GoRoute homeRoute({
           viewModel: vm,
           previewBuilder: ctx.read<QrScannerPreviewBuilder>(),
           foregroundNotifier: ctx.read<AppForegroundNotifier>(),
-          outcomeInbox: _readOptional<ScanOutcomeInbox>(ctx),
+          outcomeInbox: readOptional<ScanOutcomeInbox>(ctx),
           feedbackService:
-              _readOptional<ScanFeedbackService>(ctx) ??
+              readOptional<ScanFeedbackService>(ctx) ??
               MethodChannelScanFeedbackService(),
         ),
       ),

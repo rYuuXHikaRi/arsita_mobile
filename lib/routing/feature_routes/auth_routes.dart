@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/repositories/server_status/server_status_repository.dart';
 import '../../ui/core/widgets/loading_view.dart';
 import '../../ui/login/login_strings.dart';
 import '../../ui/login/view_models/login_viewmodel.dart';
@@ -26,7 +27,10 @@ List<RouteBase> authRoutes() => [
     path: Routes.login,
     builder: (context, state) => RouteViewModelHost<LoginViewModel>(
       key: state.pageKey,
-      create: (ctx) => LoginViewModel(sessionRepository: ctx.read()),
+      create: (ctx) => LoginViewModel(
+        sessionRepository: ctx.read(),
+        serverStatusRepository: readOptional<ServerStatusRepository>(ctx),
+      ),
       builder: (_, vm) => LoginScreen(viewModel: vm),
     ),
   ),

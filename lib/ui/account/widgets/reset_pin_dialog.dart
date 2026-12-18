@@ -114,7 +114,12 @@ class _ResetPinDialogState extends State<ResetPinDialog> {
                 hint: AccountStrings.pinNewHint,
                 obscureText: true,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(
+                    ResetPinViewModel.newPinLength,
+                  ),
+                ],
                 enabled: !vm.isSubmitting,
                 errorText: vm.newPinError,
                 onChanged: (_) => vm.clearFieldErrors(),
@@ -126,7 +131,12 @@ class _ResetPinDialogState extends State<ResetPinDialog> {
                 hint: AccountStrings.pinConfirmHint,
                 obscureText: true,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(
+                    ResetPinViewModel.newPinLength,
+                  ),
+                ],
                 enabled: !vm.isSubmitting,
                 errorText: vm.confirmPinError,
                 onChanged: (_) => vm.clearFieldErrors(),

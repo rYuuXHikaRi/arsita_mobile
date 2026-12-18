@@ -16,6 +16,10 @@ import 'edit_profile_viewmodel.dart';
 /// once without persisting PINs, keeps the session on `OLD_PIN_MISMATCH`, and
 /// honours `PIN_LIMIT` (`retry_after_seconds`) and server `VALIDATION_ERROR`.
 class ResetPinViewModel extends ChangeNotifier {
+  /// The server accepts up to 8 digits (20 in some databases) but the login
+  /// keypad stops at 6, so a longer new PIN would lock the user out.
+  static const int newPinLength = 6;
+
   ResetPinViewModel({required PinRepository pinRepository})
     : _pinRepository = pinRepository;
 
@@ -111,6 +115,16 @@ class ResetPinViewModel extends ChangeNotifier {
         isSuccess: false,
         title: AccountStrings.pinTooShortTitle,
         message: AccountStrings.pinMinLength,
+      );
+    }
+
+    if (newPin.length > newPinLength) {
+      _newPinError = AccountStrings.pinMaxLength;
+      notifyListeners();
+      return const AccountFeedback(
+        isSuccess: false,
+        title: AccountStrings.pinTooLongTitle,
+        message: AccountStrings.pinMaxLength,
       );
     }
 
