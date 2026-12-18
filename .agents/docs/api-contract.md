@@ -25,6 +25,7 @@ it was inferred and must be checked against a live answer before the app depends
 | Method and path | Request | Success |
 | --- | --- | --- |
 | `GET /health` (no auth) | – | `{status, writes_enabled}`. The login screen reads it: unreachable or `writes_enabled:false` shows a notice |
+| `GET /v1/config` (no auth) | – | `{pin_min_length, pin_max_length}`, today `6` and `6` (follows the web's `pin_policy`, cut to the `mpin` column width). The Reset PIN form reads it and falls back to 6 and 6 on any failure. **Not on the test server until the Rust team deploys** (answers `404` until then) (`answers-still-open.md`) |
 | `GET /ready` (no auth) | – | `{status, writes_enabled, staff_schema:{ready, missing_tables, missing_columns}}` |
 | `POST /v1/login` (no auth) | `{pin, device_id}`; `device_id` 1–100 ASCII, no spaces | `{token, expires_at, profile_missing_fields}`; the last is a list of `employee_type_id`, `gender`, empty when complete (README §Kontrak HTTP, Masuk) |
 | `GET /v1/session` | – | `{karyawan_id, expires_at}` |
@@ -42,6 +43,7 @@ it was inferred and must be checked against a live answer before the app depends
 | `GET /v1/schedule/today` | – | `{status, open_since, last_scan, earliest_checkout, schedule:{date, source, shifts}}` |
 | `GET /v1/locations` | – | `{locations:[{id, name, lat, lng, radius}]}` |
 | `POST /v1/attendance/scan` | see below | see below |
+| `POST /v1/attendance/gps-report` | `{lat, lng, accuracy, provider}`, no other field; needs `ENABLE_WRITES` | `200 {status:"ok"}`. Writes one log row (reason `mock_location`) for the web admin and **never blocks the employee**. At most 10 per employee per hour (`429 GPS_REPORT_LIMIT`). The app sends it when it finds a mock location, ignores every failure, and still holds the scan. **Not on the test server until deployed** (`404` until then) |
 | `GET /v1/attendance/summary?from&to` | at most 366 days | `{days:[{date, first_in, scheduled_end}], days_present}` |
 | `GET /v1/attendance/history?from&to&page&per_page` | `per_page` 1–100, default 20 | `{records:[{id, scanned_at, status, type, auto_closed}], page, per_page, has_more}`, newest first |
 | `GET /v1/leave/types` | – | `{types:["Tahunan","Melahirkan","Sakit","Izin","Haji","Umroh","Dinas Luar"]}` |
@@ -49,7 +51,7 @@ it was inferred and must be checked against a live answer before the app depends
 | `POST /v1/leave` | `{type, start_date, end_date, reason}` | `{id, status:"Menunggu"}` |
 | `POST /v1/leave/{id}/cancel` | no body | `{id, status:"Dibatalkan"}`. The server **deletes** the pending request, so it is gone from `GET /v1/leave` afterwards (README §Kontrak HTTP, Batalkan cuti; §Cuti). The older "stays as Dibatalkan" note was wrong |
 | `POST /v1/payslip` (alias `POST /v1/payslip/ticket`) | `{period:"YYYY-MM", pin}`, PIN asked on every access, at most 72 bytes; needs `ENABLE_WRITES` (`src/auth.rs` `payslip`) | `{type, period, exp, url}`: `type` is the employee kind (example `blu`), `exp` a Unix time in seconds, `url` a **signed link valid for 60 seconds** to a PDF made by the PHP system, **not PDF bytes** (`src/payslip.rs`; Contoh Respons). The host in `url` comes from the server setting `SLIP_BASE_URL`. On the develop server it answers `503 SLIP_SCHEMA_PENDING` today. A wrong PIN answers `401 INVALID_PIN` |
-| `GET /v1/attendance/monthly?month=YYYY-MM` | – | `{month, from, to, totals:{present_days, late_days, late_minutes, late_total, overtime_minutes, overtime_total}, days:[{date, first_in, last_out, late, late_minutes, leave:{code,type,status}\|null, matched_shift:{shift,start,end}\|null, overtime_minutes, schedule:{date,shifts}, status}]}` (`src/recap.rs`; Contoh Respons). Bad month answers `400 INVALID_INPUT`. Not used by T4 |
+| `GET /v1/attendance/monthly?month=YYYY-MM` | – | `{month, from, to, totals:{present_days, late_days, late_minutes, late_total, overtime_minutes, overtime_total}, days:[{date, first_in, last_out, late, late_minutes, leave:{code,type,status}\|null, matched_shift:{shift,start,end}\|null, overtime_minutes, schedule:{date,shifts}, status}]}` (`src/recap.rs`; Contoh Respons). Bad month answers `400 INVALID_INPUT`. **Riwayat uses it for lateness only** (`late`, `late_minutes` of the first check-in; the server's rule is the web's: 1 to 240 minutes after the division shift start, not on approved-leave days or weekends without a shift). Sessions, two-shift days and the auto-closed note still come from history. On any failure the app falls back to its own rule. A day's `last_out` counts an auto-closed check-out |
 | `POST /v1/tracking`, `POST /v1/tracking/batch`, `GET /v1/tracking/history?date=` | – | GPS tracking; not used by the app yet (README §Pelacakan GPS) |
 | `POST /v1/attendance/manual` | – | always `403 MANUAL_DISABLED` (README §Kontrak HTTP) |
 
@@ -66,16 +68,17 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
      "message": "Masuk berhasil", "retry_after_seconds": 30}
 
 - The QR is valid for **15 seconds**, for one employee.
+- `provider` must be exactly `gps`, `network` or `fused` (any other text raises the fake-GPS score). The body holds no other field: `developerOptions`, `adbEnabled` and versions are refused with `400` and the owner said not to send them.
 - Resending an **identical** body is safe (idempotent). The server decides in or out.
 - 30 s between scans. At least 3 h between check-in and check-out.
 - Forgotten check-out: more than 13 h after the scheduled end, a scan only closes the old shift
-  (`auto_closed: true`). The employee scans again to check in.
+  (`auto_closed: true`). The employee scans again to check in. In history and the month such a row is a normal check-out marked "closed automatically" (owner, 2026-12-15).
 - Two shifts in one day are allowed; the summary counts one day of attendance.
 
 ## Sessions and devices
 
 - A session lasts 7 days, absolute, no refresh. Logging in revokes the previous session.
-- The account binds to the first `device_id` that logs in. Only HR (SDM) can reset it.
+- The account binds to the first `device_id` that logs in. SDM resets it in the **web admin** (the API has no reset route); the app tells the employee to contact the Admin. `403 DEVICE_MISMATCH` carries `reason`: `bound_other_device`, `device_used_by_other`, `invalid_device_id`, `session_device_changed`. A new or factory-reset phone has a new device ID.
 - PIN **change** exists (`POST /v1/pin/change`, needs the old PIN). There is no self-service reset: a forgotten PIN is handled by SDM (README §Ganti PIN).
 - Login is limited to 5 failures per device in 15 minutes and 100 per IP address.
 
@@ -135,11 +138,11 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 
 ## PIN change rules (README §Ganti PIN)
 
-- `new_pin`: digits only. The README says 6 to 20 digits, **8 on the develop server** because `mpin` is `varchar(8)`. The
-  app cannot know the cap in advance: the server's `VALIDATION_ERROR` has `field:"new_pin"` and the message says
-  "PIN harus 6 sampai 8 digit" when the column `mpin` holds 8 (develop), else "PIN harus 6 sampai 20 digit"
-  (`src/auth.rs` `check_new_pin`, `pin_columns`). Other `new_pin` messages: "PIN baru wajib diisi", "PIN harus angka".
-  Show the message at the field.
+- `new_pin`: digits only. The length follows the web's `pin_policy` (owner, 2026-12-18: the web is the single source),
+  **6 to 6 by default**, read at `GET /v1/config` and never above the `mpin` column width (8 on develop). A wrong length answers
+  "PIN harus 6 digit" (or "PIN harus 6 sampai 8 digit" when min differs from max). Other `new_pin` messages: "PIN baru wajib diisi",
+  "PIN harus angka". Show the message at the field. Login checks no length, so an old longer PIN still signs in, but the login keypads
+  (web and app) stop at 6.
 - Wrong shape: `400 VALIDATION_ERROR` with `field` `old_pin` or `new_pin`, no quota used.
 - Quota: 3 tries per employee per 24 hours, **successes count**, shared with the web (`429 PIN_LIMIT`).
 - On success the server revokes the employee's other Android sessions; this session stays signed in.
@@ -149,9 +152,10 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 - PIN is checked first (5 wrong tries per 15 minutes), then: `503 SLIP_SCHEMA_PENDING` (column `slip_verified` missing),
   `400 NIP_MISSING`, `403 SLIP_NOT_VERIFIED`, `403 SLIP_TYPE_UNSUPPORTED` (only pns, pppk, blu, p3k, thl have a payslip),
   `503 SLIP_UNAVAILABLE` (server has no signing key or base URL).
-- **Design consequence for T4.6:** the PDF is not in the answer. It is behind a signed link on the PHP host that the app
-  has to fetch by URL, within 60 seconds. The app's rule is "talk only to the Rust REST API, never to the PHP system"
-  (`AGENTS.md`), so whether the app may fetch this link is a decision for the human (open question 14).
+- **Decided (owner, 2026-12-18):** the app fetches the signed `url` itself (a PDF from the PHP host, valid 60 seconds, no session
+  needed). It is the one place the app calls a host other than the Rust API, and it follows only the `url` the API signed: never store
+  or hard-code the host. Until the owner confirms the host is reachable from phones over HTTPS that Android 5.0 trusts, the Slip Gaji
+  screen keeps stopping after the PIN step.
 
 ## Photo rules (README §Foto profil)
 

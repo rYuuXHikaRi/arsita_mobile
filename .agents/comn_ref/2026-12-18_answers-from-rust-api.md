@@ -4,6 +4,11 @@ Written 2026-12-18, in reply to `2026-12-18_QUESTIONS_FROM_MOBILE_APP.md` (quest
 Checked against the Rust repository at commit `4dd4560` (`README.md`, `AGENTS.md`, `src/main.rs`, `src/auth.rs`,
 and the other `src/*.rs` files named below).
 
+> **Partly superseded (later on 2026-12-18). Read `README.md` in this folder first.** Still correct: question 10 (the README is the
+> contract) and question 15 (writes switch; `GET /health` shows `writes_enabled`). **Out of date:** question 13 (the PIN limit is not
+> 8 or 20: the new PIN length follows the web's `pin_policy`, default 6, read at `GET /v1/config`) and question 14 (decided: the app
+> fetches the signed link itself).
+
 This repository is public: no server address, key or PIN is in this file. Ask the Rust team for the address.
 
 Each answer separates **what the code does today** (checked) from **what is still a decision** (not made yet).

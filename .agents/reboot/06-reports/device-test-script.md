@@ -54,7 +54,7 @@ a real fake-GPS app, any real-server call.
 - [ ] Edit Profil: fields filled; dropdowns have choices; "Simpan Data" shows success or an honest refusal.
 - [ ] Foto Profil: the picker opens the gallery. Pick a large photo: it is shrunk under 200 KB before upload.
       Remove photo asks to confirm. In demo mode nothing leaves the phone.
-- [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out. The new and confirm fields stop at 6 digits (a longer PIN would lock you out of the 6-key login keypad).
+- [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out. The new and confirm fields stop at 6 digits. The length comes from the server (`GET /v1/config`) and falls back to 6 when the server has none, so on the demo build it is always 6.
 - [ ] Akses SIMRS: the demo build simulates the steps (random success or failure, by decision D4). The "Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP." text only appears on a real-server build.
 
 ## 7. Slip Gaji
@@ -73,3 +73,14 @@ a real fake-GPS app, any real-server call.
 Phone model, Android version, build used, date:
 
 Differences from the web (screen, what you saw, what the web does):
+
+## Added after the Rust team's answers (2026-12-18)
+
+Only the first two can be checked on the demo build. The rest need a real server.
+
+- [ ] Jadwal: a night shift reads "Shift 3 (Malam)", the other shifts "Shift 1" and "Shift 2".
+- [ ] Login with a wrong device (real server): the message says "hubungi Admin".
+- [ ] Real server: Riwayat lateness matches the web (it comes from `/monthly`; on the demo build the app calculates it).
+- [ ] Real server: a day closed automatically shows the check-out time with "(Ditutup otomatis)" and is not "Pulang belum tercatat".
+- [ ] Real server, fake GPS app on: the scan is held and the blocked screen shows as before. The report is silent, so check the web admin's fake-GPS log. It answers `404` until the Rust team deploys the route.
+

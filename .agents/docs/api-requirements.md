@@ -21,31 +21,26 @@ repository stands in, and a random success or failure is used **only** for the r
 
 ## Questions
 
-1. What are the values of history `type`, and of `provider`? Which shift name is each `shift` number?
-2. Should an `auto_closed` check-out count as a missing check-out?
-3. Is "late" 1–240 minutes after shift start (the web rule)? Can the server return it, so the app does
-   not calculate it?
-4. When the app detects a fake GPS it does not submit. Should it send `is_mock: true` anyway so the
-   server records it, or is there an endpoint for reports?
-5. Can the app send `developerOptions`, `adbEnabled`, Android version and app version for review?
-6. Employees already using the web: are they device-bound already? How does SDM reset a binding after a
-   new phone or a factory reset?
-7. How do we get a valid QR to test with (QR screen or generator for the test database)?
-8. Production: HTTPS URL, with a certificate chain that Android 5.0 trusts. The test server is plain HTTP.
-9. May `api-contract.md` be published in a public repository?
+1. ~~History `type`, `provider`, shift names~~ **Answered 2026-12-18**: `type` is `auto` for QR rows, old web rows may be `manual` or null (do not fail on an unknown value); `provider` is never returned, send `gps`, `network` or `fused`; the web names shifts "Shift 1", "Shift 2", "Shift 3 (Malam)". The app now shows those.
+2. ~~Should an `auto_closed` check-out count as a missing check-out?~~ **Answered**: no, it counts as a check-out (the web way). The app counts it and marks it "closed automatically".
+3. ~~Is "late" 1–240 minutes? Can the server return it?~~ **Answered**: yes to both, in `GET /v1/attendance/monthly`. Riwayat takes lateness from it and falls back to its own rule if the call fails.
+4. ~~Fake GPS: submit with `is_mock: true`, or a report endpoint?~~ **Answered**: do not submit (that blacklists the employee). Send `POST /v1/attendance/gps-report`. Built in the app; the route is not on the test server until the Rust team deploys.
+5. ~~Extra device fields~~ **Answered**: no, not now. The API refuses extra fields.
+6. ~~Device binding~~ **Answered**: web employees are already bound. SDM resets in the web admin. The app says "hubungi Admin".
+7. ~~A valid QR to test with~~ **Answered**: the develop server has a LAN kiosk screen with a live QR and dummy accounts. Ask the Rust team for the address, location and account. Real QR scanning in the app is still simulated.
+8. Production: HTTPS URL, with a certificate chain that Android 5.0 trusts. The test server is plain HTTP. **Still open (owner):** the API itself is plain HTTP, TLS comes from a proxy.
+9. ~~May `api-contract.md` be published in a public repository?~~ **Answered**: yes, while it holds no address, key, PIN or employee data.
 10. ~~Is there a contract file newer than `README.md`?~~ **Answered 2026-12-18**: no, `Rust_REST-API/source/README.md` is the contract and final.
     The Postman collections follow it. There is no OpenAPI file. Old route names stay as aliases.
 11. ~~Success answers of photo and PIN change~~ **Answered**: see `api-contract.md` (`src/photo.rs` `upload`, `delete`;
     `src/auth.rs` `change_pin`).
 12. ~~Shape of `options`~~ **Answered**: `[{id, name}]` for divisions and employee types, a list of strings for statuses
     (`src/profile.rs` `options`). `employee_types` is empty while the server table is missing.
-13. ~~PIN length cap~~ **Answered 2026-12-18**: there is no field for it. `new_pin` is digits only, at least 6, at most 20, capped by the width of the
-    `karyawan.mpin` column (8 on develop, so the cap depends on the database: never hard-code 8). Login accepts any PIN up to 72 bytes.
-    **Still open (Rust team):** a field such as `pin_max_length` in `GET /v1/me` or a `GET /v1/config`. The app caps the new PIN at 6 digits meanwhile.
-14. The payslip answer is a signed link (valid 60 seconds) to a PDF made by the PHP system. **Answered 2026-12-18, decision still open:** today
-    only "fetch the link" exists, and the Rust API never serves the PDF. Choosing between fetching the link and a Rust route that serves the bytes
-    is for the owner and the web team. Until then the app stops after the PIN step and calls no PHP host. The develop database now has
-    `slip_verified`, so a develop server should answer `403 SLIP_NOT_VERIFIED` rather than `SLIP_SCHEMA_PENDING`.
+13. ~~PIN length cap~~ **Answered, then superseded 2026-12-18**: the new-PIN length follows the web's `pin_policy`, 6 to 6 by default, read at
+    `GET /v1/config` (no login). The app reads it and falls back to 6 and 6. Do not hard-code 8 or 20. Raising it above 6 is for the owner and the web team.
+14. ~~The payslip answer is a signed link~~ **Decided 2026-12-18 (owner):** the app fetches the signed link itself. **Still open:** the PHP host reachable from phones
+    over HTTPS that Android 5.0 trusts, and one phone test on mobile data. Until the owner confirms, the app stops after the PIN step.
+    A develop server should answer `403 SLIP_NOT_VERIFIED`, not `SLIP_SCHEMA_PENDING`: call `GET /ready` on the tester's server and read `staff_schema`.
 15. ~~Will `ENABLE_WRITES` be on for the demo server?~~ **Answered 2026-12-18**: the Rust team's own test server has writes on and runs on develop databases.
     Login, logout, payslip, PIN change, profile, photo, leave, scan and tracking all need writes, so with the switch off the app cannot sign in.
     `GET /health` returns `writes_enabled` before login; the app reads it on the login screen. Writes are only accepted on a database named `*_develop`.
