@@ -38,6 +38,7 @@ void main() {
         ApiErrorCode.timeout,
         ApiErrorCode.unreadableResponse,
         ApiErrorCode.missingConfiguration,
+        ApiErrorCode.notADocument,
         ApiErrorCode.invalidInput,
         ApiErrorCode.invalidRequest,
         ApiErrorCode.sessionExpired,
@@ -78,6 +79,9 @@ void main() {
         ApiErrorCode.slipTypeUnsupported,
         ApiErrorCode.slipSchemaPending,
         ApiErrorCode.slipUnavailable,
+        ApiErrorCode.slipNotFound,
+        ApiErrorCode.slipUpstreamRefused,
+        ApiErrorCode.slipUpstreamFailed,
         ApiErrorCode.simrsUnavailable,
         ApiErrorCode.manualDisabled,
       ];
@@ -210,6 +214,21 @@ void main() {
         }
       },
     );
+
+    test('the three PDF pass-through codes have their own sentences', () {
+      expect(
+        ErrorMessages.forCode(ApiErrorCode.slipNotFound),
+        'Slip gaji tidak ditemukan',
+      );
+      expect(
+        ErrorMessages.forCode(ApiErrorCode.slipUpstreamRefused),
+        'Slip gaji belum dapat diambil. Silakan hubungi Tim EDP.',
+      );
+      expect(
+        ErrorMessages.forCode(ApiErrorCode.slipUpstreamFailed),
+        'Slip gaji belum dapat diambil. Silakan coba lagi.',
+      );
+    });
 
     test('a refused write says so and is not the generic retry text', () {
       expect(

@@ -76,6 +76,18 @@ abstract final class AppColors {
   static const Color scannerCard = Color(0xB8140E0A);
   static const Color scannerFeedbackCard = Color(0xE019120D);
 
+  /// Plain dimmed scrim behind the payslip preview (no blur: ui-design rules).
+  /// Design/07-slip-gaji/preview.md "Scrim rgba(24,15,10,.78)": alpha .78 is 0xC7.
+  static const Color previewScrim = Color(0xC7180F0A);
+
+  /// Card of the payslip preview.
+  /// Design/07-slip-gaji/preview.md "modal 378x690, radius 18px, #f8f3ee"
+  static const Color previewSurface = Color(0xFFF8F3EE);
+
+  /// Grey area the payslip pages sit on.
+  /// Design/07-slip-gaji/preview.md "Page area Grey #d9d9d9"
+  static const Color previewBackdrop = Color(0xFFD9D9D9);
+
   // Parity additions (F0). Each value cites the web rule it comes from.
 
   /// Plain white surface and text on dark.

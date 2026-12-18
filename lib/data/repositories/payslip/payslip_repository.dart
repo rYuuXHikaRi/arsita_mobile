@@ -1,3 +1,4 @@
+import '../../../domain/models/payslip_document.dart';
 import '../../../utils/result.dart';
 
 /// Signed ticket returned by `POST /v1/payslip` (`api-contract.md:51`).
@@ -17,7 +18,7 @@ final class PayslipTicket {
   final int expiresAtEpochSeconds;
 
   /// Signed URL on the PHP host (`SLIP_BASE_URL`), valid for 60 seconds.
-  /// Reserved per Decision D5: never fetched in this prototype.
+  /// Never fetched by the app: [PayslipRepository.fetchDocument] replaces it.
   final String url;
 }
 
@@ -25,14 +26,24 @@ final class PayslipTicket {
 abstract class PayslipRepository {
   /// Requests a signed payslip ticket for [period] (`YYYY-MM`) using [pin].
   ///
+  /// Superseded by [fetchDocument]; remove it once the API change ships.
+  ///
   /// The PIN is never persisted or logged.
   Future<Result<PayslipTicket>> requestTicket({
     required String period,
     required String pin,
   });
 
-  // TODO(D5): Reserved for fetching the signed PDF link (`ticket.url`) and
-  // rendering the payslip preview once open question 14 in `api-requirements.md`
-  // (whether the app may call `SLIP_BASE_URL` on the PHP host) is decided.
-  // No HTTP call to the PHP host, no PDF viewer, and no new package yet.
+  /// Fetches the payslip PDF for [period] (`YYYY-MM`) with one request that
+  /// carries [period] and [pin] (`POST /v1/payslip/pdf`, plan 06b "Chosen
+  /// design"). The API calls the web; the app never contacts it.
+  ///
+  /// A file that is not a PDF, is too big or is cut short is an
+  /// [ApiErrorCode.notADocument] error, never a document. The PIN is not kept
+  /// and not logged; the download saves the returned bytes, so no second
+  /// request (and no PIN) is needed.
+  Future<Result<PayslipDocument>> fetchDocument({
+    required String period,
+    required String pin,
+  });
 }

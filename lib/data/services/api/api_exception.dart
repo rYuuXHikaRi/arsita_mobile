@@ -6,6 +6,11 @@ abstract final class ApiErrorCode {
   static const String unreadableResponse = 'CLIENT_UNREADABLE_RESPONSE';
   static const String missingConfiguration = 'CLIENT_MISSING_CONFIGURATION';
 
+  /// The server answered, but not with the file the app asked for: wrong
+  /// content type, wrong file signature, or more bytes than the app accepts.
+  /// The body is dropped and never shown.
+  static const String notADocument = 'CLIENT_NOT_A_DOCUMENT';
+
   // Contract HTTP error codes
   static const String invalidInput = 'INVALID_INPUT';
   static const String invalidRequest = 'INVALID_REQUEST';
@@ -49,6 +54,10 @@ abstract final class ApiErrorCode {
   static const String slipTypeUnsupported = 'SLIP_TYPE_UNSUPPORTED';
   static const String slipSchemaPending = 'SLIP_SCHEMA_PENDING';
   static const String slipUnavailable = 'SLIP_UNAVAILABLE';
+  // `POST /v1/payslip/pdf` (Rust branch feat/payslip-pdf, 2026-12-19).
+  static const String slipUpstreamRefused = 'SLIP_UPSTREAM_REFUSED';
+  static const String slipNotFound = 'SLIP_NOT_FOUND';
+  static const String slipUpstreamFailed = 'SLIP_UPSTREAM_FAILED';
   static const String simrsUnavailable = 'SIMRS_UNAVAILABLE';
   static const String manualDisabled = 'MANUAL_DISABLED';
 }
@@ -84,6 +93,15 @@ class ApiException implements Exception {
   const ApiException.unreadableResponse({this.httpStatus})
     : code = ApiErrorCode.unreadableResponse,
       message = 'Respons dari server tidak dapat dibaca.',
+      retryAfterSeconds = null,
+      field = null,
+      reason = null;
+
+  /// A 2xx answer that is not the file the app asked for (see
+  /// [ApiErrorCode.notADocument]).
+  const ApiException.notADocument({this.httpStatus})
+    : code = ApiErrorCode.notADocument,
+      message = 'Respons dari server bukan dokumen yang diminta.',
       retryAfterSeconds = null,
       field = null,
       reason = null;

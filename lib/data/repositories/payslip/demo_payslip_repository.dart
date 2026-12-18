@@ -1,12 +1,15 @@
+import '../../../domain/models/payslip_document.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_exception.dart';
+import 'demo_payslip_pdf.dart';
 import 'payslip_repository.dart';
 
 /// Demo-mode [PayslipRepository] (`AppConfig.useFakeRepositories`).
 ///
-/// Defaults to `503 SLIP_SCHEMA_PENDING` (or a configurable result) so demo
-/// mode never fabricates real salary data, while keeping the period -> PIN
-/// flow testable.
+/// [requestTicket] defaults to `503 SLIP_SCHEMA_PENDING` (or a configurable
+/// result) so demo mode never fabricates real salary data. [fetchDocument]
+/// returns a tiny bundled one-page PDF that says it is fake, so the demo
+/// composition shows the same viewer as the live app.
 class DemoPayslipRepository implements PayslipRepository {
   DemoPayslipRepository({this.simulatePending = true});
 
@@ -35,4 +38,11 @@ class DemoPayslipRepository implements PayslipRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<PayslipDocument>> fetchDocument({
+    required String period,
+    required String pin,
+  }) async =>
+      Result.ok(PayslipDocument(period: period, bytes: demoPayslipPdf()));
 }

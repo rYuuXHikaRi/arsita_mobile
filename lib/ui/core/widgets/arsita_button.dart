@@ -24,6 +24,7 @@ class ArsitaButton extends StatelessWidget {
     this.borderRadius,
     this.gradient,
     this.foregroundColor,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -41,6 +42,11 @@ class ArsitaButton extends StatelessWidget {
 
   /// Replaces the variant's text and icon colour.
   final Color? foregroundColor;
+
+  /// Lines the label may use before it is cut with "...". The button grows
+  /// taller than [height] to hold them. A long label at a large text scale uses
+  /// more than one (the payslip preview's "Download Slip Gaji").
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -103,13 +109,18 @@ class ArsitaButton extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            maxLines: 1,
+            maxLines: maxLines,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: AppText.button.copyWith(color: textColor),
           ),
         ),
       ],
     );
+
+    final buttonHeight = height < AppSizes.minTouchTarget
+        ? AppSizes.minTouchTarget
+        : height;
 
     return Opacity(
       opacity: isDisabled ? 0.55 : 1.0,
@@ -118,27 +129,49 @@ class ArsitaButton extends StatelessWidget {
         child: InkWell(
           onTap: isDisabled ? null : onPressed,
           borderRadius: BorderRadius.circular(radius),
-          child: Ink(
-            height: height < AppSizes.minTouchTarget
-                ? AppSizes.minTouchTarget
-                : height,
-            width: fullWidth ? double.infinity : null,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s18,
-              vertical: AppSpacing.s10,
+          child: _MinHeight(
+            // One line: exactly [buttonHeight]. More lines: at least that tall.
+            minHeight: maxLines == 1 ? 0 : buttonHeight,
+            child: Ink(
+              height: maxLines == 1 ? buttonHeight : null,
+              width: fullWidth ? double.infinity : null,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s18,
+                vertical: AppSpacing.s10,
+              ),
+              decoration: BoxDecoration(
+                color: effectiveGradient == null
+                    ? (backgroundColor ?? AppColors.disabledGrey)
+                    : null,
+                gradient: effectiveGradient,
+                borderRadius: BorderRadius.circular(radius),
+                boxShadow: isDisabled ? null : shadow,
+              ),
+              child: Center(
+                widthFactor: fullWidth ? null : 1.0,
+                child: content,
+              ),
             ),
-            decoration: BoxDecoration(
-              color: effectiveGradient == null
-                  ? (backgroundColor ?? AppColors.disabledGrey)
-                  : null,
-              gradient: effectiveGradient,
-              borderRadius: BorderRadius.circular(radius),
-              boxShadow: isDisabled ? null : shadow,
-            ),
-            child: Center(widthFactor: fullWidth ? null : 1.0, child: content),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Keeps a button at least [minHeight] tall while letting it grow.
+class _MinHeight extends StatelessWidget {
+  const _MinHeight({required this.minHeight, required this.child});
+
+  final double minHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (minHeight <= 0) return child;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: child,
     );
   }
 }

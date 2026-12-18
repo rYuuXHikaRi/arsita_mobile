@@ -9,6 +9,9 @@ import '../data/repositories/session/remote_session_repository.dart'
 import '../data/services/api/api_client.dart';
 import '../data/services/device_id_service.dart';
 import '../data/services/device_signals_service.dart';
+import '../data/services/pdf_render_service.dart';
+import '../data/services/pdf_save_service.dart';
+import '../data/services/screen_security_service.dart';
 import '../data/services/location_service.dart';
 import '../data/services/secure_store.dart';
 import '../domain/use_cases/check_location_use_case.dart';
@@ -34,6 +37,13 @@ List<SingleChildWidget> get _sharedProviders => [
   ),
   Provider<LocationService>(create: (_) => LocationService()),
   Provider<DeviceSignalsService>(create: (_) => DeviceSignalsService()),
+  // Payslip preview: draw the PDF, save it where the user picks, and block
+  // screenshots while it is open. Platform services, the same in demo and live.
+  Provider<PdfRenderService>(create: (_) => PdfxRenderService()),
+  Provider<PdfSaveService>(create: (_) => MethodChannelPdfSaveService()),
+  Provider<ScreenSecurityService>(
+    create: (_) => MethodChannelScreenSecurityService(),
+  ),
   Provider<SecureStore>(create: (_) => FlutterSecureStore()),
   Provider<LocationRepository>(
     create: (context) => LocationRepositoryImpl(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../routing/routes.dart';
 import '../../account/widgets/account_alert_dialog.dart';
 import '../../core/strings/app_strings.dart';
 import '../../core/themes/app_colors.dart';
@@ -20,7 +21,8 @@ import '../view_models/payslip_viewmodel.dart';
 /// Slip Gaji popup overlay (`scan.html:8551-8650`): period step (read-only NIP
 /// + `PeriodPickerDialog`) and 6-digit PIN step (`PinKeypad`).
 ///
-/// Link fetch and PDF preview are reserved per Decision D5.
+/// After a correct PIN the payslip PDF is fetched and the dialog is replaced by
+/// the preview route (`PayslipPreviewDialog`).
 class PayslipDialog extends StatefulWidget {
   const PayslipDialog({super.key, required this.viewModel});
 
@@ -49,6 +51,17 @@ class _PayslipDialogState extends State<PayslipDialog> {
     final nextNip = widget.viewModel.nip;
     if (_nipController.text != nextNip) {
       _nipController.text = nextNip;
+    }
+
+    final preview = widget.viewModel.consumePreview();
+    if (preview != null && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Replace this dialog: its view model (and the PIN step) is gone, the
+        // payslip lives on only in the preview.
+        context.pushReplacement(Routes.slipGajiPreview, extra: preview);
+      });
+      return;
     }
 
     final feedback = widget.viewModel.consumeFeedback();

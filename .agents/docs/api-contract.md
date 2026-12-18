@@ -51,6 +51,7 @@ it was inferred and must be checked against a live answer before the app depends
 | `POST /v1/leave` | `{type, start_date, end_date, reason}` | `{id, status:"Menunggu"}` |
 | `POST /v1/leave/{id}/cancel` | no body | `{id, status:"Dibatalkan"}`. The server **deletes** the pending request, so it is gone from `GET /v1/leave` afterwards (README §Kontrak HTTP, Batalkan cuti; §Cuti). The older "stays as Dibatalkan" note was wrong |
 | `POST /v1/payslip` (alias `POST /v1/payslip/ticket`) | `{period:"YYYY-MM", pin}`, PIN asked on every access, at most 72 bytes; needs `ENABLE_WRITES` (`src/auth.rs` `payslip`) | `{type, period, exp, url}`: `type` is the employee kind (example `blu`), `exp` a Unix time in seconds, `url` a **signed link valid for 60 seconds** to a PDF made by the PHP system, **not PDF bytes** (`src/payslip.rs`; Contoh Respons). The host in `url` comes from the server setting `SLIP_BASE_URL`. On the develop server it answers `503 SLIP_SCHEMA_PENDING` today. A wrong PIN answers `401 INVALID_PIN` |
+| `POST /v1/payslip/pdf` | `{period:"YYYY-MM", pin}`, same checks as `POST /v1/payslip` | **Not PDF in JSON:** `200` with `Content-Type: application/pdf` and `Cache-Control: no-store`; the body is the PDF (at most 5 MB). The API fetches it from the web itself, so the app never contacts the web. **Written 2026-12-19 on the Rust repo's branch `feat/payslip-pdf` (README §Slip gaji); not on any server yet.** The app uses this route, not `POST /v1/payslip` (the signed link stays in the contract, unused). The app also refuses a body that is over 5 MiB, whose type is not `application/pdf`, or that does not start with `%PDF-` (`CLIENT_NOT_A_DOCUMENT`, shown as "Slip gaji tidak ditemukan") |
 | `GET /v1/attendance/monthly?month=YYYY-MM` | – | `{month, from, to, totals:{present_days, late_days, late_minutes, late_total, overtime_minutes, overtime_total}, days:[{date, first_in, last_out, late, late_minutes, leave:{code,type,status}\|null, matched_shift:{shift,start,end}\|null, overtime_minutes, schedule:{date,shifts}, status}]}` (`src/recap.rs`; Contoh Respons). Bad month answers `400 INVALID_INPUT`. **Riwayat uses it for lateness only** (`late`, `late_minutes` of the first check-in; the server's rule is the web's: 1 to 240 minutes after the division shift start, not on approved-leave days or weekends without a shift). Sessions, two-shift days and the auto-closed note still come from history. On any failure the app falls back to its own rule. A day's `last_out` counts an auto-closed check-out |
 | `POST /v1/tracking`, `POST /v1/tracking/batch`, `GET /v1/tracking/history?date=` | – | GPS tracking; not used by the app yet (README §Pelacakan GPS) |
 | `POST /v1/attendance/manual` | – | always `403 MANUAL_DISABLED` (README §Kontrak HTTP) |
@@ -117,6 +118,9 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 | 400 | `NIP_MISSING` | Payslip: the NIP is empty. Contact SDM |
 | 403 | `SLIP_NOT_VERIFIED`, `SLIP_TYPE_UNSUPPORTED` | Payslip: waiting for admin verification, or this employee type has no payslip |
 | 503 | `SLIP_SCHEMA_PENDING`, `SLIP_UNAVAILABLE` | Payslip is not set up on the server yet |
+| 502 | `SLIP_UPSTREAM_REFUSED` | `POST /v1/payslip/pdf`: the web refused the signed link (web and API keys differ). Contact IT. App text: "Slip gaji belum dapat diambil. Silakan hubungi Tim EDP." |
+| 404 | `SLIP_NOT_FOUND` | `POST /v1/payslip/pdf`: no slip for that period. The app opens the preview's "not found" state ("Slip gaji tidak ditemukan") |
+| 502 | `SLIP_UPSTREAM_FAILED` | `POST /v1/payslip/pdf`: the web is unreachable, too slow (10 s), answered another status, sent something that is not a PDF or over 5 MB. Retry allowed. App text: "Slip gaji belum dapat diambil. Silakan coba lagi." |
 | 503 | `SIMRS_UNAVAILABLE` | Needs the SIMRS database, not available |
 | 403 | `MANUAL_DISABLED` | Manual attendance is off |
 
@@ -152,10 +156,10 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 - PIN is checked first (5 wrong tries per 15 minutes), then: `503 SLIP_SCHEMA_PENDING` (column `slip_verified` missing),
   `400 NIP_MISSING`, `403 SLIP_NOT_VERIFIED`, `403 SLIP_TYPE_UNSUPPORTED` (only pns, pppk, blu, p3k, thl have a payslip),
   `503 SLIP_UNAVAILABLE` (server has no signing key or base URL).
-- **Decided (owner, 2026-12-18):** the app fetches the signed `url` itself (a PDF from the PHP host, valid 60 seconds, no session
-  needed). It is the one place the app calls a host other than the Rust API, and it follows only the `url` the API signed: never store
-  or hard-code the host. Until the owner confirms the host is reachable from phones over HTTPS that Android 5.0 trusts, the Slip Gaji
-  screen keeps stopping after the PIN step.
+- **Decided (owner, 2026-12-18), replacing the earlier "app fetches the signed link" decision:** the API passes the PDF through
+  (`POST /v1/payslip/pdf`), so the app only ever talks to the Rust API and `SLIP_BASE_URL` needs no public address. The app calls
+  it after the PIN step, keeps the bytes in memory only, and shows them in the preview (`Design/07-slip-gaji/preview.md`).
+  Until the route is deployed, a real server answers `404` (no such route) and the app shows its generic message.
 
 ## Photo rules (README §Foto profil)
 

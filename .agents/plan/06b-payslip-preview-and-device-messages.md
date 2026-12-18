@@ -160,8 +160,8 @@ the API (project rule), no NIP in any public URL or access log, the device check
 `SLIP_BASE_URL`, no host check needed on the phone. Cons: new Rust code and tests (same pattern as `photo_store.rs`), reverses
 decision 14, a larger response through the proxy (the Apache proxy for `/arsita-api/` must not cap it below 5 MB).
 
-This needs a request to the Rust owners (not written yet; write it in the Rust repo's `.agents/` when this plan is accepted).
-Points it must contain: reuse `payslip::ticket` for the link; one GET with no redirects, 10 s timeout, 5 MB cap; answer only if
+The request is written (Rust repo, `.agents/2026-12-18_REQUEST_PAYSLIP_PDF_PASSTHROUGH.md`) and the route is implemented and tested on the
+Rust repo's branch `feat/payslip-pdf` (2026-12-19; not yet deployed). It contains: reuse `payslip::ticket` for the link; one GET with no redirects, 10 s timeout, 5 MB cap; answer only if
 the body is `application/pdf` starting `%PDF-`; map web `403` and `404` and timeouts to fixed error codes (never echo the web's text);
 `Cache-Control: no-store`; a log line without NIP or link; a unit test for each refusal; README and Postman entries.
 
@@ -201,4 +201,4 @@ Answered by the owner on 2026-12-18:
    phone, so the question no longer applies.
 4. **Block screenshots** of the payslip preview: yes (`FLAG_SECURE`).
 
-Still open: who writes the Rust endpoint (the request in the Rust repo is not written yet).
+Rust endpoint: written 2026-12-19 on the Rust repo's branch `feat/payslip-pdf`. Still open: merge and deploy it, and set the web and API slip keys equal on the servers. Error codes the app must map: `SLIP_UPSTREAM_REFUSED`, `SLIP_NOT_FOUND`, `SLIP_UPSTREAM_FAILED` (see `docs/api-requirements.md`, question 14).

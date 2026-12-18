@@ -28,6 +28,9 @@ abstract final class ErrorMessages {
         'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
     ApiErrorCode.unreadableResponse: 'Respons dari server tidak dapat dibaca.',
     ApiErrorCode.missingConfiguration: generic,
+    // The payslip answer was not a PDF, was too big, or was cut short. The only
+    // caller of the document request is the payslip (plan 06b).
+    ApiErrorCode.notADocument: 'Slip gaji tidak ditemukan',
 
     // contract: "Show message, fix the input"
     ApiErrorCode.invalidInput:
@@ -131,6 +134,16 @@ abstract final class ErrorMessages {
     // PAYROLL_PENDING (contract: "Slip gaji belum tersedia").
     ApiErrorCode.slipSchemaPending: 'Slip gaji belum tersedia',
     ApiErrorCode.slipUnavailable: 'Slip gaji belum tersedia',
+    // contract: "no slip for that period" (the payslip screen opens the preview's
+    // "not found" state for this code, with the same sentence).
+    ApiErrorCode.slipNotFound: 'Slip gaji tidak ditemukan',
+    // contract: "the web refused the signed link (keys differ). Contact IT".
+    // Server-side problem, so "Tim EDP".
+    ApiErrorCode.slipUpstreamRefused:
+        'Slip gaji belum dapat diambil. Silakan hubungi Tim EDP.',
+    // contract: "web unreachable, too slow or not a PDF. Retry allowed"
+    ApiErrorCode.slipUpstreamFailed:
+        'Slip gaji belum dapat diambil. Silakan coba lagi.',
     // contract: "Needs the SIMRS database, not available"
     ApiErrorCode.simrsUnavailable:
         'Fitur ini belum tersedia di server. Silakan hubungi Tim EDP.',
