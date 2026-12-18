@@ -157,3 +157,36 @@ final class AttendanceHistoryResponseDto {
   final int perPage;
   final bool hasMore;
 }
+
+final class MonthlyRecapDayDto {
+  const MonthlyRecapDayDto({required this.date, required this.lateMinutes});
+
+  factory MonthlyRecapDayDto.fromJson(Map<String, dynamic> json) {
+    return MonthlyRecapDayDto(
+      date: JsonHelpers.requireString(json, 'date'),
+      // `late` is false when the day is not counted, even if minutes are set.
+      lateMinutes: JsonHelpers.requireBool(json, 'late')
+          ? JsonHelpers.requireInt(json, 'late_minutes')
+          : 0,
+    );
+  }
+
+  final String date;
+  final int lateMinutes;
+}
+
+final class MonthlyRecapResponseDto {
+  const MonthlyRecapResponseDto({required this.days});
+
+  factory MonthlyRecapResponseDto.fromJson(Map<String, dynamic> json) {
+    return MonthlyRecapResponseDto(
+      days: JsonHelpers.requireObjectList(
+        json,
+        'days',
+        MonthlyRecapDayDto.fromJson,
+      ),
+    );
+  }
+
+  final List<MonthlyRecapDayDto> days;
+}

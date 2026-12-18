@@ -1,9 +1,7 @@
 /// Indonesian copy and configuration maps for the Beranda (`Home`) screen.
 abstract final class HomeStrings {
-  /// Observed mapping from `/v1/schedule/today` shift numbers to display names.
-  ///
-  /// Source: `.agents/docs/api-contract.md:167`. Confirm with Rust team; do not
-  /// add unverified shift names.
+  /// Picks the daily quote bucket for a shift number. Never shown on screen:
+  /// the screens say "Shift 1", "Shift 2" and "Shift 3 (Malam)", like the web.
   static const Map<int, String> shiftNames = {1: 'Pagi', 2: 'Sore', 3: 'Malam'};
 
   /// Loading & error states

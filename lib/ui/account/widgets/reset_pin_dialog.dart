@@ -111,14 +111,15 @@ class _ResetPinDialogState extends State<ResetPinDialog> {
               ArsitaTextField(
                 label: AccountStrings.pinNewLabel,
                 controller: vm.newPinController,
-                hint: AccountStrings.pinNewHint,
+                hint: AccountStrings.pinNewHint(
+                  vm.policy.minLength,
+                  vm.policy.maxLength,
+                ),
                 obscureText: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(
-                    ResetPinViewModel.newPinLength,
-                  ),
+                  LengthLimitingTextInputFormatter(vm.policy.maxLength),
                 ],
                 enabled: !vm.isSubmitting,
                 errorText: vm.newPinError,
@@ -133,9 +134,7 @@ class _ResetPinDialogState extends State<ResetPinDialog> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(
-                    ResetPinViewModel.newPinLength,
-                  ),
+                  LengthLimitingTextInputFormatter(vm.policy.maxLength),
                 ],
                 enabled: !vm.isSubmitting,
                 errorText: vm.confirmPinError,
@@ -155,7 +154,10 @@ class _ResetPinDialogState extends State<ResetPinDialog> {
                           ApiErrorCode.pinLimit,
                           retryAfterSeconds: vm.lockoutSecondsRemaining,
                         )
-                      : AccountStrings.pinRuleNote,
+                      : AccountStrings.pinRuleNote(
+                          vm.policy.minLength,
+                          vm.policy.maxLength,
+                        ),
                   textAlign: TextAlign.center,
                   style: AppText.body.copyWith(
                     color: vm.isLockedOut

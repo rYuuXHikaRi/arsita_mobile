@@ -92,6 +92,49 @@ void main() {
       },
     );
 
+    group('server recap', () {
+      RiwayatViewModel build(FakeAttendanceRepository attendanceRepo) =>
+          RiwayatViewModel(
+            attendanceRepository: attendanceRepo,
+            scheduleRepository: FakeScheduleRepository(),
+            leaveRepository: FakeLeaveRepository(),
+            holidayRepository: FakeHolidayRepository(),
+            buildAttendanceMonthUseCase: const BuildAttendanceMonthUseCase(),
+            serverClock: fixedClock(),
+          );
+
+      test('shows the lateness the server reports', () async {
+        final attendanceRepo =
+            FakeAttendanceRepository(
+                initialHistory: DomainFixtures.attendanceMonth,
+              )
+              ..monthlyRecapValue = const MonthlyRecap(
+                lateMinutesByDate: {'2026-12-01': 25},
+              );
+        final vm = build(attendanceRepo);
+
+        await vm.load();
+
+        final day = vm.monthData!.dayForDate(DateTime(2026, 12, 1))!;
+        expect(attendanceRepo.monthlyRecapCalls, 1);
+        expect(day.sessions.single.lateMinutes, 25);
+      });
+
+      test('still loads when the recap is not available', () async {
+        final attendanceRepo = FakeAttendanceRepository(
+          initialHistory: DomainFixtures.attendanceMonth,
+        );
+        final vm = build(attendanceRepo);
+
+        await vm.load();
+
+        final day = vm.monthData!.dayForDate(DateTime(2026, 12, 1))!;
+        expect(vm.errorMessage, isNull);
+        expect(day.sessions.single.lateMinutes, 0);
+        expect(vm.daysPresent, 0);
+      });
+    });
+
     test('wraps year boundaries on previousMonth and nextMonth', () async {
       final vm = RiwayatViewModel(
         attendanceRepository: FakeAttendanceRepository(),

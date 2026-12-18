@@ -5,6 +5,7 @@ import 'package:arsita_mobile/data/repositories/simrs/remote_simrs_repository.da
 import 'package:arsita_mobile/data/repositories/simrs/simrs_repository.dart';
 import 'package:arsita_mobile/data/services/api/api_client.dart';
 import 'package:arsita_mobile/data/services/api/api_exception.dart';
+import 'package:arsita_mobile/domain/models/pin_policy.dart';
 import 'package:arsita_mobile/domain/models/profile_photo.dart';
 import 'package:arsita_mobile/ui/account/account_strings.dart';
 import 'package:arsita_mobile/ui/account/view_models/reset_pin_viewmodel.dart';
@@ -94,7 +95,7 @@ void main() {
       vm.confirmPinController.text = '123';
       await tester.tap(find.text(AccountStrings.pinSubmit));
       await tester.pumpAndSettle();
-      expect(find.text(AccountStrings.pinMinLength), findsWidgets);
+      expect(find.text(AccountStrings.pinMinLength(6)), findsWidgets);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
@@ -118,8 +119,46 @@ void main() {
       await tester.tap(find.text(AccountStrings.pinSubmit));
       await tester.pumpAndSettle();
 
-      expect(find.text(AccountStrings.pinMaxLength), findsWidgets);
+      expect(find.text(AccountStrings.pinMaxLength(6)), findsWidgets);
       expect(repo.calls, isEmpty);
+    });
+
+    testWidgets('follows a longer PIN length the server allows', (
+      tester,
+    ) async {
+      final repo = FakePinRepository()
+        ..nextPolicy = const Result.ok(PinPolicy(minLength: 6, maxLength: 8));
+      final vm = await _pumpResetPin(tester, pinRepo: repo);
+      await tester.pumpAndSettle();
+
+      expect(vm.policy.maxLength, 8);
+      expect(find.text('PIN harus berupa angka 6 sampai 8 digit'), findsOne);
+
+      await tester.enterText(find.byType(TextField).at(1), '1234567890');
+      expect(vm.newPinController.text, '12345678');
+
+      vm.oldPinController.text = '123456';
+      vm.newPinController.text = '1234567';
+      vm.confirmPinController.text = '1234567';
+      await tester.tap(find.text(AccountStrings.pinSubmit));
+      await tester.pumpAndSettle();
+
+      expect(repo.calls.single.newPin, '1234567');
+    });
+
+    testWidgets('falls back to 6 digits when the server has no config', (
+      tester,
+    ) async {
+      final repo = FakePinRepository()
+        ..nextPolicy = const Result.error(
+          ApiException(code: ApiErrorCode.notFound, message: 'Tidak ada'),
+        );
+      final vm = await _pumpResetPin(tester, pinRepo: repo);
+      await tester.pumpAndSettle();
+
+      expect(repo.policyCalls, 1);
+      expect(vm.policy, PinPolicy.fallback);
+      expect(find.text('PIN harus berupa angka 6 digit'), findsOne);
     });
 
     testWidgets('the new and confirm fields stop at 6 digits', (tester) async {

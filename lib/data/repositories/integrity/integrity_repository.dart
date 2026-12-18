@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/models/location_fix.dart';
 import '../../../domain/models/location_verdict.dart';
 
 /// Gate state controlling whether the user can access app routes.
@@ -24,6 +25,12 @@ class IntegrityRepository extends ChangeNotifier {
 
   String? _blockDetail;
   String? get blockDetail => _blockDetail;
+
+  LocationFix? _lastMockFix;
+
+  /// The fix of the latest check that found a mock location, or `null` when
+  /// none did (or the check had no fix). Used to report the detection.
+  LocationFix? get lastMockFix => _lastMockFix;
 
   void setRechecking(bool value) {
     if (_isRechecking == value) return;
@@ -50,6 +57,7 @@ class IntegrityRepository extends ChangeNotifier {
             reason == LocationRejectionReason.mockLocationSwitchOn;
         if (isMockSignal) {
           _status = IntegrityStatus.blocked;
+          _lastMockFix = verdict.fix;
           if (reason == LocationRejectionReason.mockLocationSwitchOn) {
             _needsAndroid5MockSwitchHint = true;
           }

@@ -1,4 +1,5 @@
 import '../data/repositories/pin/pin_repository.dart';
+import '../domain/models/pin_policy.dart';
 import '../domain/models/profile_photo.dart';
 import '../utils/result.dart';
 
@@ -18,4 +19,8 @@ class DemoPinRepository implements PinRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<PinPolicy>> policy() async =>
+      const Result.ok(PinPolicy.fallback);
 }

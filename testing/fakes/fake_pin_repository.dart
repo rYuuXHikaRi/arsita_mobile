@@ -1,4 +1,5 @@
 import 'package:arsita_mobile/data/repositories/pin/pin_repository.dart';
+import 'package:arsita_mobile/domain/models/pin_policy.dart';
 import 'package:arsita_mobile/domain/models/profile_photo.dart';
 import 'package:arsita_mobile/utils/result.dart';
 
@@ -20,5 +21,15 @@ class FakePinRepository implements PinRepository {
   }) async {
     calls.add((oldPin: oldPin, newPin: newPin));
     return nextResult;
+  }
+
+  /// What [policy] answers. Defaults to the web's 6 to 6.
+  Result<PinPolicy> nextPolicy = const Result.ok(PinPolicy.fallback);
+  int policyCalls = 0;
+
+  @override
+  Future<Result<PinPolicy>> policy() async {
+    policyCalls++;
+    return nextPolicy;
   }
 }

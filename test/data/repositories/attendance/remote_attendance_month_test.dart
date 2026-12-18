@@ -193,4 +193,49 @@ void main() {
       );
     });
   });
+
+  group('monthlyRecap()', () {
+    test('asks for the month and reads late minutes per date', () async {
+      late http.Request seen;
+      final repo = _repo((request) async {
+        seen = request;
+        return http.Response(
+          jsonEncode({
+            'month': '2026-12',
+            'days': [
+              {'date': '2026-12-01', 'late': true, 'late_minutes': 10},
+              {'date': '2026-12-02', 'late': false, 'late_minutes': 0},
+              // Not counted: minutes present but `late` false.
+              {'date': '2026-12-03', 'late': false, 'late_minutes': 7},
+            ],
+          }),
+          200,
+        );
+      });
+
+      final result = await repo.monthlyRecap(year: 2026, month: 12);
+
+      expect(seen.url.path, '/v1/attendance/monthly');
+      expect(seen.url.queryParameters, {'month': '2026-12'});
+      expect((result as Ok<MonthlyRecap>).value.lateMinutesByDate, {
+        '2026-12-01': 10,
+        '2026-12-02': 0,
+        '2026-12-03': 0,
+      });
+    });
+
+    test('returns the error when the route is not there', () async {
+      final repo = _repo(
+        (_) async => http.Response(
+          jsonEncode(
+            ApiFixtures.errorBody(code: 'NOT_FOUND', message: 'Tidak ada'),
+          ),
+          404,
+        ),
+      );
+
+      final result = await repo.monthlyRecap(year: 2026, month: 12);
+      expect(result, isA<Error<MonthlyRecap>>());
+    });
+  });
 }

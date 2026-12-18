@@ -1,4 +1,5 @@
 import '../data/repositories/attendance/attendance_repository.dart';
+import '../data/services/api/api_exception.dart';
 import '../domain/models/attendance.dart';
 import '../utils/result.dart';
 import '../utils/wib_time.dart';
@@ -69,6 +70,15 @@ class DemoAttendanceRepository implements AttendanceRepository {
     });
     return Result.ok(List<AttendanceHistoryRecord>.unmodifiable(inMonth));
   }
+
+  /// The demo has no server rule to ask, so Riwayat uses its own calculation.
+  @override
+  Future<Result<MonthlyRecap>> monthlyRecap({
+    required int year,
+    required int month,
+  }) async => const Result.error(
+    ApiException(code: ApiErrorCode.notFound, message: 'Tidak ditemukan'),
+  );
 
   @override
   Future<Result<AttendanceSummary>> summary({

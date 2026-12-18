@@ -306,12 +306,13 @@ class _AttendanceKetBox extends StatelessWidget {
         : inTime;
 
     final String outValue;
-    if (session.isAutoClosed) {
-      outValue = RecordsStrings.autoClosedNote;
-    } else if (session.checkOut != null) {
-      outValue = WibTime.formatTime(session.checkOut!.scannedAt);
-    } else {
+    if (session.checkOut == null) {
       outValue = RecordsStrings.dash;
+    } else {
+      final outTime = WibTime.formatTime(session.checkOut!.scannedAt);
+      outValue = session.isAutoClosed
+          ? '$outTime (${RecordsStrings.autoClosedNote})'
+          : outTime;
     }
 
     return [

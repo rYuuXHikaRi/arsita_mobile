@@ -29,5 +29,14 @@ abstract class AttendanceRepository {
     required String to,
   });
 
+  /// The server's lateness for one calendar month (`GET /v1/attendance/monthly`).
+  ///
+  /// Callers fall back to their own calculation on an [Error], so an old
+  /// server without this route (or a failure) never breaks the screen.
+  Future<Result<MonthlyRecap>> monthlyRecap({
+    required int year,
+    required int month,
+  });
+
   Future<Result<ScanResult>> submitScan(ScanSubmission submission);
 }

@@ -3,10 +3,14 @@ import 'package:provider/single_child_widget.dart';
 
 import '../../data/repositories/attendance/attendance_repository.dart';
 import '../../data/repositories/attendance/remote_attendance_repository.dart';
+import '../../data/repositories/gps_report/gps_report_repository.dart';
+import '../../data/repositories/gps_report/remote_gps_report_repository.dart';
+import '../../data/repositories/session/session_repository.dart';
 import '../../data/services/qr_capture/live_qr_capture_service.dart';
 import '../../data/services/qr_capture/qr_capture_service.dart';
 import '../../data/services/qr_capture/simulated_qr_capture_service.dart';
 import '../../data/services/scan_feedback_service.dart';
+import '../../domain/use_cases/report_mock_location_use_case.dart';
 import '../../domain/use_cases/submit_attendance_use_case.dart';
 import '../../ui/scan/scan_outcome_inbox.dart';
 import '../../ui/scan/widgets/mobile_scanner_preview.dart';
@@ -44,6 +48,23 @@ List<SingleChildWidget> homeProvidersRemote() => [
     create: (context) => RemoteAttendanceRepository(apiClient: context.read()),
   ),
   _submitAttendanceUseCase,
+  Provider<GpsReportRepository>(
+    create: (context) => RemoteGpsReportRepository(apiClient: context.read()),
+  ),
+  // Not lazy: it must already be listening to the integrity gate when the
+  // first check runs, not when something first asks for it.
+  Provider<ReportMockLocationUseCase>(
+    lazy: false,
+    create: (context) {
+      final session = context.read<SessionRepository>();
+      return ReportMockLocationUseCase(
+        integrityRepository: context.read(),
+        gpsReportRepository: context.read(),
+        isSignedIn: () => session.status == SessionStatus.signedIn,
+      );
+    },
+    dispose: (_, useCase) => useCase.dispose(),
+  ),
 ];
 
 final SingleChildWidget _scanOutcomeInbox = Provider<ScanOutcomeInbox>(

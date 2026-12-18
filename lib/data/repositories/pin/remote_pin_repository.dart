@@ -1,3 +1,4 @@
+import '../../../domain/models/pin_policy.dart';
 import '../../../domain/models/profile_photo.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
@@ -23,6 +24,21 @@ class RemotePinRepository implements PinRepository {
     return switch (result) {
       Ok<PinChangeResponseDto>(:final value) => Result.ok(value.result),
       Error<PinChangeResponseDto>(:final error) => Result.error(error),
+    };
+  }
+
+  @override
+  Future<Result<PinPolicy>> policy() async {
+    final result = await _apiClient.get(
+      '/v1/config',
+      authenticated: false,
+      fromJson: PinPolicyDto.fromJson,
+    );
+    return switch (result) {
+      Ok<PinPolicyDto>(:final value) => Result.ok(
+        PinPolicy.fromServer(min: value.minLength, max: value.maxLength),
+      ),
+      Error<PinPolicyDto>(:final error) => Result.error(error),
     };
   }
 }

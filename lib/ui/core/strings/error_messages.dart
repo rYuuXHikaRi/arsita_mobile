@@ -42,7 +42,7 @@ abstract final class ErrorMessages {
     // contract: "Explain that the account is bound to another phone".
     // Sentence reused from login_viewmodel.dart.
     ApiErrorCode.deviceMismatch:
-        'Akun ini terikat pada perangkat lain. Silakan hubungi Tim EDP.',
+        'Akun ini terikat pada perangkat lain. Silakan hubungi Admin.',
     // contract: "QR is not an ARSITA code, allow rescan"
     ApiErrorCode.invalidQr: 'QR ini bukan kode ARSITA. Silakan scan ulang.',
     // contract: "Ask to move closer"

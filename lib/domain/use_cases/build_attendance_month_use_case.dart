@@ -55,13 +55,15 @@ final class AttendanceSession {
   /// Minutes late in `1..240`, or `0` when on time, > 240, or unscheduled.
   final int lateMinutes;
 
-  /// True when check-out is absent on a past day, or when `autoClosed` is true.
+  /// True when check-out is absent on a past day. An auto-closed check-out
+  /// counts as a check-out (the web and the server's monthly totals do).
   final bool isMissingCheckOut;
 
   /// True when check-out is absent on today's server date (shift still open).
   final bool isOpenToday;
 
-  /// True when the closing scan had `autoClosed: true`.
+  /// True when the system closed the shift (`autoClosed: true`). Shown with a
+  /// note, but still a check-out.
   final bool isAutoClosed;
 
   bool get isLate => lateMinutes > 0;
@@ -103,13 +105,11 @@ final class AttendanceMonthDay {
   DateTime? get firstCheckIn =>
       sessions.isEmpty ? null : sessions.first.checkIn.scannedAt;
 
-  /// Latest valid (non-auto-closed) check-out of the day, if any.
+  /// Latest check-out of the day, if any. An auto-closed one counts.
   DateTime? get lastCheckOut {
     for (var i = sessions.length - 1; i >= 0; i--) {
-      final s = sessions[i];
-      if (!s.isMissingCheckOut && s.checkOut != null) {
-        return s.checkOut!.scannedAt;
-      }
+      final checkOut = sessions[i].checkOut;
+      if (checkOut != null) return checkOut.scannedAt;
     }
     return null;
   }
@@ -151,11 +151,13 @@ final class AttendanceMonth {
 /// - Chronological pairing of `masuk` with the next `pulang`.
 /// - Each session belongs to its WIB check-in date (night shifts crossing
 ///   midnight stay on the check-in date).
-/// - Late if check-in is `1..240` minutes after the scheduled shift start.
-///   Days without a scheduled shift are never marked late.
-/// - Missing check-out (`pulang == null` on a past day, or `autoClosed == true`)
-///   marks the session incomplete. An open shift on `today` is in progress,
-///   not missing yet.
+/// - Late comes from the server's [MonthlyRecap] when there is one (first
+///   check-in of the day only). Without it the app falls back to its own rule:
+///   `1..240` minutes after the scheduled shift start, never on days without
+///   a scheduled shift.
+/// - Missing check-out (`pulang == null` on a past day) marks the session
+///   incomplete. An auto-closed check-out counts as a check-out. An open shift
+///   on `today` is in progress, not missing yet.
 class BuildAttendanceMonthUseCase {
   const BuildAttendanceMonthUseCase();
 
@@ -174,6 +176,7 @@ class BuildAttendanceMonthUseCase {
     required DateTime today,
     List<HolidayEntry> holidays = const [],
     SitanalaSpecialDate? sitanalaSpecial,
+    MonthlyRecap? recap,
   }) {
     final todayIso = WibTime.formatIsoDate(today);
     final daysInMonth = DateTime(year, month + 1, 0).day;
@@ -219,6 +222,7 @@ class BuildAttendanceMonthUseCase {
         rawSessions: rawSessions,
         shifts: daySchedule?.shifts ?? const [],
         isToday: isToday,
+        serverLateMinutes: recap?.lateMinutesByDate[isoDate],
       );
 
       if (evaluatedSessions.isNotEmpty) {
@@ -326,16 +330,21 @@ class BuildAttendanceMonthUseCase {
     required List<_RawSession> rawSessions,
     required List<ScheduleShift> shifts,
     required bool isToday,
+    required int? serverLateMinutes,
   }) {
     if (rawSessions.isEmpty) return const [];
 
     return [
-      for (final raw in rawSessions)
+      for (var i = 0; i < rawSessions.length; i++)
         _evaluateSingleSession(
-          checkIn: raw.checkIn,
-          checkOut: raw.checkOut,
+          checkIn: rawSessions[i].checkIn,
+          checkOut: rawSessions[i].checkOut,
           shifts: shifts,
           isToday: isToday,
+          // The server counts lateness for the first check-in of the day only.
+          lateMinutesOverride: serverLateMinutes == null
+              ? null
+              : (i == 0 ? serverLateMinutes : 0),
         ),
     ];
   }
@@ -345,15 +354,18 @@ class BuildAttendanceMonthUseCase {
     required AttendanceHistoryRecord? checkOut,
     required List<ScheduleShift> shifts,
     required bool isToday,
+    required int? lateMinutesOverride,
   }) {
     final matchedShift = _matchShift(checkIn.scannedAt, shifts);
-    final lateMinutes = matchedShift == null
-        ? 0
-        : _computeLateMinutes(checkIn.scannedAt, matchedShift.start);
+    final lateMinutes =
+        lateMinutesOverride ??
+        (matchedShift == null
+            ? 0
+            : _computeLateMinutes(checkIn.scannedAt, matchedShift.start));
 
     final isAutoClosed = checkOut != null && checkOut.autoClosed;
     final isOpenToday = isToday && checkOut == null;
-    final isMissingCheckOut = (checkOut == null && !isToday) || isAutoClosed;
+    final isMissingCheckOut = checkOut == null && !isToday;
 
     return AttendanceSession(
       checkIn: checkIn,

@@ -142,6 +142,18 @@ final class AttendanceSummaryDay {
   final DateTime? scheduledEnd;
 }
 
+/// Lateness the server worked out for a month, from `GET /v1/attendance/monthly`.
+///
+/// The server decides who is late (its rule is the web's), so the app uses
+/// these numbers and does not calculate lateness itself when it has them.
+final class MonthlyRecap {
+  const MonthlyRecap({required this.lateMinutesByDate});
+
+  /// Minutes late of the first check-in, by `YYYY-MM-DD`. `0` means on time or
+  /// not counted. A date missing from the map is one the server did not cover.
+  final Map<String, int> lateMinutesByDate;
+}
+
 /// Attendance days between two dates, from `GET /v1/attendance/summary`.
 final class AttendanceSummary {
   const AttendanceSummary({required this.days, required this.daysPresent});

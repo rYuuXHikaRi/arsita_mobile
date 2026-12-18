@@ -140,7 +140,9 @@ abstract final class RecordsStrings {
   static const String shiftFriday = 'Jumat';
   static const String shiftSpecial = 'Khusus';
 
+  /// Same names as the web: "Shift 1", "Shift 2", "Shift 3 (Malam)".
   static String shiftLabel(int? shiftNumber, {required bool isFriday}) {
+    if (shiftNumber == 3) return 'Shift 3 (Malam)';
     if (shiftNumber != null) return 'Shift $shiftNumber';
     return isFriday ? shiftFriday : shiftSpecial;
   }

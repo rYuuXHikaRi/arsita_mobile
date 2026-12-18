@@ -212,7 +212,59 @@ void main() {
       expect(day3.sessions.single.isMissingCheckOut, isTrue);
     });
 
-    test('auto_closed check-out counts as missing check-out', () {
+    group('with the server recap', () {
+      AttendanceMonth build(
+        MonthlyRecap? recap, {
+        List<ScheduleDay>? schedule,
+      }) => useCase(
+        year: 2026,
+        month: 12,
+        today: _wib(2026, 12, 15, 12, 0),
+        schedule: schedule ?? [_scheduleDay(2026, 12, 1)],
+        history: [
+          _scan(1, _wib(2026, 12, 1, 7, 40), 'masuk'),
+          _scan(2, _wib(2026, 12, 1, 14, 30), 'pulang'),
+          _scan(3, _wib(2026, 12, 1, 20, 0), 'masuk'),
+          _scan(4, _wib(2026, 12, 1, 23, 0), 'pulang'),
+        ],
+        leaves: const [],
+        recap: recap,
+      );
+
+      test('takes the server late minutes for the first check-in only', () {
+        final day = build(
+          const MonthlyRecap(lateMinutesByDate: {'2026-12-01': 12}),
+        ).dayForDate(DateTime(2026, 12, 1))!;
+
+        expect(day.sessions[0].lateMinutes, 12);
+        expect(day.sessions[1].lateMinutes, 0);
+        expect(day.attendanceStatus, AttendanceDayStatus.late);
+      });
+
+      test('a day the server counts as on time stays on time', () {
+        // The app's own rule would say 10 minutes late (07:40 vs 07:30).
+        final day = build(
+          const MonthlyRecap(lateMinutesByDate: {'2026-12-01': 0}),
+        ).dayForDate(DateTime(2026, 12, 1))!;
+
+        expect(day.sessions.first.lateMinutes, 0);
+        expect(day.attendanceStatus, AttendanceDayStatus.complete);
+      });
+
+      test('uses the app rule when there is no recap', () {
+        final day = build(null).dayForDate(DateTime(2026, 12, 1))!;
+        expect(day.sessions.first.lateMinutes, 10);
+      });
+
+      test('uses the app rule for a day the recap does not cover', () {
+        final day = build(
+          const MonthlyRecap(lateMinutesByDate: {'2026-12-02': 5}),
+        ).dayForDate(DateTime(2026, 12, 1))!;
+        expect(day.sessions.first.lateMinutes, 10);
+      });
+    });
+
+    test('auto_closed check-out counts as a check-out and is marked', () {
       final month = useCase(
         year: 2026,
         month: 12,
@@ -226,10 +278,10 @@ void main() {
       );
 
       final day2 = month.dayForDate(DateTime(2026, 12, 2))!;
-      expect(day2.attendanceStatus, AttendanceDayStatus.incomplete);
+      expect(day2.attendanceStatus, AttendanceDayStatus.complete);
       expect(day2.sessions.single.isAutoClosed, isTrue);
-      expect(day2.sessions.single.isMissingCheckOut, isTrue);
-      expect(day2.lastCheckOut, isNull);
+      expect(day2.sessions.single.isMissingCheckOut, isFalse);
+      expect(WibTime.formatTime(day2.lastCheckOut!), '07:15');
     });
 
     test('two shifts in a day stay one cell and list both sessions', () {

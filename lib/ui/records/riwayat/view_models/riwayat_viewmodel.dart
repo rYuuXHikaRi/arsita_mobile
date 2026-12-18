@@ -108,6 +108,10 @@ class RiwayatViewModel extends ChangeNotifier {
       month: reqMonth,
     );
     final nextDayHistoryFuture = _fetchNextDayRecords(nextFirstIso);
+    final recapFuture = _attendanceRepository.monthlyRecap(
+      year: reqYear,
+      month: reqMonth,
+    );
     final summaryFuture = _attendanceRepository.summary(
       from: fromIso,
       to: toIso,
@@ -122,6 +126,7 @@ class RiwayatViewModel extends ChangeNotifier {
     final monthHistoryResult = await monthHistoryFuture;
     final nextDayRecords = await nextDayHistoryFuture;
     final summaryResult = await summaryFuture;
+    final recapResult = await recapFuture;
     final scheduleResult = await scheduleFuture;
     final leaveResult = await leaveFuture;
     final holidayResult = await holidayFuture;
@@ -155,6 +160,11 @@ class RiwayatViewModel extends ChangeNotifier {
       Ok<List<LeaveRequest>>(:final value) => value,
       Error<List<LeaveRequest>>() => const <LeaveRequest>[],
     };
+    // Without the server's recap the month uses the app's own lateness rule.
+    final recap = switch (recapResult) {
+      Ok<MonthlyRecap>(:final value) => value,
+      Error<MonthlyRecap>() => null,
+    };
     final yearHolidays = switch (holidayResult) {
       Ok<List<HolidayEntry>>(:final value) => value,
       Error<List<HolidayEntry>>() => const <HolidayEntry>[],
@@ -175,6 +185,7 @@ class RiwayatViewModel extends ChangeNotifier {
       today: _serverClock.now(),
       holidays: monthHolidays,
       sitanalaSpecial: sitanala,
+      recap: recap,
     );
 
     _monthData = assembled;

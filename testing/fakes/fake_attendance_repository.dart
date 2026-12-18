@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arsita_mobile/data/repositories/attendance/attendance_repository.dart';
+import 'package:arsita_mobile/data/services/api/api_exception.dart';
 import 'package:arsita_mobile/domain/models/attendance.dart';
 import 'package:arsita_mobile/utils/result.dart';
 
@@ -94,6 +95,25 @@ class FakeAttendanceRepository implements AttendanceRepository {
     monthHistoryRequests.add((year: year, month: month));
     return nextMonthHistoryResult ??
         Result.ok(List<AttendanceHistoryRecord>.unmodifiable(_history));
+  }
+
+  /// Scriptable server recap. `null` answers "not available".
+  MonthlyRecap? monthlyRecapValue;
+  int monthlyRecapCalls = 0;
+
+  @override
+  Future<Result<MonthlyRecap>> monthlyRecap({
+    required int year,
+    required int month,
+  }) async {
+    monthlyRecapCalls++;
+    final recap = monthlyRecapValue;
+    if (recap == null) {
+      return const Result.error(
+        ApiException(code: ApiErrorCode.notFound, message: 'Tidak ditemukan'),
+      );
+    }
+    return Result.ok(recap);
   }
 
   @override

@@ -1,4 +1,5 @@
 import '../../../domain/models/attendance.dart';
+import '../../../utils/iso_date.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/api_exception.dart';
@@ -163,6 +164,31 @@ class RemoteAttendanceRepository implements AttendanceRepository {
           ),
         );
       case Error<AttendanceSummaryResponseDto>(:final error):
+        return Result.error(error);
+    }
+  }
+
+  @override
+  Future<Result<MonthlyRecap>> monthlyRecap({
+    required int year,
+    required int month,
+  }) async {
+    final result = await _apiClient.get(
+      '/v1/attendance/monthly',
+      queryParameters: {'month': IsoDate.month(year, month)},
+      fromJson: MonthlyRecapResponseDto.fromJson,
+    );
+
+    switch (result) {
+      case Ok<MonthlyRecapResponseDto>(:final value):
+        return Result.ok(
+          MonthlyRecap(
+            lateMinutesByDate: Map<String, int>.unmodifiable({
+              for (final day in value.days) day.date: day.lateMinutes,
+            }),
+          ),
+        );
+      case Error<MonthlyRecapResponseDto>(:final error):
         return Result.error(error);
     }
   }

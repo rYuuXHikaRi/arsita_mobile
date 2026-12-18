@@ -1,3 +1,4 @@
+import '../../../domain/models/pin_policy.dart';
 import '../../../domain/models/profile_photo.dart';
 import '../../../utils/result.dart';
 
@@ -12,4 +13,10 @@ abstract class PinRepository {
     required String oldPin,
     required String newPin,
   });
+
+  /// The allowed length of a new PIN (`GET /v1/config`, no login needed).
+  ///
+  /// Callers use [PinPolicy.fallback] on an [Error], so an older server without
+  /// this route never breaks the form.
+  Future<Result<PinPolicy>> policy();
 }

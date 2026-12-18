@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/repositories/pin/pin_repository.dart';
 import '../../../data/services/api/api_exception.dart';
+import '../../../domain/models/pin_policy.dart';
 import '../../../domain/models/profile_photo.dart';
 import '../../../utils/result.dart';
 import '../../core/strings/error_messages.dart';
@@ -16,14 +17,28 @@ import 'edit_profile_viewmodel.dart';
 /// once without persisting PINs, keeps the session on `OLD_PIN_MISMATCH`, and
 /// honours `PIN_LIMIT` (`retry_after_seconds`) and server `VALIDATION_ERROR`.
 class ResetPinViewModel extends ChangeNotifier {
-  /// The server accepts up to 8 digits (20 in some databases) but the login
-  /// keypad stops at 6, so a longer new PIN would lock the user out.
-  static const int newPinLength = 6;
-
   ResetPinViewModel({required PinRepository pinRepository})
-    : _pinRepository = pinRepository;
+    : _pinRepository = pinRepository {
+    unawaited(loadPolicy());
+  }
 
   final PinRepository _pinRepository;
+
+  PinPolicy _policy = PinPolicy.fallback;
+
+  /// Allowed length of the new PIN: what the server says, else 6 to 6.
+  PinPolicy get policy => _policy;
+
+  /// Reads the allowed PIN length. Any failure keeps the 6 to 6 fallback, so
+  /// an older server never stops the form.
+  Future<void> loadPolicy() async {
+    final result = await _pinRepository.policy();
+    if (_disposed) return;
+    if (result case Ok<PinPolicy>(:final value) when value != _policy) {
+      _policy = value;
+      notifyListeners();
+    }
+  }
 
   final TextEditingController oldPinController = TextEditingController();
   final TextEditingController newPinController = TextEditingController();
@@ -108,23 +123,25 @@ class ResetPinViewModel extends ChangeNotifier {
       );
     }
 
-    if (newPin.length < 6) {
-      _newPinError = AccountStrings.pinMinLength;
+    if (newPin.length < _policy.minLength) {
+      final message = AccountStrings.pinMinLength(_policy.minLength);
+      _newPinError = message;
       notifyListeners();
-      return const AccountFeedback(
+      return AccountFeedback(
         isSuccess: false,
         title: AccountStrings.pinTooShortTitle,
-        message: AccountStrings.pinMinLength,
+        message: message,
       );
     }
 
-    if (newPin.length > newPinLength) {
-      _newPinError = AccountStrings.pinMaxLength;
+    if (newPin.length > _policy.maxLength) {
+      final message = AccountStrings.pinMaxLength(_policy.maxLength);
+      _newPinError = message;
       notifyListeners();
-      return const AccountFeedback(
+      return AccountFeedback(
         isSuccess: false,
         title: AccountStrings.pinTooLongTitle,
-        message: AccountStrings.pinMaxLength,
+        message: message,
       );
     }
 

@@ -318,8 +318,9 @@ abstract final class AccountStrings {
   /// web scan.html:8774 "PIN Baru"
   static const String pinNewLabel = 'PIN Baru';
 
-  /// web scan.html:8775 "6 digit angka"
-  static const String pinNewHint = '6 digit angka';
+  /// web scan.html:8775 "6 digit angka". The length follows the server.
+  static String pinNewHint(int min, int max) =>
+      min == max ? '$min digit angka' : '$min sampai $max digit angka';
 
   /// web scan.html:8779 "Konfirmasi PIN"
   static const String pinConfirmLabel = 'Konfirmasi PIN';
@@ -327,8 +328,11 @@ abstract final class AccountStrings {
   /// web scan.html:8780 "Ulangi PIN"
   static const String pinConfirmHint = 'Ulangi PIN';
 
-  /// web scan.html:8784 "PIN harus berupa angka minimal 6 digit"
-  static const String pinRuleNote = 'PIN harus berupa angka minimal 6 digit';
+  /// web scan.html:8784 "PIN harus berupa angka minimal 6 digit". The length
+  /// follows the server, which allows one length or a range.
+  static String pinRuleNote(int min, int max) => min == max
+      ? 'PIN harus berupa angka $min digit'
+      : 'PIN harus berupa angka $min sampai $max digit';
 
   /// web scan.html:8788 "Simpan PIN"
   static const String pinSubmit = 'Simpan PIN';
@@ -350,12 +354,12 @@ abstract final class AccountStrings {
   static const String pinTooShortTitle = 'PIN Terlalu Pendek';
 
   /// web scan.html:10833 "PIN minimal 6 digit"
-  static const String pinMinLength = 'PIN minimal 6 digit';
+  static String pinMinLength(int min) => 'PIN minimal $min digit';
 
-  /// Not in the web (approved 2026-12-18). The login keypad of the web and of
-  /// the app stops at 6 digits, so a longer new PIN would lock the user out.
+  /// Not in the web (approved 2026-12-18). A new PIN longer than the server
+  /// allows (6 unless the web says otherwise) is refused before it is sent.
   static const String pinTooLongTitle = 'PIN Terlalu Panjang';
-  static const String pinMaxLength = 'PIN maksimal 6 digit';
+  static String pinMaxLength(int max) => 'PIN maksimal $max digit';
 
   /// web scan.html:10841 "Konfirmasi Salah"
   static const String pinMismatchTitle = 'Konfirmasi Salah';

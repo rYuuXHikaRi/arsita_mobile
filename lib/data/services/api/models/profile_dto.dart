@@ -131,3 +131,18 @@ final class PinChangeResponseDto {
 
   final PinChangeResult result;
 }
+
+/// Answer of `GET /v1/config` (no login needed).
+final class PinPolicyDto {
+  const PinPolicyDto({required this.minLength, required this.maxLength});
+
+  factory PinPolicyDto.fromJson(Map<String, dynamic> json) {
+    return PinPolicyDto(
+      minLength: JsonHelpers.requireInt(json, 'pin_min_length'),
+      maxLength: JsonHelpers.requireInt(json, 'pin_max_length'),
+    );
+  }
+
+  final int minLength;
+  final int maxLength;
+}
