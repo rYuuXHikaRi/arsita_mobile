@@ -27,10 +27,13 @@ The project rules are shared with other agents and live in `.agents/`. Paths ins
 
 ## Architecture
 
-**Composition.** `lib/main.dart` forwards to `main_development.dart`, which installs
-`providersDevelopment` from `lib/config/dependencies.dart`. All wiring is there. `providersRemote` is a
-stub until the API exists: it has no attendance or QR providers. `AppConfig.useFakeRepositories` turns on
-the DEMO banner and the scan simulator route (`/scan`). The location check route is on in debug or demo.
+**Composition.** `lib/main.dart` is the real entry point and installs `providersRemote` from
+`lib/config/dependencies.dart` (live API repositories, `LiveQrCaptureService`, payslip and SIMRS providers).
+`lib/main_development.dart` installs `providersDevelopment` (in-memory fakes): `AppConfig.useFakeRepositories`
+turns on the DEMO banner and the scan simulator route (`/scan`). All wiring is in `dependencies.dart`. The
+location check route is on in debug or demo. `AppConfig.baseUri` returns null for a non-`https` URL in a release
+build, and only the debug and profile manifests allow cleartext. Server addresses come from
+`--dart-define-from-file=env/<name>.json`; see `env/README.md`.
 View models are built in the route builders in `lib/routing/router.dart`, not provided globally.
 
 **Location integrity gate (anti fake GPS).** This crosses every layer:
@@ -52,8 +55,9 @@ View models are built in the route builders in `lib/routing/router.dart`, not pr
 **Lifecycle.** `lib/app.dart` owns the only `AppLifecycleListener`. Other code that needs focus state reads
 `AppForegroundNotifier`, as the scan screen does to cancel a capture.
 
-**QR scanning is simulated.** The camera preview is real, but `SimulatedQrCaptureService` emits a fake
-token and real barcodes are ignored. Submissions stay in memory.
+**QR scanning.** `main.dart` uses `LiveQrCaptureService` (real barcodes). `SimulatedQrCaptureService` emits a
+fake token and exists only in the development composition (`main_development.dart`), where submissions stay
+in memory.
 
 **Tests.** Shared fakes are in `testing/fakes/` (outside `test/`). Platform access is injectable
 (`GeolocatorAdapter`, `MethodChannel`, clock, camera preview builder), so tests need no device.
