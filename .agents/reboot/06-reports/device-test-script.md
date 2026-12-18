@@ -16,6 +16,7 @@ Write results at the bottom. **Not tested yet by anyone**: Android 5.0 (API 21),
 a real fake-GPS app, any real-server call.
 
 ## 1. Login and session
+- [ ] Real-server build only, server checker: with the server off or the phone in airplane mode, the login screen shows "Server Tidak Terjangkau / Tidak dapat terkoneksi dengan server" and a "Periksa Ulang" button. With writes off on the server it shows "Server Belum Siap". The keypad stays usable. The demo build never shows this.
 - [ ] Login screen: logo, "ARSITA" badge, subtitle, "Masukkan PIN", six dots, keypad. Wrong length is refused.
 - [ ] A 6-digit PIN signs in and opens Beranda.
 - [ ] Real-server build only: kill the app and reopen, you stay signed in. **The demo build keeps its session in memory only, so it always shows login again; that is expected, not a bug.** Back on Beranda closes the app, like any Android root screen.
@@ -53,7 +54,7 @@ a real fake-GPS app, any real-server call.
 - [ ] Edit Profil: fields filled; dropdowns have choices; "Simpan Data" shows success or an honest refusal.
 - [ ] Foto Profil: the picker opens the gallery. Pick a large photo: it is shrunk under 200 KB before upload.
       Remove photo asks to confirm. In demo mode nothing leaves the phone.
-- [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out.
+- [ ] Reset PIN: web validation texts; wrong old PIN stays on the form and does not sign out. The new and confirm fields stop at 6 digits (a longer PIN would lock you out of the 6-key login keypad).
 - [ ] Akses SIMRS: the demo build simulates the steps (random success or failure, by decision D4). The "Fitur Akses SIMRS belum tersedia. Silakan hubungi Tim EDP." text only appears on a real-server build.
 
 ## 7. Slip Gaji

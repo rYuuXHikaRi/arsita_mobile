@@ -24,7 +24,7 @@ it was inferred and must be checked against a live answer before the app depends
 
 | Method and path | Request | Success |
 | --- | --- | --- |
-| `GET /health` (no auth) | – | `{status, writes_enabled}` |
+| `GET /health` (no auth) | – | `{status, writes_enabled}`. The login screen reads it: unreachable or `writes_enabled:false` shows a notice |
 | `GET /ready` (no auth) | – | `{status, writes_enabled, staff_schema:{ready, missing_tables, missing_columns}}` |
 | `POST /v1/login` (no auth) | `{pin, device_id}`; `device_id` 1–100 ASCII, no spaces | `{token, expires_at, profile_missing_fields}`; the last is a list of `employee_type_id`, `gender`, empty when complete (README §Kontrak HTTP, Masuk) |
 | `GET /v1/session` | – | `{karyawan_id, expires_at}` |
@@ -100,7 +100,7 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | App bug |
 | 429 | `PIN_LIMIT` | Disable the keypad for `retry_after_seconds` |
 | 501 | `PAYROLL_PENDING` | Old answer for the payslip. Keep the mapping, but the server now answers the 400, 403 and 503 codes below |
-| 503 | `UNAVAILABLE`, `READ_ONLY`, `TX_DEADLOCK`, `LEAVE_SCHEMA_PENDING` | Show message, allow retry. `READ_ONLY` means the server has `ENABLE_WRITES` off: profile save and PIN change are refused (README §Ubah profil, §Ganti PIN) |
+| 503 | `UNAVAILABLE`, `READ_ONLY`, `TX_DEADLOCK`, `LEAVE_SCHEMA_PENDING` | Show message, allow retry. `READ_ONLY` means the server has `ENABLE_WRITES` off: login, logout, payslip, PIN change, profile, photo, leave, scan and tracking are all refused (README §Ubah profil, §Ganti PIN) |
 | 400 | `VALIDATION_ERROR` | Profile save: has `field` (null for an empty body or unknown field). Show the message at that field |
 | 403 | `FIELD_NOT_EDITABLE` | Profile save sent an account column (`field` tells which). App bug: the app never sends those |
 | 403 | `NOT_ELIGIBLE` | Account is not active. Show message |

@@ -33,15 +33,20 @@ repository stands in, and a random success or failure is used **only** for the r
 7. How do we get a valid QR to test with (QR screen or generator for the test database)?
 8. Production: HTTPS URL, with a certificate chain that Android 5.0 trusts. The test server is plain HTTP.
 9. May `api-contract.md` be published in a public repository?
-10. Is there a contract file newer than `Rust_REST-API/source/README.md`? Is that README the one to follow?
+10. ~~Is there a contract file newer than `README.md`?~~ **Answered 2026-12-18**: no, `Rust_REST-API/source/README.md` is the contract and final.
+    The Postman collections follow it. There is no OpenAPI file. Old route names stay as aliases.
 11. ~~Success answers of photo and PIN change~~ **Answered**: see `api-contract.md` (`src/photo.rs` `upload`, `delete`;
     `src/auth.rs` `change_pin`).
 12. ~~Shape of `options`~~ **Answered**: `[{id, name}]` for divisions and employee types, a list of strings for statuses
     (`src/profile.rs` `options`). `employee_types` is empty while the server table is missing.
-13. How does the app learn the PIN length cap (8 on develop) before the user types it? Today only from the
-    `VALIDATION_ERROR` message ("PIN harus 6 sampai 8 digit", `src/auth.rs` `check_new_pin`). Is a field in
-    `GET /v1/me` or `/health` possible?
-14. The payslip answer is a signed link (valid 60 seconds) to a PDF made by the PHP system, so the preview needs a
-    fetch-by-URL path. The app's rule is to talk only to the Rust API: may it fetch this link, or will the Rust API serve the
-    PDF bytes? The design's preview (zoom, full screen, Download) needs the file itself.
-15. Will `ENABLE_WRITES` be on for the demo server? Without it profile save and PIN change answer `503 READ_ONLY`.
+13. ~~PIN length cap~~ **Answered 2026-12-18**: there is no field for it. `new_pin` is digits only, at least 6, at most 20, capped by the width of the
+    `karyawan.mpin` column (8 on develop, so the cap depends on the database: never hard-code 8). Login accepts any PIN up to 72 bytes.
+    **Still open (Rust team):** a field such as `pin_max_length` in `GET /v1/me` or a `GET /v1/config`. The app caps the new PIN at 6 digits meanwhile.
+14. The payslip answer is a signed link (valid 60 seconds) to a PDF made by the PHP system. **Answered 2026-12-18, decision still open:** today
+    only "fetch the link" exists, and the Rust API never serves the PDF. Choosing between fetching the link and a Rust route that serves the bytes
+    is for the owner and the web team. Until then the app stops after the PIN step and calls no PHP host. The develop database now has
+    `slip_verified`, so a develop server should answer `403 SLIP_NOT_VERIFIED` rather than `SLIP_SCHEMA_PENDING`.
+15. ~~Will `ENABLE_WRITES` be on for the demo server?~~ **Answered 2026-12-18**: the Rust team's own test server has writes on and runs on develop databases.
+    Login, logout, payslip, PIN change, profile, photo, leave, scan and tracking all need writes, so with the switch off the app cannot sign in.
+    `GET /health` returns `writes_enabled` before login; the app reads it on the login screen. Writes are only accepted on a database named `*_develop`.
+    **Still open (owner):** is the demo server the one the staff will test against, and when is it reachable.
