@@ -61,6 +61,7 @@ class ApiException implements Exception {
     this.retryAfterSeconds,
     this.httpStatus,
     this.field,
+    this.reason,
   });
 
   const ApiException.offline()
@@ -69,20 +70,23 @@ class ApiException implements Exception {
           'Tidak dapat terhubung ke server. Periksa koneksi internet atau jaringan RS Anda.',
       retryAfterSeconds = null,
       httpStatus = null,
-      field = null;
+      field = null,
+      reason = null;
 
   const ApiException.timeout()
     : code = ApiErrorCode.timeout,
       message = 'Koneksi ke server melebihi batas waktu. Silakan coba lagi.',
       retryAfterSeconds = null,
       httpStatus = null,
-      field = null;
+      field = null,
+      reason = null;
 
   const ApiException.unreadableResponse({this.httpStatus})
     : code = ApiErrorCode.unreadableResponse,
       message = 'Respons dari server tidak dapat dibaca.',
       retryAfterSeconds = null,
-      field = null;
+      field = null,
+      reason = null;
 
   final String code;
   final String message;
@@ -93,6 +97,12 @@ class ApiException implements Exception {
   /// is about (the server's field name, for example `nik`); `null` otherwise.
   final String? field;
 
+  /// Fixed token the server adds to some errors (for example the four
+  /// `DEVICE_MISMATCH` reasons); `null` when absent. It only picks the app's
+  /// own wording in `ErrorMessages`; it never decides sign-out (that is by [code])
+  /// and the server's `message` text is never shown.
+  final String? reason;
+
   bool get isSessionLost =>
       code == ApiErrorCode.sessionExpired ||
       code == ApiErrorCode.deviceMismatch;
@@ -102,5 +112,5 @@ class ApiException implements Exception {
 
   @override
   String toString() =>
-      'ApiException(code: $code, httpStatus: $httpStatus, retryAfterSeconds: $retryAfterSeconds)';
+      'ApiException(code: $code, reason: $reason, httpStatus: $httpStatus, retryAfterSeconds: $retryAfterSeconds)';
 }

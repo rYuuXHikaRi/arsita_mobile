@@ -149,6 +149,99 @@ void main() {
     );
 
     test(
+      'parses reason and still fires onSessionLost once for every reason',
+      () async {
+        for (final reason in [
+          'bound_other_device',
+          'device_used_by_other',
+          'invalid_device_id',
+          'session_device_changed',
+          'reason_added_later',
+        ]) {
+          var sessionLostCalls = 0;
+          final client = ApiClient(
+            baseUri: baseUri,
+            client: MockClient(
+              (_) async => http.Response(
+                jsonEncode(
+                  ApiFixtures.errorBody(
+                    code: ApiErrorCode.deviceMismatch,
+                    message: 'Perangkat ini sudah terikat ke akun lain',
+                    reason: reason,
+                  ),
+                ),
+                403,
+              ),
+            ),
+            tokenProvider: () => 'tok',
+            deviceIdProvider: () => 'dev',
+            onSessionLost: (error) {
+              sessionLostCalls++;
+              expect(error.reason, reason);
+            },
+          );
+
+          final result = await client.get(
+            '/v1/me',
+            fromJson: MeResponseDto.fromJson,
+          );
+
+          final error = (result as Error<MeResponseDto>).error as ApiException;
+          expect(error.code, ApiErrorCode.deviceMismatch, reason: reason);
+          expect(error.reason, reason);
+          expect(error.isSessionLost, isTrue, reason: reason);
+          expect(sessionLostCalls, 1, reason: reason);
+        }
+      },
+    );
+
+    test(
+      'a missing or non-string reason is null and still ends the session',
+      () async {
+        for (final body in <Map<String, dynamic>>[
+          ApiFixtures.errorBody(
+            code: ApiErrorCode.deviceMismatch,
+            message: 'm',
+          ),
+          {
+            ...ApiFixtures.errorBody(
+              code: ApiErrorCode.deviceMismatch,
+              message: 'm',
+            ),
+            'reason': 7,
+          },
+          {
+            ...ApiFixtures.errorBody(
+              code: ApiErrorCode.deviceMismatch,
+              message: 'm',
+            ),
+            'reason': null,
+          },
+        ]) {
+          var sessionLostCalls = 0;
+          final client = ApiClient(
+            baseUri: baseUri,
+            client: MockClient(
+              (_) async => http.Response(jsonEncode(body), 403),
+            ),
+            tokenProvider: () => 'tok',
+            deviceIdProvider: () => 'dev',
+            onSessionLost: (_) => sessionLostCalls++,
+          );
+
+          final result = await client.get(
+            '/v1/me',
+            fromJson: MeResponseDto.fromJson,
+          );
+
+          final error = (result as Error<MeResponseDto>).error as ApiException;
+          expect(error.reason, isNull);
+          expect(sessionLostCalls, 1);
+        }
+      },
+    );
+
+    test(
       'does not fire onSessionLost for INVALID_PIN or SCAN_COOLDOWN',
       () async {
         var sessionLostCalls = 0;

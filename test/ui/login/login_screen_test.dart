@@ -221,6 +221,39 @@ void main() {
       expect(find.text('ID Perangkat: DEV-ANDROID-XYZ'), findsOneWidget);
     });
 
+    testWidgets('device_used_by_other shows the phone sentence and device ID', (
+      tester,
+    ) async {
+      final sessionRepo =
+          FakeSessionRepository(
+              initialStatus: SessionStatus.signedOut,
+              initialDeviceId: 'DEV-ANDROID-XYZ',
+            )
+            ..nextLoginResult = const Result.error(
+              ApiException(
+                code: ApiErrorCode.deviceMismatch,
+                message: 'Perangkat ini sudah terikat ke akun lain',
+                reason: 'device_used_by_other',
+              ),
+            );
+
+      await tester.pumpWidget(_buildAuthTestApp(sessionRepo: sessionRepo));
+      await tester.pumpAndSettle();
+
+      await _enterPin(tester, ['1', '2', '3', '4', '5', '6']);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Perangkat ini sudah terikat ke akun pegawai lain. Hubungi Admin untuk melepas perangkat ini.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Perangkat Tidak Cocok'), findsOneWidget);
+      expect(find.text('ID Perangkat: DEV-ANDROID-XYZ'), findsOneWidget);
+      expect(find.textContaining('terikat pada perangkat lain'), findsNothing);
+    });
+
     for (final size in [const Size(320, 568), const Size(360, 640)]) {
       testWidgets(
         'renders without overflow at ${size.width.toInt()}x${size.height.toInt()} with 1.3x text scale',

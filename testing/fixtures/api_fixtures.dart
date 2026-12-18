@@ -241,11 +241,13 @@ abstract final class ApiFixtures {
     required String code,
     required String message,
     int? retryAfterSeconds,
+    String? reason,
   }) {
     return {
       'code': code,
       'message': message,
       'retry_after_seconds': retryAfterSeconds,
+      if (reason != null) 'reason': reason,
     };
   }
 }

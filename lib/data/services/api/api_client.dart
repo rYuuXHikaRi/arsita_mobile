@@ -287,6 +287,7 @@ class ApiClient {
       retryAfterSeconds: retryAfter is int ? retryAfter : null,
       httpStatus: response.statusCode,
       field: jsonMap['field'] is String ? jsonMap['field'] as String : null,
+      reason: jsonMap['reason'] is String ? jsonMap['reason'] as String : null,
     );
 
     if (authenticated && exception.isSessionLost) {
