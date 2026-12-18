@@ -206,6 +206,88 @@ void main() {
       },
     );
 
+    test(
+      'loginWithPin keeps the DEVICE_MISMATCH reason and does not sign in',
+      () async {
+        for (final reason in [
+          'bound_other_device',
+          'device_used_by_other',
+          'invalid_device_id',
+          'session_device_changed',
+        ]) {
+          final repo = createRepo(
+            store: FakeSecureStore(),
+            clock: ServerClock(),
+            mockClient: MockClient(
+              (_) async => http.Response(
+                jsonEncode(
+                  ApiFixtures.errorBody(
+                    code: ApiErrorCode.deviceMismatch,
+                    message: 'server text',
+                    reason: reason,
+                  ),
+                ),
+                403,
+              ),
+            ),
+          );
+
+          final result = await repo.loginWithPin('123456');
+
+          expect(((result as Error).error as ApiException).reason, reason);
+          expect(repo.status, isNot(SessionStatus.signedIn));
+          expect(repo.token, isNull);
+        }
+      },
+    );
+
+    test(
+      'a signed-in session is lost for every DEVICE_MISMATCH reason, and the reason is kept',
+      () async {
+        for (final reason in [
+          'bound_other_device',
+          'device_used_by_other',
+          'invalid_device_id',
+          'session_device_changed',
+          'reason_added_later',
+          null,
+        ]) {
+          final store = FakeSecureStore(
+            initialSession: StoredSession(
+              token: 'tok',
+              expiresAt: DateTime.utc(2026, 12, 20, 0, 0),
+            ),
+          );
+          final repo = createRepo(
+            store: store,
+            clock: ServerClock(
+              fallbackWallClock: () => DateTime.utc(2026, 12, 14, 1, 0),
+            ),
+            mockClient: MockClient(
+              (_) async => http.Response(
+                jsonEncode(
+                  ApiFixtures.errorBody(
+                    code: ApiErrorCode.deviceMismatch,
+                    message: 'server text',
+                    reason: reason,
+                  ),
+                ),
+                403,
+              ),
+            ),
+          );
+
+          await repo.restoreSession();
+
+          expect(repo.status, SessionStatus.signedOut, reason: '$reason');
+          expect(repo.token, isNull, reason: '$reason');
+          expect(await store.readSession(), isNull, reason: '$reason');
+          expect(repo.sessionLostReason?.code, ApiErrorCode.deviceMismatch);
+          expect(repo.sessionLostReason?.reason, reason);
+        }
+      },
+    );
+
     test('logout clears local session even when remote DELETE fails', () async {
       final store = FakeSecureStore();
       final clock = ServerClock(

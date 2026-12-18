@@ -151,6 +151,69 @@ void main() {
       );
     });
 
+    group('DEVICE_MISMATCH reasons', () {
+      const texts = {
+        'bound_other_device':
+            'Akun ini sudah terikat ke perangkat lain. Hubungi Admin untuk melepas perangkat.',
+        'device_used_by_other':
+            'Perangkat ini sudah terikat ke akun pegawai lain. Hubungi Admin untuk melepas perangkat ini.',
+        'invalid_device_id':
+            'ID perangkat tidak dapat dipakai. Pasang ulang aplikasi, atau hubungi Admin bila masih terjadi.',
+      };
+
+      for (final entry in texts.entries) {
+        test(
+          '${entry.key} shows its sentence, the title and the device ID',
+          () async {
+            final repo =
+                FakeSessionRepository(
+                    initialStatus: SessionStatus.signedOut,
+                    initialDeviceId: 'DEV-BOUND-99',
+                  )
+                  ..nextLoginResult = Result.error(
+                    ApiException(
+                      code: ApiErrorCode.deviceMismatch,
+                      message: 'SERVER-TEXT',
+                      reason: entry.key,
+                    ),
+                  );
+            final vm = LoginViewModel(sessionRepository: repo);
+            addTearDown(vm.dispose);
+
+            for (final d in ['1', '2', '3', '4', '5', '6']) {
+              vm.appendDigit(d);
+            }
+            await Future<void>.delayed(Duration.zero);
+
+            expect(vm.errorMessage, entry.value);
+            expect(vm.errorTitle, 'Perangkat Tidak Cocok');
+            expect(vm.boundDeviceId, 'DEV-BOUND-99');
+          },
+        );
+      }
+
+      test(
+        'after a forced sign-out, session_device_changed shows its sentence',
+        () {
+          final repo = FakeSessionRepository(
+            initialStatus: SessionStatus.signedOut,
+            initialSessionLostReason: const ApiException(
+              code: ApiErrorCode.deviceMismatch,
+              message: 'SERVER-TEXT',
+              reason: 'session_device_changed',
+            ),
+          );
+          final vm = LoginViewModel(sessionRepository: repo);
+          addTearDown(vm.dispose);
+
+          expect(
+            vm.errorMessage,
+            'Perangkat tidak sesuai dengan sesi Anda. Silakan masuk kembali.',
+          );
+        },
+      );
+    });
+
     group('server checker', () {
       test('is ready, with no call, when no checker is given', () {
         final vm = LoginViewModel(sessionRepository: FakeSessionRepository());

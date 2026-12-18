@@ -139,6 +139,24 @@ abstract final class ErrorMessages {
         'Presensi manual tidak tersedia. Silakan hubungi Admin SDM.',
   };
 
+  /// `DEVICE_MISMATCH` sentences by the server's `reason` token. Never says whose
+  /// account holds the phone. An unknown or missing reason uses [byCode].
+  static const String boundOtherDevice = 'bound_other_device';
+  static const String deviceUsedByOther = 'device_used_by_other';
+  static const String invalidDeviceId = 'invalid_device_id';
+  static const String sessionDeviceChanged = 'session_device_changed';
+
+  static const Map<String, String> deviceMismatchByReason = {
+    boundOtherDevice:
+        'Akun ini sudah terikat ke perangkat lain. Hubungi Admin untuk melepas perangkat.',
+    deviceUsedByOther:
+        'Perangkat ini sudah terikat ke akun pegawai lain. Hubungi Admin untuk melepas perangkat ini.',
+    invalidDeviceId:
+        'ID perangkat tidak dapat dipakai. Pasang ulang aplikasi, atau hubungi Admin bila masih terjadi.',
+    sessionDeviceChanged:
+        'Perangkat tidak sesuai dengan sesi Anda. Silakan masuk kembali.',
+  };
+
   /// Text shown when the countdown is unknown but the message needs one.
   static const String _unknownWait = 'beberapa saat';
 
@@ -159,6 +177,14 @@ abstract final class ErrorMessages {
   }
 
   /// Convenience for an [ApiException].
-  static String forException(ApiException error) =>
-      forCode(error.code, retryAfterSeconds: error.retryAfterSeconds);
+  ///
+  /// A `DEVICE_MISMATCH` with a known `reason` gets its own sentence; any other
+  /// error, or an unknown or missing reason, uses [forCode].
+  static String forException(ApiException error) {
+    if (error.code == ApiErrorCode.deviceMismatch) {
+      final byReason = deviceMismatchByReason[error.reason];
+      if (byReason != null) return byReason;
+    }
+    return forCode(error.code, retryAfterSeconds: error.retryAfterSeconds);
+  }
 }

@@ -41,6 +41,7 @@ repository stands in, and a random success or failure is used **only** for the r
 14. ~~The payslip answer is a signed link~~ **Decided 2026-12-18 (owner):** the app fetches the signed link itself. **Still open:** the PHP host reachable from phones
     over HTTPS that Android 5.0 trusts, and one phone test on mobile data. Until the owner confirms, the app stops after the PIN step.
     A develop server should answer `403 SLIP_NOT_VERIFIED`, not `SLIP_SCHEMA_PENDING`: call `GET /ready` on the tester's server and read `staff_schema`.
+    **Proposal 2026-12-18:** `plan/06b-payslip-preview-and-device-messages.md` (viewer like the web, safeguards for the fetch, four server settings to check). Found on a local run: a signed link is `403` when the web's slip key differs from the API's, and a link built with a LAN address is unreachable from a phone. **Owner changed decision 14 on 2026-12-18:** the API should pass the PDF through (`POST /v1/payslip/pdf`), so the app never contacts the web and `SLIP_BASE_URL` needs no public address. The Rust request is not written yet.
 15. ~~Will `ENABLE_WRITES` be on for the demo server?~~ **Answered 2026-12-18**: the Rust team's own test server has writes on and runs on develop databases.
     Login, logout, payslip, PIN change, profile, photo, leave, scan and tracking all need writes, so with the switch off the app cannot sign in.
     `GET /health` returns `writes_enabled` before login; the app reads it on the login screen. Writes are only accepted on a database named `*_develop`.
