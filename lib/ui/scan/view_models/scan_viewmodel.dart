@@ -329,7 +329,8 @@ class ScanViewModel extends ChangeNotifier {
         ScanScreenOutcome(
           kind: ScanReturnKind.autoClosed,
           message: _feedbackMessage,
-          cooldownSeconds: result.retryAfterSeconds ?? 30,
+          // The server waits 10 s after a closing scan, 30 s after others.
+          cooldownSeconds: result.retryAfterSeconds ?? 10,
         ),
         successCloseDelay,
       );

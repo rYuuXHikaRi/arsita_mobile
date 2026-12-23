@@ -164,7 +164,7 @@ void main() {
             scannedAt: DateTime.utc(2026, 12, 14, 1, 0),
             autoClosed: true,
             message: 'Shift lama ditutup',
-            retryAfterSeconds: 30,
+            retryAfterSeconds: 10,
           ),
         );
 
@@ -185,6 +185,7 @@ void main() {
 
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(vm.pendingReturnOutcome?.kind, ScanReturnKind.autoClosed);
+        expect(vm.pendingReturnOutcome?.cooldownSeconds, 10);
       },
     );
 

@@ -44,6 +44,14 @@ void main() {
       );
       expect(today.status, 'belum');
       expect(today.openSince, isNull);
+      expect(today.openForgotten, isNull);
+      expect(
+        ScheduleTodayResponseDto.fromJson({
+          ...ApiFixtures.scheduleToday,
+          'open_forgotten': true,
+        }).openForgotten,
+        isTrue,
+      );
 
       final locations = LocationsResponseDto.fromJson(ApiFixtures.locations);
       expect(locations.locations.single.radius, 100.0);

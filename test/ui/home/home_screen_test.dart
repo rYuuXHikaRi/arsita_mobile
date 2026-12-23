@@ -10,6 +10,7 @@ import 'package:arsita_mobile/ui/home/view_models/home_viewmodel.dart';
 import 'package:arsita_mobile/ui/home/widgets/home_screen.dart';
 import 'package:arsita_mobile/utils/wib_time.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -210,5 +211,60 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('shows a forgotten clock-out with its date', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final openSince = WibTime.parse('2026-12-18T20:33:00');
+      await tester.pumpWidget(
+        _buildHomeTestWidget(
+          attendanceRepo: FakeAttendanceRepository(
+            initialToday: TodayScheduleStatus(
+              status: TodayAttendanceStatus.sudahMasuk,
+              openSince: openSince,
+              lastScan: openSince,
+              earliestCheckout: null,
+              scheduleDate: '2026-12-21',
+              scheduleSource: 'divisi',
+              shifts: const [],
+              openForgotten: true,
+            ),
+          ),
+          profileRepo: FakeProfileRepository(),
+          sessionRepo: FakeSessionRepository(),
+          clock: ServerClock(
+            fallbackWallClock: () => DateTime.utc(2026, 12, 21, 5, 34),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('18 Des 20:33'), findsOneWidget);
+      expect(
+        find.text('Presensi pulang shift sebelumnya belum dilakukan'),
+        findsOneWidget,
+      );
+      expect(find.text('Mulai Scan'), findsOneWidget);
+      expect(
+        tester
+            .getTopLeft(
+              find.text('Presensi pulang shift sebelumnya belum dilakukan'),
+            )
+            .dy,
+        lessThan(tester.getTopLeft(find.text('Mulai Scan')).dy),
+      );
+      // Shrunk to fit, not cut off.
+      final value = tester.renderObject<RenderParagraph>(
+        find.text('Belum presensi'),
+      );
+      expect(value.didExceedMaxLines, isFalse);
+      expect(value.size.width, value.getMaxIntrinsicWidth(double.infinity));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

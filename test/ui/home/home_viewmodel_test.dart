@@ -173,6 +173,154 @@ void main() {
     );
   });
 
+  group('HomeViewModel forgotten clock-out', () {
+    late FakeAttendanceRepository attendanceRepo;
+    final now = WibTime.parse('2026-12-21T12:34:00');
+
+    setUp(() => attendanceRepo = FakeAttendanceRepository());
+
+    HomeViewModel buildViewModel() {
+      final vm = HomeViewModel(
+        attendanceRepository: attendanceRepo,
+        profileRepository: FakeProfileRepository(),
+        sessionRepository: FakeSessionRepository(),
+        serverClock: ServerClock(fallbackWallClock: () => now),
+      );
+      addTearDown(vm.dispose);
+      return vm;
+    }
+
+    TodayScheduleStatus today(
+      TodayAttendanceStatus status, {
+      DateTime? openSince,
+      bool? openForgotten,
+    }) {
+      return TodayScheduleStatus(
+        status: status,
+        openSince: openSince,
+        lastScan: openSince,
+        earliestCheckout: null,
+        scheduleDate: '2026-12-21',
+        scheduleSource: 'individu',
+        shifts: [
+          ScheduleShift(
+            shift: 1,
+            start: WibTime.parse('2026-12-21T07:30:00'),
+            end: WibTime.parse('2026-12-21T14:30:00'),
+          ),
+        ],
+        openForgotten: openForgotten,
+      );
+    }
+
+    AttendanceHistoryRecord record(
+      int id,
+      String at,
+      String status, {
+      bool autoClosed = false,
+    }) {
+      return AttendanceHistoryRecord(
+        id: id,
+        scannedAt: WibTime.parse(at),
+        status: status,
+        type: 'qr',
+        autoClosed: autoClosed,
+      );
+    }
+
+    // The server flag and the fallback for an API without it.
+    for (final flag in [true, null]) {
+      test('3 days old: date, notice, ready (open_forgotten: $flag)', () async {
+        attendanceRepo.setToday(
+          today(
+            TodayAttendanceStatus.sudahMasuk,
+            openSince: WibTime.parse('2026-12-18T20:33:00'),
+            openForgotten: flag,
+          ),
+        );
+        final vm = buildViewModel();
+
+        await vm.load();
+
+        expect(vm.jamMasuk, '18 Des 20:33');
+        expect(vm.jamPulang, isNull);
+        expect(vm.isCheckOutForgotten, isTrue);
+        expect(vm.nightShiftStartDate, isNull);
+        expect(vm.scanButtonMode, HomeScanButtonMode.ready);
+      });
+    }
+
+    for (final flag in [false, null]) {
+      test('overnight under 13 h: no notice (open_forgotten: $flag)', () async {
+        attendanceRepo.setToday(
+          today(
+            TodayAttendanceStatus.sudahMasuk,
+            openSince: WibTime.parse('2026-12-20T23:45:00'),
+            openForgotten: flag,
+          ),
+        );
+        final vm = buildViewModel();
+
+        await vm.load();
+
+        expect(vm.jamMasuk, '23:45');
+        expect(vm.isCheckOutForgotten, isFalse);
+        expect(vm.nightShiftStartDate, '2026-12-20');
+      });
+    }
+
+    // A plain closing check-out (its check-in is older than the history
+    // window, or is yesterday's) and one the server marked.
+    final closings = {
+      'check-in before yesterday': [record(2, '2026-12-21T12:34:00', 'pulang')],
+      'check-in yesterday': [
+        record(1, '2026-12-20T07:30:00', 'masuk'),
+        record(2, '2026-12-21T12:34:00', 'pulang'),
+      ],
+      'auto_closed': [
+        record(2, '2026-12-21T12:34:00', 'pulang', autoClosed: true),
+      ],
+    };
+    for (final MapEntry(key: name, value: records) in closings.entries) {
+      testWidgets('after a closing scan ($name): no Pulang, ready', (
+        tester,
+      ) async {
+        attendanceRepo.setToday(today(TodayAttendanceStatus.belum));
+        attendanceRepo.setHistory(records);
+        final vm = buildViewModel();
+
+        await vm.handleScanOutcome(
+          const ScanScreenOutcome(
+            kind: ScanReturnKind.autoClosed,
+            cooldownSeconds: 10,
+          ),
+        );
+
+        expect(vm.jamMasuk, isNull);
+        expect(vm.jamPulang, isNull);
+        expect(vm.scanButtonMode, HomeScanButtonMode.cooldown);
+
+        await tester.pump(const Duration(seconds: 10));
+        expect(vm.scanButtonMode, HomeScanButtonMode.ready);
+      });
+    }
+
+    test('a normal check-out today still gives complete', () async {
+      attendanceRepo.setToday(today(TodayAttendanceStatus.sudahPulang));
+      attendanceRepo.setHistory([
+        record(1, '2026-12-21T07:25:00', 'masuk'),
+        record(2, '2026-12-21T12:30:00', 'pulang'),
+      ]);
+      final vm = buildViewModel();
+
+      await vm.load();
+
+      expect(vm.jamMasuk, '07:25');
+      expect(vm.jamPulang, '12:30');
+      expect(vm.scanButtonMode, HomeScanButtonMode.complete);
+    });
+  });
+
   group('DailyQuotes', () {
     test('picks greeting by WIB hour (04-11, 11-15, 15-18, 18-04)', () {
       expect(

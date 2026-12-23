@@ -169,6 +169,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(height: AppSpacing.s12),
                                 ],
+                                if (vm.isCheckOutForgotten) ...[
+                                  const _NoticeBanner(
+                                    icon: Icons.warning_amber_rounded,
+                                    text: HomeStrings.forgottenCheckOut,
+                                    isWarning: true,
+                                    isProminent: true,
+                                  ),
+                                  const SizedBox(height: AppSpacing.s4),
+                                ],
                                 _HomeScanButton(
                                   mode: vm.scanButtonMode,
                                   cooldownSeconds: vm.cooldownSeconds,
@@ -234,11 +243,15 @@ class _NoticeBanner extends StatelessWidget {
     required this.icon,
     required this.text,
     required this.isWarning,
+    this.isProminent = false,
   });
 
   final IconData icon;
   final String text;
   final bool isWarning;
+
+  /// Larger text, for a notice the employee has to act on.
+  final bool isProminent;
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +268,11 @@ class _NoticeBanner extends StatelessWidget {
           Icon(icon, color: fg, size: AppSizes.toastIcon),
           const SizedBox(width: AppSpacing.s10),
           Expanded(
-            child: Text(text, style: AppText.caption.copyWith(color: fg)),
+            child: Text(
+              text,
+              style: (isProminent ? AppText.bodyStrong : AppText.caption)
+                  .copyWith(color: fg),
+            ),
           ),
         ],
       ),

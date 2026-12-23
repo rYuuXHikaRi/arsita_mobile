@@ -85,12 +85,17 @@ class InfoTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s2),
-                    Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyStrong.copyWith(
-                        color: AppColors.primaryDark,
+                    // Shrinks a long value on a narrow tile instead of
+                    // cutting it off.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style: AppText.bodyStrong.copyWith(
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ),
                   ],

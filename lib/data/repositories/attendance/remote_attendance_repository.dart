@@ -37,6 +37,7 @@ class RemoteAttendanceRepository implements AttendanceRepository {
                       ScheduleShift(shift: s.shift, start: s.start, end: s.end),
                 )
                 .toList(),
+            openForgotten: value.openForgotten,
           ),
         );
       case Error<ScheduleTodayResponseDto>(:final error):
