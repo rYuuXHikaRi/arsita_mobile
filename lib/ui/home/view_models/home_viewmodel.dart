@@ -71,6 +71,11 @@ class HomeViewModel extends ChangeNotifier {
   String? _nightShiftStartDate;
   String? get nightShiftStartDate => _nightShiftStartDate;
 
+  bool _isCheckOutForgotten = false;
+
+  /// True when the open check-in is old and was never checked out.
+  bool get isCheckOutForgotten => _isCheckOutForgotten;
+
   int _cooldownSeconds = 0;
   int get cooldownSeconds => _cooldownSeconds;
 
@@ -194,13 +199,51 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The server's and the web's limit for a shift that crosses midnight.
+  static const Duration _maxOpenShift = Duration(hours: 13);
+
+  /// A check-in from an earlier day that is more than [_maxOpenShift] before
+  /// [until] is a forgotten one, not a night shift.
+  bool _isStale(DateTime checkIn, DateTime until) {
+    return WibTime.formatIsoDate(checkIn) != WibTime.formatIsoDate(until) &&
+        until.difference(checkIn) > _maxOpenShift;
+  }
+
+  /// Check-outs that end a shift, oldest first. A check-out that only closed a
+  /// forgotten shift is left out. So is one without a check-in in [sorted]:
+  /// the records start yesterday, so its check-in is older than that.
+  List<AttendanceHistoryRecord> _shiftCheckOuts(
+    List<AttendanceHistoryRecord> sorted,
+  ) {
+    final checkOuts = <AttendanceHistoryRecord>[];
+    DateTime? openedAt;
+    for (final record in sorted) {
+      if (record.isCheckIn) {
+        openedAt = record.scannedAt;
+      } else if (record.isCheckOut) {
+        if (!record.autoClosed &&
+            openedAt != null &&
+            !_isStale(openedAt, record.scannedAt)) {
+          checkOuts.add(record);
+        }
+        openedAt = null;
+      }
+    }
+    return checkOuts;
+  }
+
   void _computeTiles({
     required TodayScheduleStatus today,
     required List<AttendanceHistoryRecord> records,
   }) {
     final openSince = today.openSince;
+    final forgotten =
+        openSince != null &&
+        (today.openForgotten ?? _isStale(openSince, _serverClock.now()));
+    _isCheckOutForgotten = forgotten;
+
     String? nightStart;
-    if (openSince != null) {
+    if (openSince != null && !forgotten) {
       final openDate = WibTime.formatIsoDate(openSince);
       if (openDate != today.scheduleDate) {
         nightStart = openDate;
@@ -215,23 +258,31 @@ class HomeViewModel extends ChangeNotifier {
     final todayRecords = sorted
         .where((r) => WibTime.formatIsoDate(r.scannedAt) == today.scheduleDate)
         .toList();
+    final shiftCheckOuts = _shiftCheckOuts(sorted);
 
     DateTime? masukInstant;
     String? masuk;
     String? pulang;
 
-    if (nightStart != null && openSince != null) {
+    if (forgotten) {
+      // No instant: the daily quote must not take it for today's check-in.
+      masuk = WibTime.formatShortDateTime(openSince);
+    } else if (nightStart != null && openSince != null) {
       masukInstant = openSince;
       masuk = WibTime.formatTime(openSince);
-      final afterOpen = sorted.where(
-        (r) => r.isCheckOut && r.scannedAt.isAfter(openSince),
+      final afterOpen = shiftCheckOuts.where(
+        (r) => r.scannedAt.isAfter(openSince),
       );
       if (afterOpen.isNotEmpty) {
         pulang = WibTime.formatTime(afterOpen.last.scannedAt);
       }
     } else {
       final checkIns = todayRecords.where((r) => r.isCheckIn).toList();
-      final checkOuts = todayRecords.where((r) => r.isCheckOut).toList();
+      final checkOuts = shiftCheckOuts
+          .where(
+            (r) => WibTime.formatIsoDate(r.scannedAt) == today.scheduleDate,
+          )
+          .toList();
 
       if (today.status == TodayAttendanceStatus.sudahMasuk &&
           openSince != null) {

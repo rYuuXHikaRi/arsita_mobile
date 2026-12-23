@@ -289,16 +289,17 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         numberColor = day.isRedDate ? AppColors.sundayRed : AppColors.white;
         switch (day.attendanceStatus!) {
           case AttendanceDayStatus.complete:
-          case AttendanceDayStatus.inProgress:
             gradient = AppColors.successGradient;
           case AttendanceDayStatus.late:
-          case AttendanceDayStatus.inProgressLate:
             gradient = _lateGradient;
             bottomBadge = RecordsStrings.badgeLate;
+          // Today without a check-out is not complete yet either, as on the web.
           case AttendanceDayStatus.incomplete:
+          case AttendanceDayStatus.inProgress:
             gradient = _incompleteGradient;
             bottomBadge = RecordsStrings.badgeIncomplete;
           case AttendanceDayStatus.incompleteLate:
+          case AttendanceDayStatus.inProgressLate:
             gradient = _incompleteLateGradient;
             bottomBadge = RecordsStrings.badgeIncompleteLate;
         }

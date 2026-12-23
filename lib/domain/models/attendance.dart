@@ -36,6 +36,7 @@ final class TodayScheduleStatus {
     required this.scheduleDate,
     required this.scheduleSource,
     required this.shifts,
+    this.openForgotten,
   });
 
   final TodayAttendanceStatus status;
@@ -45,6 +46,10 @@ final class TodayScheduleStatus {
   final String scheduleDate;
   final String scheduleSource;
   final List<ScheduleShift> shifts;
+
+  /// The server's verdict that the open check-in is a forgotten one. Null when
+  /// the server does not say (an older API).
+  final bool? openForgotten;
 }
 
 /// Single raw attendance scan entry from `/v1/attendance/history`.

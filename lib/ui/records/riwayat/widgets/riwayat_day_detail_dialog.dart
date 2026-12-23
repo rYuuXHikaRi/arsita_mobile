@@ -185,7 +185,7 @@ class RiwayatDayDetailDialog extends StatelessWidget {
         label: RecordsStrings.statusIncompleteLate,
       ),
       AttendanceDayStatus.inProgress => StatusBadge.attendance(
-        AttendanceBadgeKind.complete,
+        AttendanceBadgeKind.incomplete,
         label: RecordsStrings.statusInProgress,
       ),
       AttendanceDayStatus.inProgressLate => StatusBadge.attendance(

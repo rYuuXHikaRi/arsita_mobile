@@ -40,7 +40,7 @@ it was inferred and must be checked against a live answer before the app depends
 | `POST /v1/profile/sip` | – | **always `503 SIMRS_UNAVAILABLE`** (README §Akses SIMRS; `src/simrs.rs` `update_sip`) |
 | `GET /v1/simrs/access/me` | – | `{eligible, eligibility_message, karyawan_id, nama, photo_url, default_photo, pegawai_id_simrs, qr_required, login_mode:"qr"\|"password", location_required, st_akses_simrs, tolerance:{available, limit_days, manual_allowed, used_days, remaining_days, usage_percent, over_limit_days, violation_days, today_used, today_qr, period, prospective_day_ordinal, dates, qr_dates, date_ordinals, date_statuses}}` (`src/simrs.rs` `access_me`; Contoh Respons "bukan dokter"). Value types of the `tolerance` fields other than `available`, `limit_days` (7) and `manual_allowed` are **(unverified)**: the example is a non-doctor with nulls. SIMRS scan, inspect, history and Login Dokter are **not built** (README §Akses SIMRS) |
 | `GET /v1/schedule?from&to` | dates `YYYY-MM-DD`, at most 366 days | `{days:[{date, source, shifts:[{shift, start, end}]}]}` |
-| `GET /v1/schedule/today` | – | `{status, open_since, last_scan, earliest_checkout, schedule:{date, source, shifts}}` |
+| `GET /v1/schedule/today` | – | `{status, open_since, last_scan, earliest_checkout, schedule:{date, source, shifts}}`. Also `open_forgotten` (the same handler as `GET /v1/attendance/today`): true when the open check-in is from an earlier date and more than 13 h old. A check-out that only closed such a check-in does not count, so `status` is `belum` again (2026-12-22) |
 | `GET /v1/locations` | – | `{locations:[{id, name, lat, lng, radius}]}` |
 | `POST /v1/attendance/scan` | see below | see below |
 | `POST /v1/attendance/gps-report` | `{lat, lng, accuracy, provider}`, no other field; needs `ENABLE_WRITES` | `200 {status:"ok"}`. Writes one log row (reason `mock_location`) for the web admin and **never blocks the employee**. At most 10 per employee per hour (`429 GPS_REPORT_LIMIT`). The app sends it when it finds a mock location, ignores every failure, and still holds the scan. **Not on the test server until deployed** (`404` until then) |
@@ -71,9 +71,9 @@ Values: `schedule/today.status` is `belum`, `sudah masuk` or `sudah pulang`. His
 - The QR is valid for **15 seconds**, for one employee.
 - `provider` must be exactly `gps`, `network` or `fused` (any other text raises the fake-GPS score). The body holds no other field: `developerOptions`, `adbEnabled` and versions are refused with `400` and the owner said not to send them.
 - Resending an **identical** body is safe (idempotent). The server decides in or out.
-- 30 s between scans. At least 3 h between check-in and check-out.
+- 30 s between scans, 10 s after a scan that closed a forgotten shift (use `retry_after_seconds`). At least 3 h between check-in and check-out.
 - Forgotten check-out: more than 13 h after the scheduled end, a scan only closes the old shift
-  (`auto_closed: true`). The employee scans again to check in. In history and the month such a row is a normal check-out marked "closed automatically" (owner, 2026-12-15).
+  (`auto_closed: true`). The employee scans again to check in. In history and the month such a row is a normal check-out marked "closed automatically" (owner, 2026-12-15; confirmed 2026-12-23: green, or orange if late). A day with no check-out yet, today included, is blue.
 - Two shifts in one day are allowed; the summary counts one day of attendance.
 
 ## Sessions and devices

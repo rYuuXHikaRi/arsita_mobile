@@ -58,6 +58,8 @@ abstract final class HomeStrings {
   static const String jamPulangLabel = 'Jam Pulang';
   static const String notCheckedIn = 'Belum presensi';
   static String nightShiftFrom(String date) => 'Shift malam dari $date';
+  static const String forgottenCheckOut =
+      'Presensi pulang shift sebelumnya belum dilakukan';
 
   /// Daily quote greeting prefixes (`scan.html:13559-13572`)
   static const String greetingMorning = 'Selamat pagi';

@@ -68,6 +68,7 @@ final class ScheduleTodayResponseDto {
     required this.lastScan,
     required this.earliestCheckout,
     required this.schedule,
+    this.openForgotten,
   });
 
   factory ScheduleTodayResponseDto.fromJson(Map<String, dynamic> json) {
@@ -82,6 +83,9 @@ final class ScheduleTodayResponseDto {
       schedule: ScheduleDayDto.fromJson(
         JsonHelpers.requireMap(json, 'schedule'),
       ),
+      openForgotten: json['open_forgotten'] is bool
+          ? json['open_forgotten'] as bool
+          : null,
     );
   }
 
@@ -109,4 +113,5 @@ final class ScheduleTodayResponseDto {
   final DateTime? lastScan;
   final DateTime? earliestCheckout;
   final ScheduleDayDto schedule;
+  final bool? openForgotten;
 }

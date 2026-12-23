@@ -109,6 +109,13 @@ abstract final class WibTime {
     return '$dayName, ${wib.day} $monthName ${wib.year}';
   }
 
+  /// Formats [instant] as `18 Des 20:33` in WIB.
+  static String formatShortDateTime(DateTime instant) {
+    final wib = toWibWall(instant);
+    final month = _monthNames[wib.month - 1].substring(0, 3);
+    return '${wib.day} $month ${formatTime(instant)}';
+  }
+
   /// Formats [instant] as `HH:mm` in WIB.
   static String formatTime(DateTime instant) {
     final wib = toWibWall(instant);
